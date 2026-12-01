@@ -426,8 +426,9 @@ export default function ProgrammableTokensPage() {
                 Brale
               </span>
               <p className={styles.builtOnText}>
-                Brale's API issues fiat-backed USD stablecoins on Cardano mainnet and testnet. Its
-                Cardano support is built on CIP-113.
+                Brale issues fiat-backed USD stablecoins on Cardano mainnet and testnet through its
+                API, built on CIP-113. It runs minting, redemption, custody and compliance for the
+                issuer.
               </p>
               <Link className={styles.builtOnLink} to="/tools/brale">
                 Brale in Builder Tools
