@@ -5,7 +5,7 @@ sidebar_label: Programmable tokens
 description: Native tokens that run validation logic on every transfer, mint, and burn, enabling compliance rules like freeze, seize, and KYC-gating without a hard fork.
 ---
 
-A plain [native token](/docs/developers/curriculum/native-tokens/overview) has no built-in transfer logic. Once minted, it moves through ordinary transactions with no script execution, which is exactly what makes it cheap and safe, but it also means you cannot enforce rules on who holds it or how it moves. **Programmable tokens** ([CIP-113](https://cips.cardano.org/cip/CIP-0113)) add that missing layer: validation logic that runs on every transfer, mint, and burn. This page explains the design. For the overview, the modules that exist today and where to start, see the [Programmable Tokens page](/programmable-tokens/).
+A plain [native token](/docs/developers/curriculum/native-tokens/overview) has no built-in transfer logic. Once minted, it moves through ordinary transactions with no script execution. That keeps it cheap, and it means an issuer cannot enforce rules on who holds it or how it moves. **Programmable tokens** ([CIP-113](https://cips.cardano.org/cip/CIP-0113)) add validation logic that runs on every transfer, mint, and burn. This page explains the design. For the overview, the modules that exist today and where to start, see the [Programmable Tokens page](/programmable-tokens/).
 
 ## The idea
 
@@ -14,13 +14,13 @@ A [minting policy](/docs/developers/curriculum/native-tokens/minting-policies) g
 The model works without changing the protocol:
 
 - **Shared script custody.** All programmable tokens of a given standard are locked at a shared smart-contract address rather than sitting free in user wallets. Every transfer is a spend from that script, so the validation logic always runs.
-- **Ownership by stake credential.** Even though the tokens live at a script address, ownership is tracked by stake credential, so standard wallets still control them and the normal send and receive experience is preserved.
+- **Ownership by stake credential.** The tokens live at a script address, and the holder's stake credential decides who can move them, so the holder signs with their own key.
 - **An on-chain registry.** A registry records which tokens are programmable and which rules apply, so wallets, indexers, and dApps can discover and respect the logic.
-- **Modules.** Specific behaviors, such as freeze and seize for a regulated asset, are defined as modules, which the CIP calls substandards, on top of the shared base framework, so issuers pick the policy they need instead of re-implementing the plumbing.
+- **Modules.** Specific behaviors, such as freeze and seize for a regulated asset, are defined as modules, which the CIP calls substandards, on top of the shared base framework, so an issuer picks a module and does not rebuild the shared part.
 
 ## Why it matters
 
-Transfer-time validation is what regulated assets need and what plain native tokens cannot offer on their own:
+Regulated assets need rules checked on every transfer, which a plain native token cannot do:
 
 - **Stablecoins and tokenized securities** that must support freeze, seize, or allowlist controls.
 - **Real-world assets (RWAs)** that carry compliance obligations like sanctions screening or KYC/AML gating.
@@ -38,7 +38,7 @@ Every programmable token sits at one shared script address, `programmableLogicBa
 
 Ownership comes from the other half of the address. A holder's smart wallet address uses `programmableLogicBase` as the payment credential and a credential of the holder in the stake part. Whether that is the holder's payment key or stake key is the token's convention. Given the convention, anyone can compute the address from a wallet address, so tokens can be sent to someone who has never used the standard, and the holder still signs with their own key.
 
-The custody check that runs for each input does very little. The shared checks run once per transaction through a zero-amount withdrawal from a stake script (withdraw-zero), not once per input.
+The custody check on each input only requires the shared checks to be part of the transaction. Those run once per transaction, through a zero-amount withdrawal from a stake script (withdraw-zero).
 
 ## Three layers
 
@@ -71,7 +71,7 @@ Before you integrate a token, read its third-party script. It decides what can h
 - **Each token.** In the reference implementation, a token's issuer can re-point its transfer, third-party and unfracking logic and its global state in place. The issuer's authority is the token's minting logic credential.
 - **What never moves.** The `programmableLogicBase` credential, so every holder's address stays where it is, and each token's minting policy, so its policy ID survives every upgrade.
 
-For a trust assessment, the upgrade authority recorded in the protocol parameters is the subject to look at. Integrators should read current wiring from the protocol parameters UTxO and the token's registry node, never from a cached script hash.
+To judge how far to trust a deployment, look at who holds the upgrade authority recorded in the protocol parameters. Integrators should read current wiring from the protocol parameters UTxO and the token's registry node, never from a cached script hash.
 
 ## The registry node
 
@@ -121,7 +121,7 @@ dApps and DEXes, for each transaction:
 If a dApp script owns the tokens, add a zero withdrawal from that script as the owner's consent. Steps 1 and 3 are the easy ones to miss, because neither shows up in a token's own configuration. The [integration guides](https://github.com/cardano-foundation/cip113-programmable-tokens/blob/main/documentation/08-INTEGRATION-GUIDES.md) and the [DeFi section of the CIP](https://github.com/cardano-foundation/CIPs/tree/master/CIP-0113#implementing-programmable-tokens-in-defi-protocols) have the detail.
 
 :::info Status
-CIP-113 is merged into the [CIPs repository](https://cips.cardano.org/cip/CIP-0113). The Cardano Foundation's reference implementation has been professionally audited, and its [audit reports](https://github.com/cardano-foundation/cip113-programmable-tokens/tree/main/documentation/audit) are public; read the architecture and integration guides and follow the contracts at the [cip113-programmable-tokens repository](https://github.com/cardano-foundation/cip113-programmable-tokens). For an audited module that CMTA has recognized for tokenized shares, see the [CMTA reference](https://github.com/cardano-foundation/cpt-rwa-ch-cmta-reference). Example modules such as freeze and seize live in the [cip113-programmable-tokens-platform repository](https://github.com/cardano-foundation/cip113-programmable-tokens-platform). For the overview, the modules that exist today and where to start, see the [Programmable Tokens page](/programmable-tokens/).
+CIP-113 is merged into the [CIPs repository](https://cips.cardano.org/cip/CIP-0113). The Cardano Foundation's reference implementation has been security-audited, and its [audit reports](https://github.com/cardano-foundation/cip113-programmable-tokens/tree/main/documentation/audit) are public. The architecture and integration guides sit next to the contracts in the [cip113-programmable-tokens repository](https://github.com/cardano-foundation/cip113-programmable-tokens). For an audited module that CMTA has recognized for tokenized shares, see the [CMTA reference](https://github.com/cardano-foundation/cpt-rwa-ch-cmta-reference). Example modules such as freeze and seize live in the [cip113-programmable-tokens-platform repository](https://github.com/cardano-foundation/cip113-programmable-tokens-platform). For the overview, the modules that exist today and where to start, see the [Programmable Tokens page](/programmable-tokens/).
 :::
 
 ## Next steps
