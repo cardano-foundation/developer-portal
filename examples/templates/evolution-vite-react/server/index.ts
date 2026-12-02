@@ -15,7 +15,7 @@ try {
 
 const handleApi = createPaymentApi({
   network: process.env.VITE_NETWORK,
-  blockfrostProjectId: process.env.BLOCKFROST_PROJECT_ID
+  blockfrostApiKey: process.env.BLOCKFROST_API_KEY
 })
 
 const distDir = fileURLToPath(new URL("../dist/", import.meta.url))

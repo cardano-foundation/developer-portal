@@ -16,19 +16,19 @@ import { ExactCardanoScheme } from "@x402/cardano/exact/facilitator";
 
 config();
 
-const projectId = process.env.BLOCKFROST_PROJECT_ID;
-if (!projectId) {
-  console.error("Set BLOCKFROST_PROJECT_ID in .env");
+const apiKey = process.env.BLOCKFROST_API_KEY;
+if (!apiKey) {
+  console.error("Set BLOCKFROST_API_KEY in .env");
   process.exit(1);
 }
 
 const NETWORK = "cardano:preprod" as const;
 const blockfrostBaseUrl =
-  process.env.BLOCKFROST_BASE_URL ?? "https://cardano-preprod.blockfrost.io/api/v0";
+  process.env.BLOCKFROST_BASE_URL ?? "https://cardano-preprod.blockfrost-m1.dmtr.host";
 
 const signer = toFacilitatorCardanoSigner({
   network: NETWORK,
-  provider: { blockfrost: { baseUrl: blockfrostBaseUrl, projectId } },
+  provider: { blockfrost: { baseUrl: blockfrostBaseUrl, projectId: apiKey } },
   awaitConfirmation: false,
 });
 
@@ -93,7 +93,7 @@ app.get("/health", (_req, res) => {
 });
 
 const port = Number(process.env.FACILITATOR_PORT ?? 4022);
-// Loopback by default: every /verify and /settle spends your Blockfrost
+// Loopback by default: every /verify and /settle spends your provider
 // quota, so the facilitator should not be reachable from the network unless
 // you opt in (FACILITATOR_HOST=0.0.0.0 to share one deliberately).
 const host = process.env.FACILITATOR_HOST ?? "127.0.0.1";

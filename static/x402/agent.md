@@ -58,7 +58,9 @@ Files (~290 lines total):
 - `src/buyer.ts` (73 lines) — the paying agent: gets the 402, builds and
   signs a real Cardano tx, retries with `PAYMENT-SIGNATURE`.
 - `src/facilitator.ts` (102 lines) — minimal local facilitator on port
-  4022 (offline fallback; needs only a Blockfrost project id).
+  4022 (offline fallback; needs only `BLOCKFROST_API_KEY`). It shares
+  the key's rate limit with the buyer; a free Demeter port answered 429
+  during settle in testing.
 - `src/wallet.ts` (17 lines) — generates a preprod wallet, prints the
   `MNEMONIC=` line and the address to fund.
 - `src/demo.ts` (36 lines) — runs seller + buyer in one command.
@@ -89,8 +91,8 @@ only, so the Cardano browser side ships inside the template
   waits for one block confirmation (20–60s; the UI shows a counter).
   If the server reports `settlement_pending`, the flow re-checks the
   SAME signed payment and never pays twice.
-- `npm run dev` serves on port 3002. `BLOCKFROST_PROJECT_ID` stays on
-  the server: the paywall reaches Blockfrost through the
+- `npm run dev` serves on port 3002. `BLOCKFROST_API_KEY` stays on
+  the server: the paywall reaches the provider through the
   `/api/blockfrost` route. `npm run facilitator` starts the same minimal
   local facilitator if you want to work offline.
 
@@ -100,10 +102,10 @@ only, so the Cardano browser side ships inside the template
     SELLER_ADDRESS=addr_test1...            # receives the payment
     SELLER_PORT=4021
     MNEMONIC=...                            # from npm run wallet, funded
-    BLOCKFROST_PROJECT_ID=preprod...        # free at blockfrost.io
+    BLOCKFROST_API_KEY=...                  # key of a Blockfrost port on cardano-preprod, free tier at demeter.run
 
 The Next.js template needs `FACILITATOR_URL`, `SELLER_ADDRESS` and a
-server-only `BLOCKFROST_PROJECT_ID`, and no mnemonic: the browser wallet
+server-only `BLOCKFROST_API_KEY`, and no mnemonic: the browser wallet
 pays.
 
 ## The payment flow
@@ -124,8 +126,9 @@ the tx on preprod.cardanoscan.io.
   Express route into a paid route.
 - `@x402/fetch`: `x402Client`, `wrapFetchWithPayment`, `x402HTTPClient`
   — a fetch that pays 402s automatically.
-- `@x402/cardano`: `toClientCardanoSigner` (mnemonic + Blockfrost) and
-  `toFacilitatorCardanoSigner` (Blockfrost only; no mnemonic needed).
+- `@x402/cardano`: `toClientCardanoSigner` (mnemonic + a Blockfrost-compatible
+  provider) and `toFacilitatorCardanoSigner` (the provider only; no mnemonic
+  needed).
 - `@x402/cardano/exact/client|server|facilitator`: `ExactCardanoScheme`
   — register per side with `client.register("cardano:*", new ExactCardanoScheme(signer))`.
 - `@x402/core/types|server|facilitator`: shared types,

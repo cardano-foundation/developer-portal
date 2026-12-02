@@ -70,7 +70,7 @@ export default function TransactionBuilder() {
       const client = Client.make(chain).withCip30(api)
       const from = Address.toBech32(await client.address())
 
-      // The server builds the transaction with the Blockfrost key.
+      // The server builds the transaction with the API key.
       const { txCbor } = await post<{ txCbor: string }>("/api/build-payment", {
         from,
         to,
