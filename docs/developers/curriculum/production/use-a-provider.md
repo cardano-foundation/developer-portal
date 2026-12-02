@@ -21,7 +21,7 @@ An API key identifies and bills *you*. Store it in an environment variable on yo
 <Tabs groupId="provider">
 <TabItem value="demeter" label="Demeter" default>
 
-Sign up at [console.demeter.run](https://console.demeter.run/) and create a **Blockfrost** port, selecting the network. Each port serves **one network**, and its page shows its API key. The port is a Blockfrost-compatible API, so the Blockfrost providers of the SDKs work against it. Use this tab for code written against [Blockfrost, which is shutting down](https://blog.blockfrost.io/blockfrost-is-shutting-down/).
+Sign up at [console.demeter.run](https://console.demeter.run/) and create a **Blockfrost** port, selecting the network. Each port serves **one network**, and its page shows its API key. The port is a Blockfrost-compatible API, so the Blockfrost providers of the SDKs work against it. Use this tab for code written against the Blockfrost API.
 
 </TabItem>
 <TabItem value="koios" label="Koios">
