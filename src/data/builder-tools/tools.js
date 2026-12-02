@@ -430,6 +430,15 @@ export const BuilderTools = [
     maintainerPick: true,
   },
   {
+    title: "Frankenwallet",
+    description: "Guide for building an encrypted, air-gapped setup for offline Cardano transaction signing and key backup.",
+    website: "https://frankenwallet.com",
+    docs: null,
+    repository: "https://github.com/rphair/frankenwallet",
+    category: "wallet",
+    properties: [],
+  },
+  {
     title: "Demeter",
     icon: "/img/tools/demeter.png",
     description: "Managed Blockfrost, Ogmios, Kupo and UTxO RPC endpoints on mainnet, preprod and preview, billed per request.",
