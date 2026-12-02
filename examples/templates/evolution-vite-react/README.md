@@ -15,21 +15,24 @@ npx giget@latest gh:cardano-foundation/developer-portal/examples/templates/evolu
 
 - Connect a CIP-30 browser wallet (via `@cardano-foundation/cardano-connect-with-wallet`).
 - Show the connected wallet's stake address and balance.
-- Send ADA: a small server builds the transaction with your Blockfrost key, and the wallet signs it in
-  the browser. The key never reaches the browser.
+- Send ADA: a small server builds the transaction with your provider API key, and the wallet signs it
+  in the browser. The key never reaches the browser.
 
 ## Prerequisites
 
 - Node.js 20.19+ and npm.
 - A Cardano wallet browser extension (Eternl, Lace, and so on).
-- A free Blockfrost project ID from [blockfrost.io](https://blockfrost.io), matching your network.
+- An API key for a Blockfrost-compatible API, matching your network. [Demeter](https://demeter.run/)
+  has a free tier: create a Blockfrost port at [console.demeter.run](https://console.demeter.run/) and
+  copy the API key from the port's page. To keep the project free,
+  [enroll it](https://demeter.run/free-tier).
 
 ## Getting started
 
 ```bash
-# 1. Configure the network and your Blockfrost key
+# 1. Configure the network and your API key
 cp .env.example .env
-# edit .env: set VITE_NETWORK (preprod by default) and BLOCKFROST_PROJECT_ID for that network
+# edit .env: set VITE_NETWORK (preprod by default) and BLOCKFROST_API_KEY for that network
 
 # 2. Install and run
 npm install
@@ -74,7 +77,7 @@ and `src/config.ts`.
 The app asks your wallet to sign one payment each time you press Send, for the amount and recipient
 you entered. Nothing is sent without your approval in the wallet, and on mainnet the app asks you to
 confirm first. It holds no keys that can move funds. To revoke its access, disconnect the site in your
-wallet's settings; rotate the Blockfrost key in your Blockfrost dashboard.
+wallet's settings; rotate the API key in your provider's console.
 
 ## Build configuration
 
@@ -95,7 +98,7 @@ Evolution SDK in development:
 This template is a starting point, not a production app. Before real users and real ADA:
 
 - **Protect the API.** `/api/build-payment` and `/api/submit-tx` are public. Add rate limiting or an
-  origin check so others cannot use your Blockfrost quota through them, and log errors on the server
+  origin check so others cannot use your provider quota through them, and log errors on the server
   instead of returning them to the browser.
 - **Know the network check's limits.** CIP-30 reports only mainnet or testnet, so a wallet on preview
   passes the check in an app set to preprod. Tell users which testnet to use.

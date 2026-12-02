@@ -44,7 +44,7 @@ Each SDK has a runnable starter, browsable in the [templates gallery](/templates
 npx giget@latest gh:cardano-foundation/developer-portal/examples/templates/evolution-vite-react my-app
 cd my-app
 npm install
-cp .env.example .env   # set BLOCKFROST_PROJECT_ID (server-only) and VITE_NETWORK
+cp .env.example .env   # set BLOCKFROST_API_KEY (server-only) and VITE_NETWORK
 npm run dev            # http://localhost:5173
 ```
 
@@ -57,7 +57,7 @@ npm run dev            # http://localhost:5173
 npx giget@latest gh:cardano-foundation/developer-portal/examples/templates/mesh-nextjs my-app
 cd my-app
 npm install
-cp .env.example .env   # set BLOCKFROST_PROJECT_ID (server-only) and NEXT_PUBLIC_NETWORK
+cp .env.example .env   # set BLOCKFROST_API_KEY (server-only) and NEXT_PUBLIC_NETWORK
 npm run dev            # http://localhost:3000
 ```
 

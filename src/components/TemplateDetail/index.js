@@ -162,8 +162,9 @@ export default function TemplateDetail({ slug }) {
               ) : (
                 <p className={styles.guideNote}>
                   You need Node.js 20.19+, a Cardano wallet browser extension, and a
-                  free <Link href="https://blockfrost.io" {...EXTERNAL_LINK_PROPS}>Blockfrost</Link> project
-                  ID. Get test ADA from the{" "}
+                  provider API key from{" "}
+                  <Link href="https://demeter.run/" {...EXTERNAL_LINK_PROPS}>Demeter</Link>, which has a
+                  free tier. Get test ADA from the{" "}
                   <Link to="/docs/developers/curriculum/start-building/networks-and-test-ada#get-test-ada">
                     faucet
                   </Link>

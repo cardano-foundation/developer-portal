@@ -15,20 +15,23 @@ npx giget@latest gh:cardano-foundation/developer-portal/examples/templates/mesh-
 - Connect a CIP-30 browser wallet with Mesh's `<CardanoWallet />` component.
 - Read and display the connected wallet's balance with the `useLovelace` hook.
 - Build, sign, and submit a plain ADA payment with `MeshTxBuilder`.
-- Keep the Blockfrost key on the server, behind a small API route.
+- Keep the provider API key on the server, behind a small API route.
 
 ## Prerequisites
 
 - Node.js 20.19+ and npm.
 - A Cardano wallet browser extension (Eternl, Lace, and so on).
-- A free Blockfrost project ID from [blockfrost.io](https://blockfrost.io), matching your network.
+- An API key for a Blockfrost-compatible API, matching your network. [Demeter](https://demeter.run/)
+  has a free tier: create a Blockfrost port at [console.demeter.run](https://console.demeter.run/) and
+  copy the API key from the port's page. To keep the project free,
+  [enroll it](https://demeter.run/free-tier).
 
 ## Getting started
 
 ```bash
-# 1. Configure the network and your Blockfrost key
+# 1. Configure the network and your API key
 cp .env.example .env
-# edit .env: set NEXT_PUBLIC_NETWORK (preprod by default) and BLOCKFROST_PROJECT_ID for that network
+# edit .env: set NEXT_PUBLIC_NETWORK (preprod by default) and BLOCKFROST_API_KEY for that network
 
 # 2. Install and run
 npm install
@@ -72,12 +75,12 @@ you entered. Nothing is sent without your approval in the wallet, and on mainnet
 confirm first. It holds no keys of its own. To revoke its access, disconnect the site in your
 wallet's settings.
 
-## Where the Blockfrost key lives
+## Where the API key lives
 
 Anything in a `NEXT_PUBLIC_` variable is copied into the JavaScript every visitor downloads, so the
-key is a plain `BLOCKFROST_PROJECT_ID` that only the server reads. The browser's `BlockfrostProvider`
+key is a plain `BLOCKFROST_API_KEY` that only the server reads. The browser's `BlockfrostProvider`
 points at `/api/blockfrost` (`src/pages/api/blockfrost/[...path].ts`), and that route adds the key
-before calling Blockfrost. It only forwards the calls the app makes, so it cannot be used to spend your
+before calling the provider. It only forwards the calls the app makes, so it cannot be used to spend your
 quota on other queries. If you add a call, add its path to `ALLOWED_PATHS`.
 
 The rest of the configuration is in `src/config.ts`: the network, the matching address prefix, and the
@@ -101,7 +104,7 @@ build Mesh under Next.js today:
 This template is a starting point, not a production app. Before real users and real ADA:
 
 - **Protect the API route.** It is public. Add rate limiting or an origin check so others cannot use
-  your Blockfrost quota through it.
+  your provider quota through it.
 - **Know the network check's limits.** CIP-30 reports only mainnet or testnet, so a wallet on preview
   passes the check in an app set to preprod. Tell users which testnet to use.
 - **Handle what the template does not:** confirmation tracking after submission, multiple recipients or

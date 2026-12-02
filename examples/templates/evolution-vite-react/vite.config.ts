@@ -14,7 +14,7 @@ function paymentApi(mode: string): Plugin {
       const handler = server.ssrLoadModule("/server/payments.ts").then((mod) =>
         (mod as typeof Payments).createPaymentApi({
           network: env.VITE_NETWORK,
-          blockfrostProjectId: env.BLOCKFROST_PROJECT_ID
+          blockfrostApiKey: env.BLOCKFROST_API_KEY
         })
       )
       server.middlewares.use((req, res, next) => {

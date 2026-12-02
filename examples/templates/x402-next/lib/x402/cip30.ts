@@ -10,7 +10,7 @@ import { Buffer } from "buffer";
 import { Address, Assets, Client, Transaction, preprod, type UTxO } from "@evolution-sdk/evolution";
 import { LOVELACE_ASSET, parseAssetUnit, type ClientCardanoSigner } from "@x402/cardano";
 
-/** The app's /api/blockfrost route, which adds the project ID on the server. */
+/** The app's /api/blockfrost route, which adds the API key on the server. */
 type Blockfrost = { baseUrl: string };
 
 interface Cip30WalletApi {
@@ -42,7 +42,7 @@ async function liveUtxos(utxos: readonly UTxO.UTxO[], provider: Blockfrost): Pro
       if (response.status === 404) break;
       if (!response.ok) {
         const { error } = (await response.json().catch(() => ({}))) as { error?: string };
-        throw new Error(error ?? `Blockfrost returned ${response.status} checking preprod inputs. Try again before signing.`);
+        throw new Error(error ?? `The provider returned ${response.status} checking preprod inputs. Try again before signing.`);
       }
       const rows = (await response.json()) as Array<{ tx_hash: string; output_index: number }>;
       for (const row of rows) live.add(`${row.tx_hash.toLowerCase()}#${row.output_index}`);
