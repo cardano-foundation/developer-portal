@@ -1276,6 +1276,16 @@ export const BuilderTools = [
     category: "sdk",
     properties: ["net"],
   },
+  {
+    title: "Iagon Insight",
+    icon: "/img/tools/iagon.jpg",
+    description: "Hosted, paid Cardano data API for addresses, UTXOs, assets, transactions, staking, pools and governance, with transaction submission. It answers Blockfrost-style and Koios-style calls next to its own API and serves Mainnet and Preprod.",
+    website: "https://insight.iagon.com",
+    docs: "https://docs.iagon.com/products/insight",
+    repository: null,
+    category: "api",
+    properties: ["blockfrost", "rest"],
+  },
   // ============================================================================
   // ADD YOUR BUILDER TOOL ABOVE THIS LINE
   // Copy the template from the top of this file
