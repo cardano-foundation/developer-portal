@@ -18,7 +18,7 @@ A provider is the data source your SDK talks to. Most SDKs support several behin
 
 | Provider | Hosting | API key | Rate limits |
 |---|---|---|---|
-| **Blockfrost** | Hosted | Required | Yes (free tier limited) |
+| **Demeter** (Blockfrost-compatible API) | Hosted | Required, part of the endpoint URL | Yes (5 requests per second on the free tier) |
 | **Nexus** | Hosted | Required (scoped per chain + network) | Yes (tier-based) |
 | **Koios** | Hosted (community) or self-hosted | Optional | Yes (higher with a key) |
 | **Kupmios** | Self-hosted (Ogmios + Kupo) | Not applicable | None (your own infra) |
@@ -31,22 +31,21 @@ Configure one when you make the client:
 <TabItem value="evolution" label="Evolution" default>
 
 ```typescript
-import { mainnet, Client } from "@evolution-sdk/evolution"
+import { preprod, Client } from "@evolution-sdk/evolution"
 
-// Blockfrost (hosted)
-const bf = Client.make(mainnet).withBlockfrost({
-  baseUrl: "https://cardano-mainnet.blockfrost.io/api/v0",
-  projectId: process.env.BLOCKFROST_PROJECT_ID!
+// Demeter (hosted, Blockfrost-compatible API)
+const bf = Client.make(preprod).withBlockfrost({
+  baseUrl: process.env.BLOCKFROST_URL!
 })
 
 // Kupmios (self-hosted Ogmios + Kupo)
-const kupmios = Client.make(mainnet).withKupmios({
+const kupmios = Client.make(preprod).withKupmios({
   ogmiosUrl: "http://localhost:1337",
   kupoUrl: "http://localhost:1442"
 })
 
 // Koios (community)
-const koios = Client.make(mainnet).withKoios({ baseUrl: "https://api.koios.rest/api/v1" })
+const koios = Client.make(preprod).withKoios({ baseUrl: "https://preprod.koios.rest/api/v1" })
 ```
 
 </TabItem>
@@ -55,11 +54,11 @@ const koios = Client.make(mainnet).withKoios({ baseUrl: "https://api.koios.rest/
 ```typescript
 import { BlockfrostProvider, KoiosProvider, OgmiosProvider } from "@meshsdk/core"
 
-// Blockfrost (hosted), network auto-detected from the key prefix
-const bf = new BlockfrostProvider(process.env.BLOCKFROST_PROJECT_ID!)
+// Demeter (hosted, Blockfrost-compatible API), pass the endpoint URL
+const bf = new BlockfrostProvider(process.env.BLOCKFROST_URL!)
 
 // Koios (community), pass the network
-const koios = new KoiosProvider("mainnet")
+const koios = new KoiosProvider("preprod")
 
 // Ogmios (self-hosted; Mesh has no single "Kupmios", pair it with Kupo for indexed reads)
 const ogmios = new OgmiosProvider("ws://localhost:1337")
@@ -70,7 +69,7 @@ In Mesh the read methods live on the **provider** (an `IFetcher`/`ISubmitter`), 
 </TabItem>
 </Tabs>
 
-Use the matching network base URL for Preprod/Preview (e.g. `https://cardano-preprod.blockfrost.io/api/v0`). For a **hosted Kupmios** like [Demeter](https://demeter.run), pass the API keys through the connection with the `headers` option on `withKupmios`:
+`BLOCKFROST_URL` is the Preprod endpoint from [Choose your tools](/docs/developers/curriculum/start-building/choose-your-tools). For Mainnet or Preview, change the network and use that network's endpoint. For a **hosted Kupmios** like [Demeter](https://demeter.run), pass the API keys through the connection with the `headers` option on `withKupmios`:
 
 <Tabs>
 <TabItem value="evolution" label="Evolution" default>
@@ -91,7 +90,7 @@ const client = Client.make(mainnet).withKupmios({
 
 Mesh has no single Kupmios provider; pair `OgmiosProvider` with Kupo and pass the Demeter keys through each provider's connection options.
 
-Because the interface is unified, switching provider (e.g. Blockfrost in dev, self-hosted Kupmios in prod) is a one-line change. The query calls stay the same. For setting up the provider infrastructure itself, see [Use a provider](/docs/developers/curriculum/production/use-a-provider) (Blockfrost, Koios, and Nexus projects) and [Self-hosting](/docs/developers/curriculum/production/self-hosting) (your own node + Kupo + Ogmios, a data node, Demeter).
+Because the interface is unified, switching provider (e.g. Demeter in dev, self-hosted Kupmios in prod) is a one-line change. The query calls stay the same. For setting up the provider infrastructure itself, see [Use a provider](/docs/developers/curriculum/production/use-a-provider) (Demeter, Koios, and Nexus) and [Self-hosting](/docs/developers/curriculum/production/self-hosting) (your own node + Kupo + Ogmios, a data node, Demeter).
 
 :::tip Privacy and trust
 A **hosted** provider sees every address you query and every transaction you submit, along with your IP. It's a third party in your data path, with rate limits and an uptime you don't control. **Self-hosting** (your own node + Kupo + Ogmios, or Kupmios) keeps that data private and removes the dependency, at the cost of running the infrastructure. Pick based on how sensitive your queries are and how much ops you want to own.
@@ -354,7 +353,7 @@ Mesh's `TxParser` turns CBOR into a `MeshTxBuilderBody`. It needs a serializer (
 import { BlockfrostProvider, TxParser } from "@meshsdk/core"
 import { CSLSerializer } from "@meshsdk/core-csl"
 
-const fetcher = new BlockfrostProvider(process.env.BLOCKFROST_PROJECT_ID!)
+const fetcher = new BlockfrostProvider(process.env.BLOCKFROST_URL!)
 const txParser = new TxParser(new CSLSerializer(), fetcher)
 
 // txHex from building, or fetcher.fetchTxInfo(txHash).tx.cborHex from chain
