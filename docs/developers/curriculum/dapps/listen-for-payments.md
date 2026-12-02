@@ -28,7 +28,7 @@ Cardano's read APIs don't push events, so every method here **polls** on an inte
 
 ## Detecting a payment
 
-Generate a fresh payment address per order, then poll it: read the address's UTXOs, sum the lovelace, and compare to what you expect. The same loop works through either SDK's provider, or with cardano-cli against your own node.
+Generate a fresh payment address per order, then poll it: read the address's UTXOs, sum the lovelace, and compare to what you expect. The same loop works through either SDK's provider, or with cardano-cli against your own node. The SDK tabs read the provider endpoint from `BLOCKFROST_URL` ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)).
 
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>

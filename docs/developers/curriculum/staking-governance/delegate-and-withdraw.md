@@ -12,7 +12,7 @@ This page is the first half of the [staking lifecycle](/docs/developers/curricul
 
 ## Before you start
 
-The snippets below set up a provider and a wallet once and reuse them; each transaction uses a fresh builder.
+The snippets below set up a provider and a wallet once and reuse them; each transaction uses a fresh builder. `BLOCKFROST_URL` is the provider endpoint from [Choose your tools](/docs/developers/curriculum/start-building/choose-your-tools).
 
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>

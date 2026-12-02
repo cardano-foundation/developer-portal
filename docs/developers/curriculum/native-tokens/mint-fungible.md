@@ -19,7 +19,7 @@ A fungible token is a native token minted with a quantity greater than one, wher
 ## Prerequisites
 
 - Test ADA on Preview or Pre-Production ([faucet](/docs/developers/curriculum/start-building/networks-and-test-ada))
-- A provider key (Demeter) for the SDK tabs, or a running node for cardano-cli
+- A provider key from Demeter ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)) for the SDK tabs, or a running node for cardano-cli
 - Min-ADA travels with tokens, keep a little ADA in the output ([why](/docs/developers/curriculum/native-tokens/overview#the-minimum-ada-requirement))
 
 ## Mint it

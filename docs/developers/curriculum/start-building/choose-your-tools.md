@@ -63,14 +63,14 @@ To follow along you need an endpoint with a key. [Demeter](https://demeter.run/)
 1. Sign up at [console.demeter.run](https://console.demeter.run/).
 2. Create a **Blockfrost** port and select **cardano-preprod**, the network these examples use.
 3. Copy the authenticated endpoint from the port's page. It carries your API key as the first part of the host name.
-4. Store it in an env var. Never commit it, and never ship it in client-side code:
+4. Store it in an env var. The whole URL is a secret, because the key is part of it. Never commit it, never ship it in client-side code, and remove it from logs and error messages before you share them:
 
    ```bash
    # .env
    BLOCKFROST_URL=https://yourKey.cardano-preprod.blockfrost-m1.dmtr.host
    ```
 
-The SDK examples pass this URL to their Blockfrost provider. A free port serves 5 requests per second, and Demeter asks you to [enroll the project](https://demeter.run/free-tier) within 30 days to keep it free.
+The SDK examples pass this URL to their Blockfrost provider. A free port serves 5 requests per second. To keep it free, [enroll the project](https://demeter.run/free-tier) within 30 days. Demeter reviews each enrollment and suspends the ports of a project that is not enrolled.
 
 ## Context for your AI assistant
 
