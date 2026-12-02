@@ -76,6 +76,8 @@ If your tool reads, serves, or indexes chain data, or runs/talks to a node, it s
 
 Libraries you import come in two categories. `sdk` (SDKs) builds transactions and brings its own way to reach the chain. `library` (Serialization & Protocol Libraries) is lower-level: encoding, addresses, or the node's protocols, and you bring the chain access.
 
+`ai` (AI & Agent Tools) is for tools built for AI agents first: agent skills, an MCP server that is the whole product, or payments between agents. A tool from another category that also ships an MCP server or agent skills keeps its category and takes the AI agents property.
+
 Rules of thumb: does someone else run it (`api`) or do you (`indexer`, `node`)? Does the tool keep its own queryable store (`indexer`) or relay the node (`node`)?
 
 ### Curation and removal
