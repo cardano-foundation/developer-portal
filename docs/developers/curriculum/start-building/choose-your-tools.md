@@ -58,19 +58,19 @@ Your SDK does not reach the chain on its own. It sits on top of a **provider**, 
 
 [Query the chain](/docs/developers/curriculum/start-building/query-the-chain#choosing-a-provider) compares the providers on hosting, keys, and rate limits, and shows how to configure one on a client. [Connecting to the chain](/docs/developers/curriculum/production/connecting-to-the-chain) maps the full range, from a hosted API to running the infrastructure yourself.
 
-To follow along you need an endpoint with a key. [Demeter](https://demeter.run/) hosts a Blockfrost-compatible API and has a free tier:
+To follow along you need a provider API key. [Demeter](https://demeter.run/) hosts a Blockfrost-compatible API and has a free tier:
 
 1. Sign up at [console.demeter.run](https://console.demeter.run/).
 2. Create a **Blockfrost** port and select **cardano-preprod**, the network these examples use.
-3. Copy the authenticated endpoint from the port's page. It carries your API key as the first part of the host name.
-4. Store it in an env var. The whole URL is a secret, because the key is part of it. Never commit it, never ship it in client-side code, and remove it from logs and error messages before you share them:
+3. Copy the API key from the port's page.
+4. Store it in an env var. Never commit it and never ship it in client-side code:
 
    ```bash
    # .env
-   BLOCKFROST_URL=https://yourKey.cardano-preprod.blockfrost-m1.dmtr.host
+   BLOCKFROST_API_KEY=yourKey
    ```
 
-The SDK examples pass this URL to their Blockfrost provider. A free port serves 5 requests per second. To keep it free, [enroll the project](https://demeter.run/free-tier) within 30 days. Demeter reviews each enrollment and suspends the ports of a project that is not enrolled.
+The SDK examples call `https://cardano-preprod.blockfrost-m1.dmtr.host` with this key. Evolution sends it in the `project_id` header. Mesh sends no key header to a custom URL, so its examples put the key in the host name. That makes the whole URL a secret: remove it from logs and error messages before you share them. A free port serves 5 requests per second. To keep it free, [enroll the project](https://demeter.run/free-tier) within 30 days. Demeter reviews each enrollment and suspends the ports of a project that is not enrolled.
 
 ## Context for your AI assistant
 

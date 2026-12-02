@@ -26,7 +26,10 @@ import { Address, Assets, preprod, Client } from "@evolution-sdk/evolution"
 
 // Provider (Demeter) + wallet (seed phrase) = a signing client
 const client = Client.make(preprod)
-  .withBlockfrost({ baseUrl: process.env.BLOCKFROST_URL! })
+  .withBlockfrost({
+    baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
+    projectId: process.env.BLOCKFROST_API_KEY!
+  })
   .withSeed({ mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 })
 
 // Build -> sign -> submit
@@ -53,7 +56,10 @@ import { BlockfrostProvider, MeshTxBuilder } from "@meshsdk/core";
 import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
 
 // Provider + wallet (from your mnemonic)
-const provider = new BlockfrostProvider(process.env.BLOCKFROST_URL!);
+const apiKey = process.env.BLOCKFROST_API_KEY;
+const provider = new BlockfrostProvider(
+  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
+);
 
 const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
   networkId: 0, // 0 = preprod testnet

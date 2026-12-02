@@ -40,7 +40,10 @@ import {
 } from "@evolution-sdk/evolution"
 
 const client = Client.make(preprod)
-  .withBlockfrost({ baseUrl: process.env.BLOCKFROST_URL! })
+  .withBlockfrost({
+    baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
+    projectId: process.env.BLOCKFROST_API_KEY!
+  })
   .withSeed({ mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 })
 
 // Time-locked policy: your key signs, and minting closes at lockSlot, one hour from now
@@ -92,7 +95,10 @@ The builder handles fees, coin selection, and change. `mintAssets` with quantity
 ```typescript
 import { MeshTxBuilder, ForgeScript, resolveScriptHash, stringToHex, BlockfrostProvider, MeshWallet, deserializeAddress } from '@meshsdk/core';
 
-const provider = new BlockfrostProvider(process.env.BLOCKFROST_URL!);
+const apiKey = process.env.BLOCKFROST_API_KEY;
+const provider = new BlockfrostProvider(
+  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
+);
 const wallet = new MeshWallet({
   networkId: 0,                          // 0 = preprod/preview testnet
   fetcher: provider,
