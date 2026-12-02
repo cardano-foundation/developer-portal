@@ -37,9 +37,10 @@ client-side.
    preprod (`https://x402.preprod.cardanofoundation.org`).
    To run one locally, `npm run facilitator` in a second terminal and
    set `FACILITATOR_URL=http://localhost:4022`. The app and the local
-   facilitator share the key's rate limit. If the provider answers 429
-   while the facilitator settles, the payment fails and nothing is
-   broadcast; a free Demeter port ran into this in testing.
+   facilitator share the key's rate limit. On a free-tier key this did
+   not settle in testing: the provider answered 429 during settle, the
+   payment failed and nothing was broadcast. On the free tier, stay with
+   the hosted facilitator.
 4. **Run**: `npm run dev`, open <http://localhost:3002>, pay with a
    CIP-30 wallet (Eternl or Lace on preprod, funded from the
    [preprod faucet](https://docs.cardano.org/cardano-testnets/tools/faucet)).
