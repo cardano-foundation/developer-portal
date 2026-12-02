@@ -9,7 +9,6 @@
 
 import {
   BuilderTools,
-  SortedBuilderTools,
   Categories,
   Properties,
   Tags,
@@ -29,7 +28,7 @@ export {
   InterfaceList,
 };
 
-// "NEW" badge + "Recently added" use the last N entries in insertion order.
+// The "New" badge marks the last N entries in insertion order.
 export const RECENT_TOOLS_COUNT = 5;
 
 // Slug derivation lives in ./slug.js, shared with plugins/tools-routes.
@@ -51,7 +50,6 @@ function adapt(tool) {
   };
 }
 
-// `Tools` keeps insertion order (drives "recently added" / NEW).
-// `SortedTools` is maintainer-picks-first then alphabetical (drives "Featured").
+// `Tools` keeps insertion order: the last entries are the newest. The page
+// sorts from it.
 export const Tools = BuilderTools.map(adapt);
-export const SortedTools = SortedBuilderTools.map(adapt);

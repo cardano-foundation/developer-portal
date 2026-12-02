@@ -7,21 +7,23 @@ export const SortQueryStringKey = "sort";
 
 // "Most active" is intentionally omitted: tools have no on-chain tx data.
 export const SORT_IDS = {
+  CATEGORY: "category",
   NEWEST: "newest",
-  FEATURED: "featured",
   ALPHABETICAL: "alphabetical",
 };
 
-// Newest leads: the directory's value is what has just landed, and the
-// entries carry insertion order already.
-export const DEFAULT_SORT = SORT_IDS.NEWEST;
+// By category leads: the list is grouped under the category headings, with
+// maintainer picks first in each. The other two orders are one flat list.
+export const DEFAULT_SORT = SORT_IDS.CATEGORY;
 
 export const SORT_OPTIONS = [
+  { id: SORT_IDS.CATEGORY, label: "By category" },
   { id: SORT_IDS.NEWEST, label: "Newest" },
-  { id: SORT_IDS.FEATURED, label: "Featured" },
   { id: SORT_IDS.ALPHABETICAL, label: "A to Z" },
 ];
 
+// An unknown value, including the retired "featured", falls back to the
+// default, which also puts maintainer picks first.
 export function readSortOption(search) {
   const value = new URLSearchParams(search).get(SortQueryStringKey);
   if (!value) return DEFAULT_SORT;
