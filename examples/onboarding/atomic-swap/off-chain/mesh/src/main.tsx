@@ -18,7 +18,10 @@ import { buildCancelTx } from "./lib/cancel.ts";
 import "./index.css";
 
 const NETWORK_ID = Number(import.meta.env.VITE_NETWORK_ID ?? "0");
-const provider = new BlockfrostProvider(import.meta.env.VITE_BLOCKFROST_API_KEY ?? "");
+// Demeter's Blockfrost API, with the key in the host name.
+const provider = new BlockfrostProvider(
+  `https://${import.meta.env.VITE_BLOCKFROST_API_KEY ?? ""}.cardano-preview.blockfrost-m1.demeter.run`,
+);
 const EXPLORER = "https://explorer.cardano.org/preview/transaction?id=";
 
 /** Decode a hex string to text (e.g. an asset name hex → "GOLD"). */

@@ -9,7 +9,7 @@ pagination_next: developers/onboarding/tutorial/overview
 
 You've been reading the chain by pasting addresses into an explorer. But how does an _app_ read the chain? Two tools you'll use constantly: a **provider** (for your code) and an **explorer** (for your eyes).
 
-Your app can't talk to the blockchain directly. It calls a **provider**: a hosted service that runs the heavy Cardano infrastructure and answers questions over a normal web API, just like calling a **weather API** instead of launching your own satellites. **[Blockfrost](https://blockfrost.io/)** is the most common, with **Koios** and **Demeter** as alternatives.
+Your app can't talk to the blockchain directly. It calls a **provider**: a hosted service that runs the heavy Cardano infrastructure and answers questions over a normal web API, just like calling a **weather API** instead of launching your own satellites. **Blockfrost** ([Demeter](https://demeter.run/)) and **[Koios](https://koios.rest/)** are two of them.
 
 A provider handles _reading_ the chain and submitting transactions. To _build_ those transactions in code you pair it with an **off-chain SDK** like **[Mesh](https://meshsdk.dev/)** or **[Evolution](https://no-witness-labs.github.io/evolution-sdk/)** (both TypeScript), you'll use these in the Intermediate track.
 
@@ -21,7 +21,7 @@ Here's the whole picture, both roads lead to the same chain:
 
 ```mermaid
 flowchart LR
-    App["Your app<br/>(code + an SDK)"] <-->|"read + submit"| Provider["Provider<br/>(Blockfrost, Koios, Demeter)"]
+    App["Your app<br/>(code + an SDK)"] <-->|"read + submit"| Provider["Provider<br/>(Blockfrost (Demeter), Koios)"]
     You["You (a person)"] -->|browser| Explorer["Explorer<br/>(Cardanoscan, Cardano explorer)"]
     Provider <--> Chain[("Cardano network")]
     Explorer --> Chain
@@ -62,11 +62,11 @@ Look up the **same address two ways** and get the same answer.
 
 **As a person:** open the **[Cardano explorer for Preview](https://explorer.cardano.org/preview)** and search your address, note the balance.
 
-**As an app:** sign up for a free **[Blockfrost](https://blockfrost.io/)** account, create a **Preview** project, copy the key, and run (replace the key and your address):
+**As an app:** sign up at the free **[Demeter console](https://console.demeter.run/)**, add a **Blockfrost** port on **Preview**, copy its API key, and run (replace the key and your address). Blockfrost is the name of the API the port serves, a common Cardano REST API that several providers offer.
 
 ```bash
 curl -H "project_id: YOUR_PREVIEW_KEY" \
-  "https://cardano-preview.blockfrost.io/api/v0/addresses/addr_test1YOUR_ADDRESS/utxos"
+  "https://cardano-preview.blockfrost-m1.demeter.run/addresses/addr_test1YOUR_ADDRESS/utxos"
 ```
 
 That JSON is the same UTxOs the explorer drew as a balance, the explorer made it pretty, the provider hands your code the data.

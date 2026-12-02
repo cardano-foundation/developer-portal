@@ -49,7 +49,7 @@ npm test
 
 ```bash
 cd off-chain/mesh
-cp .env.example .env.local   # add a Blockfrost (or Maestro) Preview key
+cp .env.example .env.local   # add a Blockfrost (Demeter) API key for Preview
 npm install
 npm run dev
 ```

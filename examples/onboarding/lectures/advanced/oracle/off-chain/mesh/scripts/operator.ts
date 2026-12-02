@@ -5,7 +5,7 @@ import { MeshWallet } from "@meshsdk/wallet";
 
 import { waitForConfirmations } from "../src/lib/confirm.ts";
 import type { DeploymentRecord } from "../src/lib/deployment.ts";
-import { assertKeyMatches, networkFrom } from "../src/lib/network.ts";
+import { networkFrom } from "../src/lib/network.ts";
 
 /// What every operator script shares: the network, a provider holding the key,
 /// the operator's wallet, and the deployment record.
@@ -17,10 +17,12 @@ process.loadEnvFile(".env");
 
 export const network = networkFrom(process.env.VITE_NETWORK);
 const key = process.env.BLOCKFROST_API_KEY ?? "";
-assertKeyMatches(key, network);
 
-// Here the provider holds the key itself. The browser goes through the proxy.
-export const provider = new BlockfrostProvider(key);
+// Here the provider holds the key itself. Mesh sends no header when it is given
+// a URL, so the key goes in the host name. The browser goes through the proxy.
+export const provider = new BlockfrostProvider(
+  `https://${key}.cardano-${network.name}.blockfrost-m1.demeter.run`,
+);
 
 /// The operator's wallet: the key that may update the oracle, and nothing else.
 export async function operatorWallet(): Promise<MeshWallet> {

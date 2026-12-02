@@ -33,7 +33,7 @@ Every button follows that same shape, build, sign, submit. For example, acceptin
 
 ```bash
 cd off-chain/mesh
-cp .env.example .env.local   # paste your Blockfrost Preview key
+cp .env.example .env.local   # paste your Blockfrost (Demeter) Preview API key
 npm install
 npm run dev
 ```
@@ -78,7 +78,7 @@ Now the GOLD really moves to B and the SILVER to A, a genuine trustless trade be
 
 - **"wallet has no collateral UTxO"**: the wallet has no collateral set. Set it in your wallet (for Lace, see the [Lace FAQ](https://www.lace.io/faq)), then try again.
 - **Your offer doesn't appear after Refresh**: the lock transaction hasn't confirmed yet. Wait a moment and click **Refresh** again.
-- **A button fails the instant you click it** (an error shows in the status line instead of your wallet popping up): the app couldn't reach the chain to build the transaction. Check that your Blockfrost key is set in `.env.local`, and that your wallet is on the **Preview** network.
+- **A button fails the instant you click it** (an error shows in the status line instead of your wallet popping up): the app couldn't reach the chain to build the transaction. Check that your Blockfrost (Demeter) API key is set in `.env.local`, and that your wallet is on the **Preview** network.
 
 ## Next
 

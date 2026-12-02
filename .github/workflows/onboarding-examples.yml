@@ -113,6 +113,6 @@ jobs:
       - run: npm run --if-present typecheck
       - run: npm run --if-present build
         env:
-          # The advanced oracle validates these at build time; no API calls are made.
+          # The advanced oracle validates the network at build time; no API calls are made.
           VITE_NETWORK: preprod
           BLOCKFROST_API_KEY: preprod-ci-placeholder

@@ -41,7 +41,7 @@ test("a read keeps its path and query, and carries the key", async () => {
     new Request("https://app.example/api/blockfrost?path=addresses/addr_test1/utxos&page=2"),
   );
   assert.equal(response.status, 200);
-  assert.equal(sent[0].url, "https://cardano-preview.blockfrost.io/api/v0/addresses/addr_test1/utxos?page=2");
+  assert.equal(sent[0].url, "https://cardano-preview.blockfrost-m1.demeter.run/addresses/addr_test1/utxos?page=2");
   assert.equal(sent[0].headers.get("project_id"), "previewTestKey");
   assert.equal(sent[0].body, undefined);
 });
@@ -56,7 +56,7 @@ test("a submitted transaction keeps its bytes and its content type", async () =>
       body: cbor,
     }),
   );
-  assert.equal(sent[0].url, "https://cardano-preview.blockfrost.io/api/v0/tx/submit");
+  assert.equal(sent[0].url, "https://cardano-preview.blockfrost-m1.demeter.run/tx/submit");
   assert.equal(sent[0].method, "POST");
   assert.equal(sent[0].headers.get("content-type"), "application/cbor");
   const bytes = new Uint8Array(await new Response(sent[0].body as BodyInit).arrayBuffer());

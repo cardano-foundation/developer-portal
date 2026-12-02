@@ -30,7 +30,7 @@ cp plutus.json ../../off-chain/mesh/plutus.json
 ```bash
 cd off-chain/mesh
 npm install
-cp .env.example .env     # paste your Blockfrost Preview key
+cp .env.example .env     # paste your Blockfrost (Demeter) Preview API key
 npm run dev
 ```
 

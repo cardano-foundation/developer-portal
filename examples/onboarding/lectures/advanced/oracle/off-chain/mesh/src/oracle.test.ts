@@ -38,7 +38,6 @@ import {
   buildConsumerSpendViaReferenceTx,
   buildPublishConsumerScriptTx,
 } from "./lib/reference-script.ts";
-import { assertKeyMatches, networkFrom } from "./lib/network.ts";
 
 // An in-memory chain and a funded wallet. No node and no waiting: the tests
 // below build real transactions and run the real compiled validators on them.
@@ -374,9 +373,4 @@ test("monitor: a reference script that is gone is caught", async () => {
     failed.map((check) => check.what),
     ["the consumer's reference script is missing"],
   );
-});
-
-test("network: a key for another network is refused", () => {
-  assert.throws(() => assertKeyMatches("previewAbc", networkFrom("preprod")));
-  assert.doesNotThrow(() => assertKeyMatches("preprodAbc", networkFrom("preprod")));
 });

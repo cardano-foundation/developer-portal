@@ -6,7 +6,7 @@ import { onRequest } from "../functions/api/blockfrost/[[path]].ts";
 
 // The two hosting proxies, run against a stubbed `fetch`: no network, no
 // account. Each one must add the key, keep the path and the query, pass a
-// submitted transaction through, and refuse a key for the wrong network.
+// submitted transaction through, and refuse to run without a key or a network.
 
 const env = { BLOCKFROST_API_KEY: "preprodTestKey", VITE_NETWORK: "preprod" };
 
@@ -46,7 +46,7 @@ test("Vercel: a read keeps its path and query, and carries the key", async () =>
   const request = new Request("https://app.example/api/blockfrost?path=addresses/addr_test1/utxos&page=2");
   const response = await withEnv(env, () => vercel.fetch(request));
   assert.equal(response.status, 200);
-  assert.equal(sent[0].url, "https://cardano-preprod.blockfrost.io/api/v0/addresses/addr_test1/utxos?page=2");
+  assert.equal(sent[0].url, "https://cardano-preprod.blockfrost-m1.demeter.run/addresses/addr_test1/utxos?page=2");
   assert.equal(sent[0].key, "preprodTestKey");
 });
 
@@ -55,7 +55,7 @@ test("Cloudflare: the path arrives as a list, and the key is added", async () =>
   const request = new Request("https://app.example/api/blockfrost/epochs/latest/parameters");
   const response = await onRequest({ request, env, params: { path: ["epochs", "latest", "parameters"] } });
   assert.equal(response.status, 200);
-  assert.equal(sent[0].url, "https://cardano-preprod.blockfrost.io/api/v0/epochs/latest/parameters");
+  assert.equal(sent[0].url, "https://cardano-preprod.blockfrost-m1.demeter.run/epochs/latest/parameters");
   assert.equal(sent[0].key, "preprodTestKey");
 });
 
@@ -72,12 +72,12 @@ test("a submitted transaction is passed through unchanged", async () => {
   assert.deepEqual(sent[0].body, cbor);
 });
 
-test("a key for another network is refused before anything is sent", async () => {
+test("a missing key is refused before anything is sent", async () => {
   const sent = stubBlockfrost();
   const request = new Request("https://app.example/api/blockfrost/epochs/latest");
   const response = await onRequest({
     request,
-    env: { BLOCKFROST_API_KEY: "previewTestKey", VITE_NETWORK: "preprod" },
+    env: { BLOCKFROST_API_KEY: "", VITE_NETWORK: "preprod" },
     params: { path: ["epochs", "latest"] },
   });
   assert.equal(response.status, 500);

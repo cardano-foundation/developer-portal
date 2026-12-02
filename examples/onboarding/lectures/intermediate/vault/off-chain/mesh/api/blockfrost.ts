@@ -10,7 +10,7 @@ export default {
     const path = url.searchParams.get("path") ?? "";
     url.searchParams.delete("path");
 
-    const response = await fetch(`https://cardano-${key.slice(0, 7)}.blockfrost.io/api/v0/${path}${url.search}`, {
+    const response = await fetch(`https://cardano-preview.blockfrost-m1.demeter.run/${path}${url.search}`, {
       method: req.method,
       headers: {
         project_id: key,

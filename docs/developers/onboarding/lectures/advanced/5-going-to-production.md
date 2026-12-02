@@ -50,14 +50,13 @@ The **[Try it](#try-it)** takes the same steps with the oracle, on Preprod.
 
 ## Where the chain data comes from
 
-Your app reads UTxOs, evaluates scripts and submits transactions through a **provider**. Blockfrost has been yours since **[frontend integration](/docs/developers/onboarding/lectures/intermediate/frontend-integration)**. As an app grows, what sits behind that word changes, from a service you rent to infrastructure you run:
+Your app reads UTxOs, evaluates scripts and submits transactions through a **provider**. Blockfrost (Demeter) has been yours since **[frontend integration](/docs/developers/onboarding/lectures/intermediate/frontend-integration)**. As an app grows, what sits behind that word changes, from a service you rent to infrastructure you run:
 
 ```mermaid
 flowchart LR
     subgraph RENT["the provider runs it"]
         H["`**hosted provider**
-        Blockfrost, Koios,
-        Demeter`"]
+        Blockfrost (Demeter), Koios`"]
     end
     subgraph RUN["you run it"]
         S["`**your own query layer**
@@ -75,7 +74,7 @@ Each step to the right gives you more control and more to run. You need the last
 
 ### Start with a hosted provider
 
-A hosted provider such as **Blockfrost**, **Koios** or **Demeter** runs the node, the database and the API for you. You get a base URL and a key, and you can start in minutes. In return you live with its rate limits and its prices, and your app stops when the provider does.
+A hosted provider such as **Blockfrost (Demeter)** or **Koios** runs the node, the database and the API for you. You get a base URL and a key, and you can start in minutes. In return you live with its rate limits and its prices, and your app stops when the provider does.
 
 Demeter also hosts the tools you would otherwise run yourself, such as node access, Ogmios, Kupo, Dolos, etc., each one as a service. Choose it when you want to work with those tools directly but do not want to run servers.
 
@@ -95,7 +94,7 @@ Start thinking about your own infrastructure when one of these becomes true:
 
 A query layer is the software that reads the chain and answers your app's questions, on servers you operate. A full Cardano node is optional:
 
-- **Dolos**, from TxPipe, needs no full node. It follows the chain from a relay you trust, keeps the data in one process, and serves it to your app, including a Blockfrost-compatible API.
+- **Dolos**, from TxPipe, needs no full node. It follows the chain from a relay you trust, keeps the data in one process, and serves it to your app, including the Blockfrost-compatible API that Demeter hosts for you.
 - **Kupo** sits beside a Cardano node you run. The node alone holds the chain but cannot answer "which UTxOs are at this address" quickly. Kupo builds that index and serves it over HTTP.
 - **Ogmios** sits beside a Cardano node you run. It gives your app the node's queries, script evaluation and transaction submission over WebSocket.
 
@@ -197,7 +196,7 @@ The handbook's **[going to production](/docs/developers/curriculum/production/go
 
 Take the oracle from **[modifying state](/docs/developers/onboarding/lectures/intermediate/modifying-state)** to Preprod, then put its page on the internet. The contract stays byte for byte the same. The operator deploys, updates and watches the oracle with scripts on their own machine, and the page is for the oracle's users.
 
-You need a [Blockfrost](https://blockfrost.io/) project for **Preprod**, with a key that starts with `preprod`, and Lace switched to Preprod with some test ADA from the [faucet](/docs/developers/curriculum/start-building/networks-and-test-ada#get-test-ada). For the last steps, you need a free account with the host you choose.
+You need the API key of a **Blockfrost** port on **Preprod**, from the [Demeter console](https://console.demeter.run/), and Lace switched to Preprod with some test ADA from the [faucet](/docs/developers/curriculum/start-building/networks-and-test-ada#get-test-ada). For the last steps, you need a free account with the host you choose.
 
 ### 1. Deploy the oracle to Preprod
 
@@ -238,7 +237,7 @@ Connect Lace on Preprod, lock 5 ADA at the consumer, refresh, and unlock it.
 
 ### 2. Move the key into a function
 
-On your machine, the page reaches Blockfrost through the proxy in `vite.config.ts`, which only exists while `npm run dev` runs. A host needs the same proxy as a function. The page's provider sends every call to `/api/blockfrost/...`, so the function has to answer every path under it. The example has one function for each host. Open the one for yours.
+On your machine, the page reaches Blockfrost (Demeter) through the proxy in `vite.config.ts`, which only exists while `npm run dev` runs. A host needs the same proxy as a function. The page's provider sends every call to `/api/blockfrost/...`, so the function has to answer every path under it. The example has one function for each host. Open the one for yours.
 
 <Tabs groupId="hosting">
 <TabItem value="vercel" label="Vercel" default>
@@ -249,13 +248,13 @@ A Vercel function is a file in `api/`. The proxy is `api/blockfrost.ts`:
   {extractRegion(VercelProxy, "vercel")}
 </CodeBlock>
 
-Below it, in the same file, `forward` sends the request on to Blockfrost with the key added:
+Below it, in the same file, `forward` sends the request on to Blockfrost (Demeter) with the key added:
 
 <CodeBlock language="ts" title="api/blockfrost.ts">
   {extractRegion(VercelProxy, "forward")}
 </CodeBlock>
 
-The function refuses a key for another network, and passes only reads and submissions. One file answers one path, so a rewrite in `vercel.json` sends every path under `/api/blockfrost/` to it, with the rest of the path in the `path` query parameter:
+The function refuses to run without a key or with an unknown network, and passes only reads and submissions. One file answers one path, so a rewrite in `vercel.json` sends every path under `/api/blockfrost/` to it, with the rest of the path in the `path` query parameter:
 
 <CodeBlock language="json" title="vercel.json">
   {VercelJson}
@@ -276,18 +275,18 @@ A Cloudflare Pages function is a file in `functions/`, and its path is the URL i
   {extractRegion(CloudflareProxy, "cloudflare")}
 </CodeBlock>
 
-Below it, in the same file, `forward` sends the request on to Blockfrost with the key added:
+Below it, in the same file, `forward` sends the request on to Blockfrost (Demeter) with the key added:
 
 <CodeBlock language="ts" title="functions/api/blockfrost/[[path]].ts">
   {extractRegion(CloudflareProxy, "forward")}
 </CodeBlock>
 
-The function refuses a key for another network, and passes only reads and submissions. Cloudflare reads the key from `context.env`, where you put it in the next step. The deploy uploads only the built page and this function, so `.env` never leaves your machine.
+The function refuses to run without a key or with an unknown network, and passes only reads and submissions. Cloudflare reads the key from `context.env`, where you put it in the next step. The deploy uploads only the built page and this function, so `.env` never leaves your machine.
 
 </TabItem>
 </Tabs>
 
-`src/proxy.test.ts` runs both functions against a stand-in for Blockfrost, so `npm test` checks them without a network or an account.
+`src/proxy.test.ts` runs both functions against a stand-in for Blockfrost (Demeter), so `npm test` checks them without a network or an account.
 
 ### 3. Deploy the page
 
@@ -333,7 +332,7 @@ It prints your app's URL.
 </TabItem>
 </Tabs>
 
-Open the URL, connect Lace on Preprod, and lock and unlock 5 ADA as you did on your machine. In the browser's network tab, every call to Blockfrost goes to your own site, and none of them carries the key.
+Open the URL, connect Lace on Preprod, and lock and unlock 5 ADA as you did on your machine. In the browser's network tab, every call to Blockfrost (Demeter) goes to your own site, and none of them carries the key.
 
 ### 4. Update it, and watch it
 

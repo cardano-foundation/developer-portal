@@ -20,19 +20,18 @@ export async function onRequest(context: Context): Promise<Response> {
 // #region forward
 const NETWORKS = ["preview", "preprod", "mainnet"];
 
-/// Send one request on to Blockfrost, with the key added.
+/// Send one request on to Demeter's Blockfrost API, with the key added.
 async function forward(request: Request, path: string, search: string, env: Env): Promise<Response> {
   const network = env.VITE_NETWORK ?? "";
   const key = env.BLOCKFROST_API_KEY ?? "";
-  // A Blockfrost key starts with the name of its network.
-  if (!NETWORKS.includes(network) || !key.startsWith(network)) {
-    return new Response("BLOCKFROST_API_KEY does not belong to VITE_NETWORK", { status: 500 });
+  if (!NETWORKS.includes(network) || key === "") {
+    return new Response("set BLOCKFROST_API_KEY and VITE_NETWORK", { status: 500 });
   }
   // The page only reads (GET) and submits or evaluates (POST).
   if (request.method !== "GET" && request.method !== "POST") {
     return new Response("method not allowed", { status: 405 });
   }
-  const response = await fetch(`https://cardano-${network}.blockfrost.io/api/v0/${path}${search}`, {
+  const response = await fetch(`https://cardano-${network}.blockfrost-m1.demeter.run/${path}${search}`, {
     method: request.method,
     headers: {
       project_id: key,

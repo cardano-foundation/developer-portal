@@ -14,7 +14,9 @@ try {
 
 // This script runs on your machine, so it may hold the key. The browser app
 // built later in that lecture may not, which is why the name has no VITE_ prefix.
-const provider = new BlockfrostProvider(process.env.BLOCKFROST_API_KEY ?? "");
+// Mesh sends no header when it is given a URL, so the key goes in the host name.
+const key = process.env.BLOCKFROST_API_KEY ?? "";
+const provider = new BlockfrostProvider(`https://${key}.cardano-preview.blockfrost-m1.demeter.run`);
 const address = process.env.MY_ADDRESS ?? "";
 
 try {

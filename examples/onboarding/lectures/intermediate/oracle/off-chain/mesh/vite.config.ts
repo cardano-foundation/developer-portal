@@ -5,7 +5,7 @@ import { nodePolyfills } from "vite-plugin-node-polyfills";
 
 // Mesh uses Node built-ins (Buffer, crypto, stream) in the browser, so we polyfill them.
 //
-// The proxy below is the only thing here that reads the Blockfrost key. It runs in
+// The proxy below is the only thing here that reads the Demeter key. It runs in
 // Node, so the key never reaches the browser: the page calls /api/blockfrost/... on
 // its own origin, and this rule forwards each call with the key attached.
 //
@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
 
   const proxy = {
     "/api/blockfrost": {
-      target: `https://cardano-${key.slice(0, 7)}.blockfrost.io/api/v0`,
+      target: "https://cardano-preview.blockfrost-m1.demeter.run",
       changeOrigin: true,
       rewrite: (path: string) => path.replace(/^\/api\/blockfrost/, ""),
       headers: { project_id: key },

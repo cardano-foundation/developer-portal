@@ -69,11 +69,11 @@ You do this once per wallet, after it has some test ADA. Wallets set collateral 
 
 Your app can't talk to the Cardano network directly, it needs a service that reads data from the chain (like "what tokens are at this address?") and delivers your transactions to the network. That service is called a **provider**.
 
-This example is set up to use **[Blockfrost](https://blockfrost.io/)**, a hosted provider (nothing to run yourself). Sign up, create a **Preview** project, and copy the API key (it's free). That's the key you'll paste into the app's environment file later.
+This example is set up to use **Blockfrost** ([Demeter](https://demeter.run/)), a hosted provider (nothing to run yourself). Sign up at the [Demeter console](https://console.demeter.run/), add a **Blockfrost** port on the **Preview** network, and copy its API key (the free tier is enough). That's the key you'll paste into the app's environment file later. A port is one API that Demeter runs for you, and Blockfrost is the API this example's code calls.
 
-You're not locked into Blockfrost, though. The SDK works with several providers, and switching is a small code change (swap `BlockfrostProvider` in the code for the one you want):
+You're not locked into Blockfrost (Demeter), though. The SDK works with several providers, and switching is a small code change (swap `BlockfrostProvider` in the code for the one you want):
 
-- **Hosted** (nothing to run yourself): **[Blockfrost](https://blockfrost.io/)** (used here), **[Koios](https://koios.rest/)**, or **[Demeter](https://demeter.run/)**.
+- **Hosted** (nothing to run yourself): **Blockfrost** ([Demeter](https://demeter.run/), used here) or **[Koios](https://koios.rest/)**.
 - **Self-hosted** (you run it, for full control): **[Kupo](https://github.com/CardanoSolutions/kupo)**, **[Ogmios](https://github.com/CardanoSolutions/ogmios)**, or **[Dolos](https://github.com/txpipe/dolos)**.
 - **Local** (a whole test network on your own machine): **[Yaci DevKit](https://github.com/bloxbean/yaci-devkit)**.
 

@@ -99,7 +99,7 @@ compile to the same code as in Intermediate. What changes is who runs what:
 - `off-chain/mesh/src/app.tsx`: the users' side, a page that reads the deployment record, the rate,
   and locks and unlocks ADA at the consumer through the published script.
 - `off-chain/mesh/api/blockfrost.ts` and `off-chain/mesh/functions/api/blockfrost/[[path]].ts`: the
-  Blockfrost proxy as a Vercel function and as a Cloudflare Pages function, so the page can be hosted
+  provider proxy as a Vercel function and as a Cloudflare Pages function, so the page can be hosted
   with the key kept on the server. `vercel.json` routes every proxy path to the Vercel function, and
   `.vercelignore` keeps `.env` out of a Vercel upload.
 
@@ -112,12 +112,12 @@ aiken build
 cp plutus.json ../../off-chain/mesh/blueprints/oracle.plutus.json
 ```
 
-The off-chain side needs a Blockfrost key for the network, a funded operator key, and Lace for the page:
+The off-chain side needs a Blockfrost (Demeter) API key for the network, a funded operator key, and Lace for the page:
 
 ```bash
 cd oracle/off-chain/mesh
 npm install
-cp .env.example .env      # your Blockfrost Preprod key
+cp .env.example .env      # your Blockfrost (Demeter) Preprod API key
 npm run operator:new      # put the phrase it prints in .env, fund the address it prints
 npm run deploy
 npm run dev               # the page, for users

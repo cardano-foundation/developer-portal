@@ -63,8 +63,8 @@ Your off-chain code has to build those same bytes from the other side, and nothi
 Collateral is a deposit the network takes only when a script fails after passing structural checks. The rules are in **[fees](/docs/developers/curriculum/fundamentals/core-concepts/fees#collateral)** and the two-phase model behind them is in **[transaction failures](/docs/developers/curriculum/start-building/transaction-failures#the-two-phase-model)**. Three things about it are specific to what you are building:
 
 - It must hold **only ADA**, and it must sit at a **plain key address** with no script guarding it. Otherwise the network would need to run a second script just to collect the deposit.
-- **In normal use, it is never taken**. For collateral to be taken, you have to be trying to get away with something you're not allowed to do. If something is wrong, It'll be caught by either your tooling (your tests or the **provider**, the service that reads the chain for you, which is Blockfrost here) before submitting the transaction.
-- This is the first project whose **code** reads the chain, which is why it needs a Blockfrost key when the Beginner track never did. The builder resolves inputs and fee settings through the provider, and the check before you send asks it to run your script as well.
+- **In normal use, it is never taken**. For collateral to be taken, you have to be trying to get away with something you're not allowed to do. If something is wrong, It'll be caught by either your tooling (your tests or the **provider**, the service that reads the chain for you, which is Blockfrost (Demeter) here) before submitting the transaction.
+- This is the first project whose **code** reads the chain, which is why it needs a Blockfrost (Demeter) key when the Beginner track never did. The builder resolves inputs and fee settings through the provider, and the check before you send asks it to run your script as well.
 
 :::tip Set collateral once and forget it
 In **[Lace](https://www.lace.io/)** this is a one-time setup that sets a few ADA aside. See the [Lace FAQ](https://www.lace.io/faq). The ADA is still yours and still counted in your balance, only reserved. Without it, every script spend you build fails before it leaves your machine, with a "no collateral" error.
@@ -80,11 +80,11 @@ The wallet signs an unlock **partially**: it signs the inputs it owns and leaves
 
 ## The browser cannot keep a secret
 
-For the first half of this lecture your Blockfrost key sits in `.env`, and that is safe, because everything reading it runs on your own machine. A browser app is the opposite. Everything it needs in order to run has to be **sent to the person using it**, and anything sent can be read. There is no private part of a page, so a key written into that JavaScript is published.
+For the first half of this lecture your Blockfrost (Demeter) key sits in `.env`, and that is safe, because everything reading it runs on your own machine. A browser app is the opposite. Everything it needs in order to run has to be **sent to the person using it**, and anything sent can be read. There is no private part of a page, so a key written into that JavaScript is published.
 
 Vite, the build tool that serves and bundles your page, draws that line for you: **your page can only read variables whose names start with `VITE_`, and whatever it reads is written into the files it ships.** Everything else in `.env` stays on your machine, where the backend can still read it, and never reaches the browser at all. That is why your key is never given the prefix, and why the network id is.
 
-So the key has to live somewhere the browser never reaches: a small **proxy**, running on a machine you control, holds it and is the only thing that talks to Blockfrost. The full version of that split, where transaction building moves server-side too, is **[frontend signs, backend builds and submits](/docs/developers/curriculum/dapps/connect-a-wallet#frontend-signs-backend-builds-and-submits)**. Here only the provider calls move, which is enough to protect the key.
+So the key has to live somewhere the browser never reaches: a small **proxy**, running on a machine you control, holds it and is the only thing that talks to Blockfrost (Demeter). The full version of that split, where transaction building moves server-side too, is **[frontend signs, backend builds and submits](/docs/developers/curriculum/dapps/connect-a-wallet#frontend-signs-backend-builds-and-submits)**. Here only the provider calls move, which is enough to protect the key.
 
 ## The whole flow, end to end
 
@@ -548,16 +548,16 @@ So the key gets its own file, which the page never reads.
 First a `.env` file at the top of `off-chain/`, beside `package.json`, so no key is ever written into your code:
 
 ```bash title=".env"
-BLOCKFROST_API_KEY=previewYourKeyHere
+BLOCKFROST_API_KEY=blockfrost1YourKeyHere
 VITE_NETWORK_ID=0
 ```
 
-- `BLOCKFROST_API_KEY` your Preview **project id**, from your project's page on [blockfrost.io](https://blockfrost.io/). It starts with `preview`.
+- `BLOCKFROST_API_KEY` the API key of your **Blockfrost** port on **Preview**, from the port's page in the [Demeter console](https://console.demeter.run/).
 - `VITE_NETWORK_ID` `0` for a test network, which is Preview here, and `1` for mainnet. This is the one that carries the `VITE_` prefix, for the reason the section above gives: the page needs it, and it is not a secret.
 
 Nothing in this track puts `cardano-vault/` into version control, but the day you do, add `.env` to a `.gitignore` **before** the first commit. A key in a commit is a key you have given away, even if you delete it in the next one.
 
-What reads it is a **proxy**: a rule that catches every call your page makes to `/api/blockfrost/…`, adds the key, and passes the call on to Blockfrost. Your page therefore only ever talks to its own origin.
+What reads it is a **proxy**: a rule that catches every call your page makes to `/api/blockfrost/…`, adds the key, and passes the call on to Blockfrost (Demeter). Your page therefore only ever talks to its own origin.
 
 ### 7. The page, and run it
 
@@ -602,7 +602,7 @@ export default defineConfig(({ mode }) => {
 
   const proxy = {
     "/api/blockfrost": {
-      target: `https://cardano-${key.slice(0, 7)}.blockfrost.io/api/v0`,
+      target: "https://cardano-preview.blockfrost-m1.demeter.run",
       changeOrigin: true,
       rewrite: (path: string) => path.replace(/^\/api\/blockfrost/, ""),
       headers: { project_id: key },
@@ -620,7 +620,7 @@ export default defineConfig(({ mode }) => {
 });
 ```
 
-`target` is where the calls really go, `rewrite` strips the `/api/blockfrost` prefix your page uses, `headers` attaches the key, and `changeOrigin` makes the request look like it came from Blockfrost's own host. The network comes from the key itself: a Blockfrost key names its own network in its first seven characters, which is why one variable configures both.
+`target` is where the calls really go, `rewrite` strips the `/api/blockfrost` prefix your page uses, `headers` attaches the key, and `changeOrigin` makes the request look like it came from Demeter's own host. The key decides the network: it belongs to the network you chose when you created its port, and it gets that network's answers whatever host it is sent to. So the key in `.env` has to come from a **Preview** port.
 
 :::note Where this rule still applies once you deploy
 It depends on what the host runs. On anything with a **Node process**, a container, a VPS, or a service that runs `npm run preview`, this same config serves the built page and proxies exactly as it does locally. On a **static host**, which is what Vercel and Netlify give a Vite app by default, there is no Node process: the page is served from a CDN and nothing answers `/api/blockfrost/…`.
@@ -656,7 +656,7 @@ Look at the provider line first, because it is the entire client-side cost of ke
 const provider = new BlockfrostProvider("/api/blockfrost");
 ```
 
-No key, and no change anywhere else. Mesh supports this directly: hand `BlockfrostProvider` a path instead of a project id and it treats it as a privately hosted Blockfrost, which is exactly what yours now is. Those builders take a `provider` instead of creating one of their own, so nothing in them had to move.
+No key, and no change anywhere else. Mesh supports this directly: hand `BlockfrostProvider` a path instead of a key and it sends every call there. The class is named after the Blockfrost API, which is what Demeter serves and what your proxy passes on. Those builders take a `provider` instead of creating one of their own, so nothing in them had to move.
 
 Three more things in it are the browser section above, in code:
 
@@ -680,9 +680,9 @@ Open the printed URL **in the browser where Lace is installed**, with Lace set t
 6. **Burn.** Put 1 in the box and press it. One of your three tokens stops existing, and the other two come back as change. **Refresh tokens** again to see two.
 7. **Mint & lock 5 ADA.** The same lock, plus a TOKEN A minted in the same transaction. **Refresh locked** and unlock it the same way: the token comes back with the ADA.
 
-If the page loads but **Lock** fails, look at `.env` before anything else. A Preview key starts with `preview`, and a mainnet or mistyped key shows up as a 401 on `/api/blockfrost/…` in the browser's **Network** tab.
+If the page loads but **Lock** fails, look at `.env` before anything else. A mistyped key shows up as a 401 on `/api/blockfrost/…` in the browser's **Network** tab. A key from a Preprod or mainnet port gives no error: the page reads that network instead, and the UTxOs of your Preview wallet are not there.
 
-**Then prove the key is gone.** Open the developer tools, go to the **Network** tab, and press **Refresh locked**. Every request goes to `/api/blockfrost/…` on your own origin, and none to `blockfrost.io`. The browser cannot reach the provider, because it has nothing to authenticate with.
+**Then prove the key is gone.** Open the developer tools, go to the **Network** tab, and press **Refresh locked**. Every request goes to `/api/blockfrost/…` on your own origin, and none to `demeter.run`. The browser cannot reach the provider, because it has nothing to authenticate with.
 
 Now check the code that goes to the browser, which is the part that would have been public:
 
@@ -690,11 +690,11 @@ Now check the code that goes to the browser, which is the part that would have b
 npm run build
 ```
 
-Then search `dist/` for your key. It is not there. Without the proxy it would have been, sitting in `dist/assets/index-*.js`, where anyone who opened your page could have read it. Search for the bare word `preview` instead and you will get hits, but those are Mesh's own network names, not your key.
+Then search `dist/` for your key. It is not there. Without the proxy it would have been, sitting in `dist/assets/index-*.js`, where anyone who opened your page could have read it. Search for the bare word `blockfrost` instead and you will get hits, but those are the `/api/blockfrost` path and Mesh's own code, not your key.
 
 **And notice which rules applied where.** Your proxy reads the key straight out of `.env` and that is correct: it runs on your machine, for you. The page goes to anyone who opens it, so it gets none of it. The only thing that decides which rules apply is **where the code runs**.
 
-**Then break it on purpose, one last time.** You already watched the offline tests catch a missing `.requiredSignerHash(owner)`. Delete that line again and press **Unlock** here. Nothing reaches the chain: the check before sending, where your proxy asks Blockfrost to run the script, already said no. The owner's key was never in `extra_signatories`, so `list.has` was false. Same refusal, same rule, now with a wallet connected and real test ADA at stake. Put the line back.
+**Then break it on purpose, one last time.** You already watched the offline tests catch a missing `.requiredSignerHash(owner)`. Delete that line again and press **Unlock** here. Nothing reaches the chain: the check before sending, where your proxy asks Blockfrost (Demeter) to run the script, already said no. The owner's key was never in `extra_signatories`, so `list.has` was false. Same refusal, same rule, now with a wallet connected and real test ADA at stake. Put the line back.
 
 </TabItem>
 <TabItem value="evolution" label="Evolution">

@@ -56,7 +56,7 @@ Four things. If you finished Beginner, the first is already done.
 
 - **A wallet on the test network.** **[Lace](https://www.lace.io/)** on **Preview**, with a little test ADA, [same as in Beginner](/docs/developers/onboarding/lectures/beginner/wallets-keys-addresses).
 - **Collateral set aside in that wallet.** Collateral is a deposit the network only takes if a script fails unexpectedly. It is a one-time setup in the wallet, and **[frontend integration](/docs/developers/onboarding/lectures/intermediate/frontend-integration)** explains what it is for. In Lace, see the [Lace FAQ](https://www.lace.io/faq).
-- **A provider key.** Your app now has to read UTxOs that are not in your wallet, the ones sitting at a contract's address, and work out what running a validator will cost before it sends anything. A wallet cannot do either, so you need a **[provider](/docs/developers/onboarding/lectures/beginner/providers-and-explorers)**. Get a free **[Blockfrost](https://blockfrost.io/)** Preview key.
+- **A provider key.** Your app now has to read UTxOs that are not in your wallet, the ones sitting at a contract's address, and work out what running a validator will cost before it sends anything. A wallet cannot do either, so you need a **[provider](/docs/developers/onboarding/lectures/beginner/providers-and-explorers)**. Get a free API key from the **[Demeter console](https://console.demeter.run/)**: add a **Blockfrost** port on **Preview** and copy its key.
 - **A compiler for contracts.** You write the vault from lecture 3 onwards, so you need the toolchain for the language you pick:
 
 <Tabs groupId="onchain">
@@ -93,7 +93,7 @@ npx giget@latest gh:cardano-foundation/developer-portal/examples/onboarding/lect
 ```bash
 cd playground/vault/off-chain/mesh
 npm install
-cp .env.example .env      # then paste your Blockfrost Preview key into it
+cp .env.example .env      # then paste your Blockfrost (Demeter) API key into it
 npm run dev
 ```
 
