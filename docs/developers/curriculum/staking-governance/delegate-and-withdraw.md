@@ -12,7 +12,7 @@ This page is the first half of the [staking lifecycle](/docs/developers/curricul
 
 ## Before you start
 
-The snippets below set up a provider and a wallet once and reuse them; each transaction uses a fresh builder.
+The snippets below set up a provider and a wallet once and reuse them; each transaction uses a fresh builder. `BLOCKFROST_URL` is the provider endpoint from [Choose your tools](/docs/developers/curriculum/start-building/choose-your-tools).
 
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
@@ -21,10 +21,7 @@ The snippets below set up a provider and a wallet once and reuse them; each tran
 import { preprod, Client } from "@evolution-sdk/evolution"
 
 const client = Client.make(preprod)
-  .withBlockfrost({
-    baseUrl: "https://cardano-preprod.blockfrost.io/api/v0",
-    projectId: process.env.BLOCKFROST_API_KEY!
-  })
+  .withBlockfrost({ baseUrl: process.env.BLOCKFROST_URL! })
   .withSeed({ mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 })
 
 const address = await client.address()
@@ -38,7 +35,7 @@ const stakeCredential = address.stakingCredential!   // staking certificates act
 import { BlockfrostProvider, MeshTxBuilder } from "@meshsdk/core"
 import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet"
 
-const provider = new BlockfrostProvider(process.env.BLOCKFROST_API_KEY!)
+const provider = new BlockfrostProvider(process.env.BLOCKFROST_URL!)
 const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
   networkId: 0,                          // 0 = preprod/preview testnet
   walletAddressType: AddressType.Base,

@@ -15,7 +15,7 @@ Pick your tool below. The SDK tabs use the same Evolution and Mesh setup as [You
 ## Before you start
 
 - A **compiled validator** and its [blueprint](/docs/developers/curriculum/smart-contracts/choose-a-language#blueprints-the-contracts-interface) (`plutus.json`). If you don't have one yet, [choose a language](/docs/developers/curriculum/smart-contracts/choose-a-language) and write one.
-- A **tool + provider key**: the tabs use Blockfrost on Preprod ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)).
+- A **tool + provider key**: the tabs use Demeter's Blockfrost API on Preprod ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)).
 - **Test ADA** in a wallet you control ([faucet](/docs/developers/curriculum/start-building/networks-and-test-ada#get-test-ada)).
 - Background, if you want it: [Datum, redeemer & context](/docs/developers/curriculum/smart-contracts/datum-redeemer-context) explains what the datum and redeemer below actually are.
 
@@ -30,10 +30,7 @@ Locking means sending ADA (and optionally native tokens) to the script address w
 import { Address, Assets, Data, InlineDatum, preprod, Client } from "@evolution-sdk/evolution"
 
 const client = Client.make(preprod)
-  .withBlockfrost({
-    baseUrl: "https://cardano-preprod.blockfrost.io/api/v0",
-    projectId: process.env.BLOCKFROST_API_KEY!
-  })
+  .withBlockfrost({ baseUrl: process.env.BLOCKFROST_URL! })
   .withSeed({ mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 })
 
 const scriptAddress = Address.fromBech32("addr_test1...")  // your script's address

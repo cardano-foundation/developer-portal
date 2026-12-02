@@ -21,7 +21,7 @@ New to policies and what makes a token "non-fungible"? Read [Minting policies](/
 ## Prerequisites
 
 - Test ADA on Preview or Pre-Production ([faucet](/docs/developers/curriculum/start-building/networks-and-test-ada))
-- A provider key (Blockfrost) for the SDK tabs, or a running node for cardano-cli
+- A provider key from Demeter ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)) for the SDK tabs, or a running node for cardano-cli
 - An image pinned to IPFS (the `ipfs://...` URI goes in the metadata)
 
 :::tip CIP-25 or CIP-68?
@@ -40,10 +40,7 @@ import {
 } from "@evolution-sdk/evolution"
 
 const client = Client.make(preprod)
-  .withBlockfrost({
-    baseUrl: "https://cardano-preprod.blockfrost.io/api/v0",
-    projectId: process.env.BLOCKFROST_API_KEY!,
-  })
+  .withBlockfrost({ baseUrl: process.env.BLOCKFROST_URL! })
   .withSeed({ mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 })
 
 // Time-locked policy: your key signs, and minting closes at lockSlot, one hour from now
@@ -95,7 +92,7 @@ The builder handles fees, coin selection, and change. `mintAssets` with quantity
 ```typescript
 import { MeshTxBuilder, ForgeScript, resolveScriptHash, stringToHex, BlockfrostProvider, MeshWallet, deserializeAddress } from '@meshsdk/core';
 
-const provider = new BlockfrostProvider(process.env.BLOCKFROST_API_KEY!);
+const provider = new BlockfrostProvider(process.env.BLOCKFROST_URL!);
 const wallet = new MeshWallet({
   networkId: 0,                          // 0 = preprod/preview testnet
   fetcher: provider,
