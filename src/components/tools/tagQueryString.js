@@ -1,6 +1,5 @@
 // Read and write the ?tags= filter selection on the /tools URL. Plain
-// URLSearchParams helpers, shared by the filter panel, the intent chips, and
-// the tools page itself.
+// URLSearchParams helpers for the tools page.
 
 export const TagQueryStringKey = "tags";
 

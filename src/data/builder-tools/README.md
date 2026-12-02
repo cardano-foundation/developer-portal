@@ -1,14 +1,14 @@
 # Builder Tools: how the code fits together
 
-The `/tools` page is an app-store-style directory of developer tools. This note maps where everything lives and the contracts that keep it working.
+The `/tools` page is a filterable directory of developer tools. This note maps where everything lives and the contracts that keep it working.
 
 ## Feature map
 
 - `src/data/builder-tools/`, the data layer: `tools.js` (the entries), `tags.js` (taxonomy: categories + language/interface properties), `validation.js` (build-time checks), `slug.js` (the `/tools/<slug>` derivation), `catalog.js` (adapter, see below).
-- `src/data/builder-tools.js`, entry point: imports the entries, validates each at build time, exports the sorted list.
-- `src/pages/tools/index.js`, the `/tools` page (hero, intents, filters, sort, category browse, picks).
+- `src/data/builder-tools.js`, entry point: imports the entries, validates each at build time, exports them with the taxonomy.
+- `src/pages/tools/index.js`, the `/tools` page: hero, a sidebar with search and filters, and one list grouped by category, with a sort control.
 - `plugins/tools-routes/`, Docusaurus plugin that generates a static `/tools/<slug>` route per tool, rendered by `src/components/ToolDetail/`.
-- `src/components/`, the UI: `ToolTile`, `ToolRow`, `ToolIcon`, `ToolTileCarousel`, `CategoryPanelsCarousel`, `ToolFilterPanel`, `PageCTA`, `SiteHero`, plus the filter/sort controls in `src/components/tools/` (`IntentChips`, `ToolSort`, `Tooltip`, `InfoDot`, and the `tagQueryString.js` URL helpers).
+- `src/components/`, the UI: `ToolCard` (the list card), `ToolTile` (related tools on a detail page), `ToolIcon`, `PageCTA`, `SiteHero`, the sidebar and card surface shared with the templates pages in `src/components/browse/`, plus `src/components/tools/` (`ToolSort`, `Tooltip`, `InfoDot`, and the `tagQueryString.js` URL helpers).
 - `src/utils/toolDisplay.js`, shared listing helpers: recent/NEW badge and card blurb.
 
 ## Data flow
@@ -23,7 +23,7 @@ The UX began as a port of the `/apps` feature in the cardano-org repo, originall
 
 - The `/tools/<slug>` derivation lives in `slug.js`, shared by `catalog.js` and `plugins/tools-routes`, so generated routes and detail-page lookups can't diverge.
 - `tools.js` must stay plain data: no `import`, no `require()`, no second export. `plugins/tools-routes` evaluates the array in a sandbox to build the routes and check screenshot files.
-- The `?tags=` URL format is owned by `src/components/tools/tagQueryString.js`; the filter panel, the intent chips, and the page all read it through those helpers.
+- The `?tags=` URL format is owned by `src/components/tools/tagQueryString.js`; the page reads and writes it through those helpers. Links from docs and detail pages use it, so the parameter names (`tags`, `name`, `sort`) must keep working.
 - `category` and `properties` values must exist in `tags.js`; `yarn build` fails otherwise (see `validation.js`).
 - Screenshots are checked in two places: `validation.js` checks the entry shape (paths under `/img/tools/screenshots/`, alt text, at most three), `plugins/tools-routes` checks that the files exist in `static/`, stay under 500 KB, and measures them so the images reserve their space before they load.
 

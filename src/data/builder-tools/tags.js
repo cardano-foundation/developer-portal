@@ -6,28 +6,24 @@
 // the tool. Anything true of tools in several categories is a property.
 // ============================================================================
 
-// Primary categories (each tool has exactly one). `prominent: true` leads the
-// "Browse tools by category" section; the rest sit in the lower band.
+// Primary categories (each tool has exactly one). The /tools page lists them
+// in this order.
 export const Categories = {
   "smart-contracts": {
     label: "Smart Contracts",
     description: "Languages, compilers and generators whose output is on-chain code.",
-    prominent: true,
   },
   sdk: {
     label: "SDKs",
     description: "Libraries that build transactions and bring their own way to reach the chain.",
-    prominent: true,
   },
   library: {
     label: "Serialization & Protocol Libraries",
     description: "Lower-level libraries for encoding, addresses and the node's protocols. You bring the chain access.",
-    prominent: false,
   },
   wallet: {
     label: "Wallets & Signing",
     description: "Connect an app to users' wallets, embed or run a wallet, or sign with keys and hardware.",
-    prominent: true,
   },
   // --------------------------------------------------------------------------
   // Chain access is a stack. Pick the layer a tool operates at:
@@ -38,42 +34,34 @@ export const Categories = {
   api: {
     label: "Hosted APIs & Providers",
     description: "Services a third party runs. You get a URL or a key and run nothing.",
-    prominent: true,
   },
   indexer: {
     label: "Indexers & Data",
     description: "Software you host that ingests chain data and stores, streams or serves it.",
-    prominent: true,
   },
   node: {
     label: "Nodes & Node Interfaces",
     description: "A Cardano or layer-2 node, or a program that exposes or bootstraps your own node.",
-    prominent: true,
   },
   "dev-env": {
     label: "Devnets, Testing & Debugging",
     description: "Local networks, emulators, test wallets, debuggers, decoders and editor extensions.",
-    prominent: false,
   },
   operations: {
     label: "Operator Tools",
     description: "For running a stake pool, a node or a DRep role in production.",
-    prominent: false,
   },
   oracle: {
     label: "Oracles & Data Feeds",
     description: "On-chain price feeds and external data sources for smart contracts.",
-    prominent: false,
   },
   bridge: {
     label: "Bridges",
     description: "Networks and services that move messages or tokens between Cardano and other chains.",
-    prominent: false,
   },
   payments: {
     label: "Payments & Stablecoins",
     description: "APIs and services for issuing stablecoins, moving money between bank accounts and the chain, and accepting payments.",
-    prominent: false,
   },
 };
 

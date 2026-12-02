@@ -7,15 +7,14 @@ import styles from "./styles.module.css";
 const SIZE_CLASS = {
   tile: styles.toolIconTile,
   row: styles.toolIconRow,
-  pick: styles.toolIconPick,
   detail: styles.toolIconDetail,
 };
 
 // Render a tool's icon. Primary path: <img src={tool.icon}> via useBaseUrl.
 // Fallback when icon is missing OR fails to load: a neutral letter avatar,
 // the tool's first letter on a navy tile.
-// Sizes: "tile" on the card grid, "row" in list rows, "pick" on the
-// maintainer pick cards, "detail" on the tool page.
+// Sizes: "row" on the directory cards, "tile" on the related-tool tiles,
+// "detail" on the tool page.
 // Only the detail icon loads eagerly, since it is above the fold on its page.
 export default function ToolIcon({ tool, size = "tile", className }) {
   const iconHref = useBaseUrl(tool.icon || "");
