@@ -461,12 +461,12 @@ export const BuilderTools = [
   {
     title: "Demeter",
     icon: "/img/tools/demeter.png",
-    description: "Managed Cardano infrastructure and cloud workspaces for building dApps, with hosted Ogmios and Kupo endpoints.",
+    description: "Managed Blockfrost, Ogmios, Kupo and UTxO RPC endpoints on mainnet, preprod and preview, billed per request.",
     website: "https://demeter.run/",
-    docs: null,
+    docs: "https://demeter.run/docs",
     repository: null,
-    category: "dev-env",
-    properties: [],
+    category: "api",
+    properties: ["rest", "websocket", "grpc"],
   },
   {
     title: "OpShin",
