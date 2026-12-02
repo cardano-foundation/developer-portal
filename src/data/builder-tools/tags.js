@@ -115,6 +115,9 @@ export const InterfaceProperties = {
   websocket: { label: "WebSocket" },
   webhooks: { label: "Webhooks" },
   agentic: { label: "Agentic" },
+  // The tool's own docs describe an API that follows the Blockfrost API's
+  // paths and responses. It does not promise every endpoint.
+  blockfrost: { label: "Blockfrost-compatible" },
 };
 
 export const Properties = { ...LanguageProperties, ...InterfaceProperties };

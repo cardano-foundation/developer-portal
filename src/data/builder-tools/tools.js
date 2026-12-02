@@ -120,7 +120,6 @@ export const BuilderTools = [
     repository: null,
     category: "api",
     properties: ["rest"],
-    maintainerPick: true,
   },
   {
     title: "StakePool Operator Scripts",
@@ -461,12 +460,13 @@ export const BuilderTools = [
   {
     title: "Demeter",
     icon: "/img/tools/demeter.png",
-    description: "Managed Cardano infrastructure and cloud workspaces for building dApps, with hosted Ogmios and Kupo endpoints.",
+    description: "Managed Blockfrost, Ogmios, Kupo and UTxO RPC endpoints on mainnet, preprod and preview, billed per request.",
     website: "https://demeter.run/",
-    docs: null,
+    docs: "https://demeter.run/docs",
     repository: null,
-    category: "dev-env",
-    properties: [],
+    category: "api",
+    properties: ["blockfrost", "rest", "websocket", "grpc"],
+    maintainerPick: true,
   },
   {
     title: "OpShin",
@@ -486,7 +486,7 @@ export const BuilderTools = [
     docs: "https://docs.nownodes.io/ada/",
     repository: null,
     category: "api",
-    properties: ["rest", "websocket"],
+    properties: ["blockfrost", "rest", "websocket"],
   },
   {
     title: "Hydra",
@@ -526,7 +526,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/bloxbean/yaci-devkit",
     category: "dev-env",
-    properties: ["java"],
+    properties: ["blockfrost", "java"],
     maintainerPick: true,
   },
   {
@@ -835,7 +835,7 @@ export const BuilderTools = [
     docs: "https://store.yaci.xyz/",
     repository: "https://github.com/bloxbean/yaci-store",
     category: "indexer",
-    properties: ["rest", "java"],
+    properties: ["blockfrost", "rest", "java"],
     maintainerPick: true,
   },
   {
@@ -866,7 +866,7 @@ export const BuilderTools = [
     docs: "https://pkg.go.dev/github.com/blinklabs-io/dingo",
     repository: "https://github.com/blinklabs-io/dingo",
     category: "node",
-    properties: ["golang"],
+    properties: ["blockfrost", "golang"],
   },
   {
     title: "Mithril",
@@ -902,7 +902,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/txpipe/dolos",
     category: "indexer",
-    properties: ["rust", "rest", "grpc"],
+    properties: ["blockfrost", "rust", "rest", "grpc"],
     maintainerPick: true,
   },
   {
@@ -1034,7 +1034,7 @@ export const BuilderTools = [
     docs: "https://nexus.gerowallet.io/docs",
     repository: "https://github.com/Gero-Labs/nexus-sdk",
     category: "api",
-    properties: ["rest", "websocket"],
+    properties: ["blockfrost", "rest", "websocket"],
   },
   {
     title: "PoolTerminal",
@@ -1116,7 +1116,7 @@ export const BuilderTools = [
     title: "Dandelion Lite",
     description: "Self-hosted Cardano infrastructure stack deploying cardano-node, cardano-db-sync, Ogmios, Cardano GraphQL MKII, Blockfrost and PostgREST APIs using Docker Compose. Volume snapshots allow restoring node and indexer databases without syncing from genesis, while manifests enable discovery of independently operated API endpoints.",
     category: "indexer",
-    properties: ["rest", "graphql", "websocket"],
+    properties: ["blockfrost", "rest", "graphql", "websocket"],
     website: "https://github.com/GameChangerFinance/dandelion-lite",
     repository: "https://github.com/GameChangerFinance/dandelion-lite",
     docs: "https://github.com/GameChangerFinance/dandelion-lite/blob/main/docs/README.md",
