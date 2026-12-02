@@ -164,8 +164,7 @@ const koios = Client.make(preprod).withKoios({ baseUrl: "https://preprod.koios.r
 ```typescript
 import { BlockfrostProvider, KoiosProvider } from "@meshsdk/core"
 
-// Demeter (Blockfrost-compatible API). Mesh sends no key header
-// to a custom URL, so the key goes in the host name
+// Demeter (Blockfrost-compatible API), key in the host name
 const apiKey = process.env.BLOCKFROST_API_KEY
 const bf = new BlockfrostProvider(
   `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
@@ -185,7 +184,7 @@ Every query and submission from [Query the chain](/docs/developers/curriculum/st
 <Tabs groupId="provider">
 <TabItem value="demeter" label="Demeter" default>
 
-A free port serves 5 requests per second, with paid plans above it; current numbers are on [demeter.run/pricing](https://demeter.run/pricing). To keep a project free, [enroll it](https://demeter.run/free-tier) within 30 days of creating it. Demeter reviews each enrollment and suspends the ports of a project that is not enrolled. Beyond this API, the same project can hold Ogmios, Kupo, and UTxO RPC ports.
+A free port has a rate limit, with paid plans above it; current numbers are on [demeter.run/pricing](https://demeter.run/pricing). To keep a project free, [enroll it](https://demeter.run/free-tier); that page gives the deadline. Beyond this API, the same project can hold Ogmios, Kupo, and UTxO RPC ports.
 
 </TabItem>
 <TabItem value="koios" label="Koios">
