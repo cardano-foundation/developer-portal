@@ -70,7 +70,7 @@ To follow along you need a provider API key. [Demeter](https://demeter.run/) hos
    BLOCKFROST_API_KEY=yourKey
    ```
 
-The SDK examples call `https://cardano-preprod.blockfrost-m1.dmtr.host` with this key. Evolution sends it in the `project_id` header. Mesh sends no key header to a custom URL, so its examples put the key in the host name. That makes the whole URL a secret: remove it from logs and error messages before you share them. A free port serves 5 requests per second. To keep it free, [enroll the project](https://demeter.run/free-tier) within 30 days. Demeter reviews each enrollment and suspends the ports of a project that is not enrolled.
+The SDK examples call `https://cardano-preprod.blockfrost-m1.dmtr.host` with this key. Evolution sends it in the `project_id` header. The Mesh examples put the key in the host name. That makes the whole URL a secret: remove it from logs and error messages before you share them. A free port has a rate limit; current numbers are on [demeter.run/pricing](https://demeter.run/pricing). To keep it free, [enroll the project](https://demeter.run/free-tier); that page gives the deadline.
 
 ## Context for your AI assistant
 
