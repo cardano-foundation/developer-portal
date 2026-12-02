@@ -149,6 +149,6 @@ Most teams combine approaches: a hosted query API while developing, self-hosted 
 
 ## Next steps
 
-- [Use a provider](/docs/developers/curriculum/production/use-a-provider): set up Blockfrost, Koios, or Nexus, one skeleton for all three
+- [Use a provider](/docs/developers/curriculum/production/use-a-provider): set up Demeter, Koios, or Nexus, one skeleton for all three
 - [Self-hosting](/docs/developers/curriculum/production/self-hosting): run a data node, a Kupmios stack, or a full node, with Demeter as the managed variant
 - [Custom indexing & analytics](/docs/developers/curriculum/production/indexing-and-analytics): the indexer shapes, and building an index of your own
