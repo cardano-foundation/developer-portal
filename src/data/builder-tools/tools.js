@@ -26,7 +26,8 @@
  *    superlatives. Say what it does and how it differs from similar tools (its language /
  *    interface); do not just restate the name.
  *  - Pick ONE primary category that best describes what the tool IS.
- *  - properties = the language(s) it is written in + interface (rest/graphql/grpc/websocket).
+ *  - properties = the language(s) a developer writes to use the tool + its interfaces
+ *    (cli/rest/graphql/sql/...). A service you only run or call carries no language.
  *  - Open source is encouraged: set `repository` to your public repo (it surfaces an
  *    "Open Source" badge + GitHub link). Hosted/closed services are welcome too, use null.
  *  - Do NOT set maintainerPick (maintainers choose those).
@@ -48,8 +49,8 @@ export const BuilderTools = [
     website: "https://github.com/IntersectMBO/cardano-cli#overview-of-the-cardano-cli-repository",
     docs: null,
     repository: "https://github.com/IntersectMBO/cardano-cli",
-    category: "node-access",
-    properties: ["haskell"],
+    category: "node",
+    properties: ["cli"],
   },
   {
     title: "bech32",
@@ -58,8 +59,8 @@ export const BuilderTools = [
     website: "https://github.com/IntersectMBO/bech32/#readme",
     docs: null,
     repository: "https://github.com/IntersectMBO/bech32",
-    category: "sdk",
-    properties: ["haskell"],
+    category: "library",
+    properties: ["haskell", "cli"],
   },
   {
     title: "cardano-wallet",
@@ -69,7 +70,7 @@ export const BuilderTools = [
     docs: "https://cardano-foundation.github.io/cardano-wallet/",
     repository: "https://github.com/cardano-foundation/cardano-wallet",
     category: "wallet",
-    properties: ["rest", "haskell"],
+    properties: ["rest", "cli"],
   },
   {
     title: "cardano-graphql",
@@ -79,7 +80,7 @@ export const BuilderTools = [
     docs: "https://github.com/cardano-foundation/cardano-graphql#getting-started",
     repository: "https://github.com/cardano-foundation/cardano-graphql",
     category: "indexer",
-    properties: ["graphql", "typescript"],
+    properties: ["graphql"],
   },
   {
     title: "cardano-rosetta-java",
@@ -88,8 +89,8 @@ export const BuilderTools = [
     website: "https://github.com/cardano-foundation/cardano-rosetta-java",
     docs: "https://cardano-foundation.github.io/cardano-rosetta-java/",
     repository: "https://github.com/cardano-foundation/cardano-rosetta-java",
-    category: "integration",
-    properties: ["rest", "java"],
+    category: "indexer",
+    properties: ["rest"],
   },
   {
     title: "cardano-db-sync",
@@ -99,7 +100,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/IntersectMBO/cardano-db-sync",
     category: "indexer",
-    properties: ["haskell"],
+    properties: ["sql"],
   },
   {
     title: "cardano-addresses",
@@ -108,8 +109,8 @@ export const BuilderTools = [
     website: "https://github.com/IntersectMBO/cardano-addresses#overview",
     docs: "https://github.com/IntersectMBO/cardano-addresses#command-line",
     repository: "https://github.com/IntersectMBO/cardano-addresses",
-    category: "sdk",
-    properties: ["haskell"],
+    category: "library",
+    properties: ["haskell", "cli"],
   },
   {
     title: "Blockfrost",
@@ -129,7 +130,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/gitmachtl/scripts",
     category: "operations",
-    properties: [],
+    properties: ["cli"],
   },
   {
     title: "Cardano Serialization Library",
@@ -138,8 +139,8 @@ export const BuilderTools = [
     website: "https://github.com/Emurgo/cardano-serialization-lib",
     docs: "https://github.com/Emurgo/cardano-serialization-lib",
     repository: "https://github.com/Emurgo/cardano-serialization-lib",
-    category: "sdk",
-    properties: ["rust"],
+    category: "library",
+    properties: ["rust", "typescript"],
   },
   {
     title: "Cardano Transaction Library",
@@ -158,8 +159,8 @@ export const BuilderTools = [
     website: "https://ogmios.dev",
     docs: "https://ogmios.dev/",
     repository: "https://github.com/CardanoSolutions/ogmios",
-    category: "node-access",
-    properties: ["websocket", "haskell"],
+    category: "node",
+    properties: ["websocket"],
     maintainerPick: true,
   },
   {
@@ -180,7 +181,7 @@ export const BuilderTools = [
     docs: "/docs/operators/operator-tools/guild-ops-suite",
     repository: "https://github.com/cardano-community/guild-operators",
     category: "operations",
-    properties: [],
+    properties: ["cli"],
     maintainerPick: true,
   },
   {
@@ -212,7 +213,7 @@ export const BuilderTools = [
     docs: "https://docs.txpipe.io/oura",
     repository: "https://github.com/txpipe/oura",
     category: "indexer",
-    properties: ["rust"],
+    properties: ["webhooks", "rust"],
   },
   {
     title: "Typhonjs",
@@ -221,8 +222,8 @@ export const BuilderTools = [
     website: "https://github.com/StricaHQ/typhonjs",
     docs: null,
     repository: "https://github.com/StricaHQ/typhonjs",
-    category: "sdk",
-    properties: ["javascript"],
+    category: "library",
+    properties: ["typescript"],
   },
   {
     title: "IntelliADA",
@@ -232,7 +233,7 @@ export const BuilderTools = [
     docs: null,
     repository: null,
     category: "dev-env",
-    properties: ["java"],
+    properties: [],
   },
   {
     title: "Koios",
@@ -252,7 +253,7 @@ export const BuilderTools = [
     website: "https://github.com/txpipe/pallas#readme",
     docs: null,
     repository: "https://github.com/txpipe/pallas",
-    category: "sdk",
+    category: "library",
     properties: ["rust"],
   },
   {
@@ -263,7 +264,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/txpipe/scrolls",
     category: "indexer",
-    properties: ["rust"],
+    properties: [],
   },
   {
     title: "Kupo",
@@ -273,7 +274,7 @@ export const BuilderTools = [
     docs: "https://cardanosolutions.github.io/kupo/",
     repository: "https://github.com/CardanoSolutions/kupo",
     category: "indexer",
-    properties: ["rest", "haskell"],
+    properties: ["rest"],
     maintainerPick: true,
   },
   {
@@ -283,8 +284,8 @@ export const BuilderTools = [
     website: "https://github.com/dcSpark/cardano-multiplatform-lib#cardano-multiplatform-lib",
     docs: null,
     repository: "https://github.com/dcSpark/cardano-multiplatform-lib",
-    category: "sdk",
-    properties: ["rust"],
+    category: "library",
+    properties: ["rust", "typescript"],
   },
   {
     title: "cardano-js-sdk",
@@ -294,7 +295,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/input-output-hk/cardano-js-sdk",
     category: "sdk",
-    properties: ["javascript"],
+    properties: ["typescript"],
   },
   {
     title: "Lucid Evolution",
@@ -334,7 +335,7 @@ export const BuilderTools = [
     website: "https://github.com/blinklabs-io/gouroboros",
     docs: "https://pkg.go.dev/github.com/blinklabs-io/gouroboros",
     repository: "https://github.com/blinklabs-io/gouroboros",
-    category: "node-access",
+    category: "library",
     properties: ["golang"],
   },
   {
@@ -345,7 +346,7 @@ export const BuilderTools = [
     docs: "https://docs.blinklabs.io/guides/adder/001-adder/",
     repository: "https://github.com/blinklabs-io/adder",
     category: "indexer",
-    properties: ["golang"],
+    properties: ["webhooks"],
   },
   {
     title: "Cardano Node API",
@@ -354,8 +355,8 @@ export const BuilderTools = [
     website: "https://github.com/blinklabs-io/cardano-node-api",
     docs: "https://pkg.go.dev/github.com/blinklabs-io/cardano-node-api",
     repository: "https://github.com/blinklabs-io/cardano-node-api",
-    category: "node-access",
-    properties: ["rest", "golang", "websocket"],
+    category: "node",
+    properties: ["grpc", "rest"],
   },
   {
     title: "Helios",
@@ -365,7 +366,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/HeliosLang/compiler",
     category: "smart-contracts",
-    properties: ["javascript"],
+    properties: ["typescript"],
   },
   {
     title: "Pebble",
@@ -402,8 +403,8 @@ export const BuilderTools = [
     website: "https://github.com/gitmachtl/cardano-signer",
     docs: null,
     repository: "https://github.com/gitmachtl/cardano-signer",
-    category: "operations",
-    properties: ["javascript"],
+    category: "wallet",
+    properties: ["cli"],
   },
   {
     title: "Mesh",
@@ -444,7 +445,7 @@ export const BuilderTools = [
     website: "https://frankenwallet.com",
     docs: "/docs/operators/security/air-gap",
     repository: "https://github.com/rphair/frankenwallet",
-    category: "dev-env",
+    category: "wallet",
     properties: [],
   },
   {
@@ -455,7 +456,7 @@ export const BuilderTools = [
     docs: "https://dcspark.github.io/carp/docs/intro",
     repository: "https://github.com/dcSpark/carp",
     category: "indexer",
-    properties: ["rust"],
+    properties: ["sql", "rest"],
   },
   {
     title: "Demeter",
@@ -465,7 +466,7 @@ export const BuilderTools = [
     docs: "https://demeter.run/docs",
     repository: null,
     category: "api",
-    properties: ["blockfrost", "rest", "websocket", "grpc"],
+    properties: ["blockfrost", "websocket", "grpc", "rest"],
     maintainerPick: true,
   },
   {
@@ -486,7 +487,7 @@ export const BuilderTools = [
     docs: "https://docs.nownodes.io/ada/",
     repository: null,
     category: "api",
-    properties: ["blockfrost", "rest", "websocket"],
+    properties: ["blockfrost", "websocket", "rest"],
   },
   {
     title: "Hydra",
@@ -496,7 +497,7 @@ export const BuilderTools = [
     docs: "https://hydra.family/head-protocol/",
     repository: "https://github.com/cardano-scaling/hydra",
     category: "node",
-    properties: ["haskell", "websocket"],
+    properties: ["websocket"],
   },
   {
     title: "NFTCDN",
@@ -526,7 +527,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/bloxbean/yaci-devkit",
     category: "dev-env",
-    properties: ["blockfrost", "java"],
+    properties: ["blockfrost", "cli", "rest"],
     maintainerPick: true,
   },
   {
@@ -546,7 +547,7 @@ export const BuilderTools = [
     website: "https://utxorpc.org/",
     docs: "https://utxorpc.org/introduction",
     repository: "https://github.com/utxorpc/spec",
-    category: "node-access",
+    category: "node",
     properties: ["grpc"],
   },
   {
@@ -557,7 +558,7 @@ export const BuilderTools = [
     docs: "https://github.com/txpipe/mumak/blob/main/docs/INSTALL.md",
     repository: "https://github.com/txpipe/mumak",
     category: "indexer",
-    properties: ["rust"],
+    properties: ["sql"],
   },
   {
     title: "Argus",
@@ -567,7 +568,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/SAIB-Inc/Argus",
     category: "indexer",
-    properties: ["net"],
+    properties: ["net", "sql"],
   },
   {
     title: "Cardano Node Audit",
@@ -577,7 +578,7 @@ export const BuilderTools = [
     docs: "/docs/operators/deployment-scenarios/audit-your-node",
     repository: "https://github.com/Kirael12/cardano-node-audit",
     category: "operations",
-    properties: [],
+    properties: ["cli"],
   },
   {
     title: "ZhuLi",
@@ -586,8 +587,8 @@ export const BuilderTools = [
     website: "https://github.com/CardanoSolutions/zhuli",
     docs: null,
     repository: "https://github.com/CardanoSolutions/zhuli",
-    category: "governance",
-    properties: ["rust"],
+    category: "operations",
+    properties: ["cli"],
   },
   {
     title: "cf-java-rewards-calculation",
@@ -596,7 +597,7 @@ export const BuilderTools = [
     website: "https://github.com/cardano-foundation/cf-java-rewards-calculation",
     docs: null,
     repository: "https://github.com/cardano-foundation/cf-java-rewards-calculation",
-    category: "operations",
+    category: "library",
     properties: ["java"],
   },
   {
@@ -607,7 +608,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/cardano-foundation/cf-ledger-sync",
     category: "indexer",
-    properties: ["java"],
+    properties: ["sql"],
   },
   {
     title: "pg_cardano",
@@ -617,7 +618,7 @@ export const BuilderTools = [
     docs: "https://github.com/cardano-community/pg_cardano/blob/master/README.md#contents",
     repository: "https://github.com/cardano-community/pg_cardano",
     category: "indexer",
-    properties: ["rust"],
+    properties: ["sql"],
   },
   {
     title: "Cardano-C",
@@ -671,8 +672,8 @@ export const BuilderTools = [
     website: "https://laceanatomy.com",
     docs: "https://laceanatomy.com",
     repository: "https://github.com/txpipe/laceanatomy",
-    category: "testing",
-    properties: ["typescript"],
+    category: "dev-env",
+    properties: [],
     maintainerPick: true,
     screenshots: [
       {
@@ -688,8 +689,8 @@ export const BuilderTools = [
     website: "https://sundae.fi/products/gastronomy",
     docs: "https://github.com/SundaeSwap-finance/gastronomy",
     repository: "https://github.com/SundaeSwap-finance/gastronomy",
-    category: "testing",
-    properties: ["rust"],
+    category: "dev-env",
+    properties: ["cli"],
     maintainerPick: true,
   },
   {
@@ -699,8 +700,8 @@ export const BuilderTools = [
     website: "https://github.com/WingRiders/datum-explorer#readme",
     docs: "https://datum-explorer.wingriders.com/?schema=detect",
     repository: "https://github.com/WingRiders/datum-explorer",
-    category: "testing",
-    properties: ["typescript"],
+    category: "dev-env",
+    properties: ["cli", "typescript"],
     screenshots: [
       {
         src: "/img/tools/screenshots/datum-explorer.webp",
@@ -746,7 +747,7 @@ export const BuilderTools = [
     docs: "https://blaze.butane.dev/",
     repository: "https://github.com/butaneprotocol/blaze-cardano",
     category: "sdk",
-    properties: ["javascript"],
+    properties: ["typescript"],
   },
   {
     title: "Kuber",
@@ -756,7 +757,7 @@ export const BuilderTools = [
     docs: "https://kuberide.com/",
     repository: "https://github.com/dQuadrant/kuber",
     category: "sdk",
-    properties: ["haskell"],
+    properties: ["haskell", "rest"],
   },
   {
     title: "Sorbet",
@@ -765,8 +766,8 @@ export const BuilderTools = [
     website: "https://github.com/SundaeSwap-finance/Sorbet",
     docs: null,
     repository: "https://github.com/SundaeSwap-finance/Sorbet",
-    category: "testing",
-    properties: ["typescript"],
+    category: "dev-env",
+    properties: [],
   },
   {
     title: "Cardano Dev Wallet",
@@ -775,8 +776,8 @@ export const BuilderTools = [
     website: "https://github.com/mlabs-haskell/cardano-dev-wallet",
     docs: null,
     repository: "https://github.com/mlabs-haskell/cardano-dev-wallet",
-    category: "testing",
-    properties: ["typescript"],
+    category: "dev-env",
+    properties: [],
   },
   {
     title: "Bursa",
@@ -786,7 +787,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/blinklabs-io/bursa",
     category: "wallet",
-    properties: ["golang"],
+    properties: ["rest", "cli", "golang"],
   },
   {
     title: "CShell",
@@ -796,7 +797,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/txpipe/cshell",
     category: "wallet",
-    properties: ["rust"],
+    properties: ["cli"],
   },
   {
     title: "Cardano HW CLI",
@@ -806,7 +807,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/vacuumlabs/cardano-hw-cli",
     category: "wallet",
-    properties: ["typescript"],
+    properties: ["cli"],
   },
   {
     title: "Cardanopress",
@@ -815,7 +816,7 @@ export const BuilderTools = [
     website: "https://cardanopress.io/",
     docs: "https://github.com/CardanoPress/cardanopress",
     repository: "https://github.com/CardanoPress/cardanopress",
-    category: "integration",
+    category: "wallet",
     properties: ["php"],
   },
   {
@@ -835,7 +836,7 @@ export const BuilderTools = [
     docs: "https://store.yaci.xyz/",
     repository: "https://github.com/bloxbean/yaci-store",
     category: "indexer",
-    properties: ["blockfrost", "rest", "java"],
+    properties: ["blockfrost", "agentic", "rest", "java"],
     maintainerPick: true,
   },
   {
@@ -856,7 +857,7 @@ export const BuilderTools = [
     docs: "https://cometajs.readthedocs.io/en/latest",
     repository: "https://github.com/Biglup/cometa.js",
     category: "sdk",
-    properties: ["javascript"],
+    properties: ["typescript"],
   },
   {
     title: "Dingo",
@@ -866,7 +867,7 @@ export const BuilderTools = [
     docs: "https://pkg.go.dev/github.com/blinklabs-io/dingo",
     repository: "https://github.com/blinklabs-io/dingo",
     category: "node",
-    properties: ["blockfrost", "golang"],
+    properties: ["blockfrost", "grpc", "rest"],
   },
   {
     title: "Mithril",
@@ -875,8 +876,8 @@ export const BuilderTools = [
     website: "https://github.com/IntersectMBO/mithril",
     docs: "https://mithril.network/doc/manual/welcome",
     repository: "https://github.com/IntersectMBO/mithril",
-    category: "operations",
-    properties: ["rust", "javascript", "typescript"],
+    category: "node",
+    properties: ["cli", "rust", "typescript"],
     screenshots: [
       {
         src: "/img/tools/screenshots/mithril.webp",
@@ -891,8 +892,8 @@ export const BuilderTools = [
     website: "https://github.com/ODATANO/ODATANO",
     docs: "https://odatano.dev",
     repository: "https://github.com/ODATANO/ODATANO",
-    category: "integration",
-    properties: ["javascript", "typescript", "rest"],
+    category: "indexer",
+    properties: ["rest", "typescript"],
   },
   {
     title: "Dolos",
@@ -902,7 +903,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/txpipe/dolos",
     category: "indexer",
-    properties: ["blockfrost", "rust", "rest", "grpc"],
+    properties: ["blockfrost", "grpc", "rest"],
     maintainerPick: true,
   },
   {
@@ -913,7 +914,7 @@ export const BuilderTools = [
     docs: "https://docs.txpipe.io/tx3",
     repository: "https://github.com/tx3-lang/tx3",
     category: "sdk",
-    properties: ["rust", "typescript", "python", "golang"],
+    properties: ["rust", "typescript", "python", "golang", "java", "swift"],
   },
   {
     title: "cardano-node",
@@ -923,7 +924,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/IntersectMBO/cardano-node",
     category: "node",
-    properties: ["haskell"],
+    properties: [],
   },
   {
     title: "CardanoKit",
@@ -943,7 +944,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/logical-mechanism/Peace-Protocol",
     category: "smart-contracts",
-    properties: ["golang", "python"],
+    properties: ["golang"],
   },
   {
     title: "plutus-halo2-verifier-gen",
@@ -970,7 +971,7 @@ export const BuilderTools = [
     description: "Full Cardano mainnet dataset on Google BigQuery, updated hourly, verified each epoch, and queryable with standard SQL.",
     category: "api",
     icon: "/img/tools/bca.png",
-    properties: [],
+    properties: ["sql"],
     website: "https://www.blockchain-applied.com/bca-cardano-on-bigquery/",
     repository: "https://github.com/Blockchain-Data-Analytics/Cardano_on_BigQuery",
     docs: null,
@@ -1013,7 +1014,7 @@ export const BuilderTools = [
     docs: "https://docs.pyth.network/price-feeds/pro/integrate-as-consumer/cardano",
     repository: "https://github.com/pyth-network/pyth-crosschain/tree/main/lazer/contracts/cardano",
     category: "oracle",
-    properties: ["rest", "websocket"],
+    properties: ["websocket", "rest"],
     maintainerPick: true,
   },
   {
@@ -1034,7 +1035,7 @@ export const BuilderTools = [
     docs: "https://nexus.gerowallet.io/docs",
     repository: "https://github.com/Gero-Labs/nexus-sdk",
     category: "api",
-    properties: ["blockfrost", "rest", "websocket"],
+    properties: ["blockfrost", "websocket", "rest"],
   },
   {
     title: "PoolTerminal",
@@ -1044,7 +1045,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/GNP1-dev/PoolTerminal",
     category: "operations",
-    properties: ["javascript", "rust"],
+    properties: [],
   },
   {
     title: "cip30-test-wallet",
@@ -1053,7 +1054,7 @@ export const BuilderTools = [
     website: "https://github.com/Lichtstaub/cip30-test-wallet#readme",
     docs: "https://github.com/Lichtstaub/cip30-test-wallet#quick-start",
     repository: "https://github.com/Lichtstaub/cip30-test-wallet",
-    category: "testing",
+    category: "dev-env",
     properties: ["typescript", "agentic"],
     screenshots: [
       {
@@ -1079,8 +1080,8 @@ export const BuilderTools = [
     website: "https://github.com/IntersectMBO/cardano-api/tree/master/cardano-rpc",
     docs: "https://cardano-api.cardano.intersectmbo.org/cardano-rpc/Cardano-Rpc-Server.html",
     repository: "https://github.com/IntersectMBO/cardano-api",
-    category: "node-access",
-    properties: ["grpc", "haskell"],
+    category: "node",
+    properties: ["grpc"],
   },
   {
     title: "cardano-wasm",
@@ -1089,8 +1090,8 @@ export const BuilderTools = [
     website: "https://github.com/IntersectMBO/cardano-api/tree/master/cardano-wasm",
     docs: null,
     repository: "https://github.com/IntersectMBO/cardano-api",
-    category: "sdk",
-    properties: ["typescript", "javascript", "haskell"],
+    category: "library",
+    properties: ["typescript"],
   },
   {
     title: "cardano-sieve",
@@ -1100,7 +1101,7 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/IntersectMBO/cardano-sieve",
     category: "indexer",
-    properties: ["haskell", "rest"],
+    properties: ["rest"],
   },
   {
     title: "cardano-testnet",
@@ -1110,13 +1111,13 @@ export const BuilderTools = [
     docs: null,
     repository: "https://github.com/IntersectMBO/cardano-node",
     category: "dev-env",
-    properties: ["haskell"],
+    properties: ["cli", "haskell"],
   },
   {
     title: "Dandelion Lite",
     description: "Self-hosted Cardano infrastructure stack deploying cardano-node, cardano-db-sync, Ogmios, Cardano GraphQL MKII, Blockfrost and PostgREST APIs using Docker Compose. Volume snapshots allow restoring node and indexer databases without syncing from genesis, while manifests enable discovery of independently operated API endpoints.",
     category: "indexer",
-    properties: ["blockfrost", "rest", "graphql", "websocket"],
+    properties: ["blockfrost", "graphql", "websocket", "rest"],
     website: "https://github.com/GameChangerFinance/dandelion-lite",
     repository: "https://github.com/GameChangerFinance/dandelion-lite",
     docs: "https://github.com/GameChangerFinance/dandelion-lite/blob/main/docs/README.md",
@@ -1142,8 +1143,8 @@ export const BuilderTools = [
     website: "https://vialabs.tech/overview",
     docs: "https://developer.vialabs.tech/docs/examples/cardano/overview/",
     repository: null,
-    category: "integration",
-    properties: ["typescript"],
+    category: "bridge",
+    properties: [],
   },
   {
     title: "Brale",
@@ -1162,8 +1163,8 @@ export const BuilderTools = [
     website: "https://scalus.org/",
     docs: "https://scalus.org/docs/testing/js-emulator",
     repository: "https://github.com/scalus3/scalus",
-    category: "testing",
-    properties: ["scala", "typescript", "javascript"],
+    category: "dev-env",
+    properties: ["typescript"],
   },
   {
     title: "AlphaGrowth MCP",

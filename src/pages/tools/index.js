@@ -336,8 +336,8 @@ function MoreToolsSection() {
   return (
     <CategoryBrowseSection
       categories={COMPACT_CATEGORY_ORDER}
-      title="Utilities & more"
-      subtitle="IDEs, testing, security, and operator tooling."
+      title="More tools"
+      subtitle="Low-level libraries, testing, operator tooling, oracles, bridges and payments."
       titleId="tools-more-title"
       muted
     />
