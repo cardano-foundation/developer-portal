@@ -466,6 +466,7 @@ export const BuilderTools = [
     repository: null,
     category: "api",
     properties: ["rest", "websocket", "grpc"],
+    maintainerPick: true,
   },
   {
     title: "OpShin",
