@@ -43,6 +43,13 @@ export const Categories = {
     label: "Nodes & Node Interfaces",
     description: "A Cardano or layer-2 node, or a program that exposes or bootstraps your own node.",
   },
+  // Built for AI agents first. A tool from another category that also ships
+  // an MCP server or agent skills keeps its category and takes the `agentic`
+  // property.
+  ai: {
+    label: "AI & Agent Tools",
+    description: "Tools whose main job is to give an AI agent Cardano knowledge, chain data or payments.",
+  },
   "dev-env": {
     label: "Devnets, Testing & Debugging",
     description: "Local networks, emulators, test wallets, debuggers, decoders and editor extensions.",
