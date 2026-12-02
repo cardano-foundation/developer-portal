@@ -19,12 +19,12 @@ import styles from "./styles.module.css";
 const INTENTS = [
   { id: "smart-contracts", tags: ["smart-contracts"], label: "Write smart contracts" },
   { id: "sdk", tags: ["sdk"], label: "Build transactions" },
-  { id: "api", tags: ["api"], label: "Query the chain" },
+  { id: "api", tags: ["api"], label: "Use a hosted API" },
   { id: "indexer", tags: ["indexer"], label: "Index on-chain data" },
-  { id: "node", tags: ["node"], label: "Run a node" },
+  { id: "node", tags: ["node"], label: "Run or talk to your own node" },
   { id: "wallet", tags: ["wallet"], label: "Integrate a wallet" },
   { id: "operations", tags: ["operations"], label: "Operate a pool" },
-  { id: "dev-env", tags: ["dev-env"], label: "Set up a dev environment" },
+  { id: "dev-env", tags: ["dev-env"], label: "Test and debug" },
 ];
 
 function arraysEqualUnordered(a, b) {

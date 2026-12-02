@@ -30,6 +30,10 @@ import useCopyToClipboard from "@site/src/utils/useCopyToClipboard";
 // fourth card would wrap alone.
 const RELATED_LIMIT = 3;
 
+// "Operator Tools" already ends in the word the link would append.
+const viewAllLabel = (label) =>
+  /tools$/i.test(label) ? `View all ${label}` : `View all ${label} tools`;
+
 function buildJsonLd(tool, categoryLabel, screenshotUrls) {
   return JSON.stringify({
     "@context": "https://schema.org",
@@ -290,7 +294,7 @@ export default function ToolDetail({ slug, screenshotSizes = [] }) {
                 ))}
               </ul>
               <Link className={styles.relatedMore} to={`/tools?tags=${tool.category}`}>
-                {`View all ${categoryDef?.label ?? tool.category} tools`}
+                {viewAllLabel(categoryDef?.label ?? tool.category)}
               </Link>
             </section>
           )}

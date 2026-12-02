@@ -70,14 +70,13 @@ Open source is encouraged (set `repository`); hosted and closed services are wel
 
 If your tool reads, serves, or indexes chain data, or runs/talks to a node, it sits at one layer of a stack. Pick the layer the tool *operates at*:
 
-- **`node` (Nodes & Clients)** - the node software itself: run or be a node (a full node, an alternative client implementation, an L2 node).
-- **`node-access` (Node Access & RPC)** - talk to a node: RPC bridges and protocol libraries that expose a node you run.
-- **`indexer` (Indexers & Data)** - self-host a queryable store: ingest chain data and serve it back (full indexers, lightweight indexes, data nodes, streaming pipelines).
-- **`api` (APIs & Providers)** - hosted: a managed endpoint you call, with no infrastructure to run.
+- **`api` (Hosted APIs & Providers)** - a third party runs it: you get a URL or a key and run nothing.
+- **`indexer` (Indexers & Data)** - you host a store: software that ingests chain data and stores, streams or serves it (full indexers, lightweight indexes, data nodes, streaming pipelines, API layers over them).
+- **`node` (Nodes & Node Interfaces)** - the node, or a front to it: a full node, an alternative client implementation, an L2 node, or a program that exposes or bootstraps a node you run (a CLI, an RPC bridge) without a store of its own.
 
-`sdk` (SDKs & Libraries) sits across the top: a library that wraps the `node-access` / `indexer` / `api` layers so you build from code.
+Libraries you import come in two categories. `sdk` (SDKs) builds transactions and brings its own way to reach the chain. `library` (Serialization & Protocol Libraries) is lower-level: encoding, addresses, or the node's protocols, and you bring the chain access.
 
-Rules of thumb: do you call a hosted endpoint (`api`) or run it yourself (`indexer`)? Does the tool build its own queryable data store (`indexer`) or just relay the node's protocol (`node-access`)? Is it the node itself (`node`) or something that talks to one (`node-access`)?
+Rules of thumb: does someone else run it (`api`) or do you (`indexer`, `node`)? Does the tool keep its own queryable store (`indexer`) or relay the node (`node`)?
 
 ### Curation and removal
 
