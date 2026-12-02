@@ -14,12 +14,22 @@ const MAX_BODY_BYTES = 64 * 1024
 export function createPaymentApi(env: PaymentEnv) {
   const network = parseNetwork(env.network)
   const blockfrostApiKey = env.blockfrostApiKey
+  const baseUrl = `https://cardano-${network}.blockfrost-m1.dmtr.host`
   const provider = blockfrostApiKey
-    ? Client.make(CHAINS[network]).withBlockfrost({
-        baseUrl: `https://cardano-${network}.blockfrost-m1.dmtr.host`,
-        projectId: blockfrostApiKey
-      })
+    ? Client.make(CHAINS[network]).withBlockfrost({ baseUrl, projectId: blockfrostApiKey })
     : undefined
+
+  // A key from another network's port answers with that network's data,
+  // whatever the host name says. Checked once, on the first request.
+  let keyChecked = false
+  async function keyIsOnNetwork() {
+    if (keyChecked) return true
+    const response = await fetch(`${baseUrl}/genesis`, { headers: { project_id: blockfrostApiKey! } })
+    if (!response.ok) throw new Error(`The provider returned ${response.status} checking the API key.`)
+    const { network_magic } = (await response.json()) as { network_magic?: number }
+    keyChecked = network_magic === CHAINS[network].networkMagic
+    return keyChecked
+  }
 
   function parseAddress(bech32: unknown, field: string) {
     const address = typeof bech32 === "string" ? tryParse(bech32) : undefined
@@ -59,10 +69,10 @@ export function createPaymentApi(env: PaymentEnv) {
     const route = routes[new URL(req.url ?? "/", "http://localhost").pathname]
     if (!route) return false
     if (req.method !== "POST") return (send(res, 405, { error: "Method not allowed" }), true)
-    if (!provider) {
-      return (send(res, 500, { error: `Set BLOCKFROST_API_KEY to a ${network} API key.` }), true)
-    }
+    const setKey = { error: `Set BLOCKFROST_API_KEY to a ${network} API key.` }
+    if (!provider) return (send(res, 500, setKey), true)
     try {
+      if (!(await keyIsOnNetwork())) return (send(res, 500, setKey), true)
       send(res, 200, await route(await readJson(req)))
     } catch (err) {
       const status = err instanceof BadRequest ? 400 : 502
