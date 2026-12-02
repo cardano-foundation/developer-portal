@@ -14,16 +14,15 @@ The conceptual model (UTXOs, datums) is in [Transactions](/docs/developers/curri
 
 ## Choosing a provider
 
-A provider is the data source your SDK talks to. Most SDKs support several behind one unified interface, so the query methods stay the same no matter which you pick:
+A provider is the part of your SDK that reads from a chain API and submits to it. Each provider speaks one API, and that API can come from a hosted service or from software you run yourself:
 
-| Provider | Hosting | API key | Rate limits |
+| Provider | Reads from | Hosted | Run it yourself |
 |---|---|---|---|
-| **Demeter** (Blockfrost-compatible API) | Hosted | Required, part of the endpoint URL | Yes (5 requests per second on the free tier) |
-| **Nexus** | Hosted | Required (scoped per chain + network) | Yes (tier-based) |
-| **Koios** | Hosted (community) or self-hosted | Optional | Yes (higher with a key) |
-| **Kupmios** | Self-hosted (Ogmios + Kupo) | Not applicable | None (your own infra) |
+| **Blockfrost** | A Blockfrost-compatible REST API | Demeter, Nexus | Dolos |
+| **Koios** | The Koios REST API | The community cluster | A gRest instance |
+| **Kupmios** | Ogmios (node queries and submission) and Kupo (UTXO index) | Demeter | Ogmios and Kupo next to your node |
 
-Those are the common choices; [Builder Tools](/tools/?tags=api) lists the hosted providers in full.
+A hosted service needs a key and limits requests by plan. Koios also answers without a key, at lower limits. What you run yourself needs neither. The query methods stay the same whichever you pick, and [Builder Tools](/tools/?tags=api) lists the hosted services in full.
 
 Configure one when you make the client:
 
