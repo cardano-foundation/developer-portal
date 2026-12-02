@@ -120,7 +120,6 @@ export const BuilderTools = [
     repository: null,
     category: "api",
     properties: ["rest"],
-    maintainerPick: true,
   },
   {
     title: "StakePool Operator Scripts",
