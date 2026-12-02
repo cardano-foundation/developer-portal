@@ -59,8 +59,8 @@ Files (~290 lines total):
   signs a real Cardano tx, retries with `PAYMENT-SIGNATURE`.
 - `src/facilitator.ts` (102 lines) — minimal local facilitator on port
   4022 (offline fallback; needs only `BLOCKFROST_API_KEY`). It shares
-  the key's rate limit with the buyer; a free Demeter port answered 429
-  during settle in testing.
+  the key's rate limit with the buyer and did not settle on a free-tier
+  key in testing (429 during settle); use the hosted facilitator there.
 - `src/wallet.ts` (17 lines) — generates a preprod wallet, prints the
   `MNEMONIC=` line and the address to fund.
 - `src/demo.ts` (36 lines) — runs seller + buyer in one command.

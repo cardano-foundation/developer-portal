@@ -48,9 +48,10 @@ needs chain infrastructure beyond a hosted provider. It holds no keys and no fun
   It binds `127.0.0.1`, so only your machine can reach it; set
   `FACILITATOR_HOST=0.0.0.0` only to share one with your team deliberately
   (every request spends your provider quota). The buyer and the local
-  facilitator share the key's rate limit. If the provider answers 429 while
-  the facilitator settles, the buyer gets HTTP 402 within seconds and
-  nothing is broadcast; a free Demeter port ran into this in testing.
+  facilitator share the key's rate limit. On a free-tier key this did not
+  settle in testing: the provider answered 429 during settle, the buyer got
+  HTTP 402 and nothing was broadcast. On the free tier, stay with the
+  hosted facilitator.
 
 ## What it can do with your funds
 
