@@ -28,7 +28,7 @@ Cardano's read APIs don't push events, so every method here **polls** on an inte
 
 ## Detecting a payment
 
-Generate a fresh payment address per order, then poll it: read the address's UTXOs, sum the lovelace, and compare to what you expect. The same loop works through either SDK's provider, or with cardano-cli against your own node. The SDK tabs read the provider endpoint from `BLOCKFROST_URL` ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)).
+Generate a fresh payment address per order, then poll it: read the address's UTXOs, sum the lovelace, and compare to what you expect. The same loop works through either SDK's provider, or with cardano-cli against your own node. The SDK tabs read the provider key from `BLOCKFROST_API_KEY` ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)).
 
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
@@ -37,7 +37,8 @@ Generate a fresh payment address per order, then poll it: read the address's UTX
 import { Address, Client, preprod } from "@evolution-sdk/evolution"
 
 const client = Client.make(preprod).withBlockfrost({
-  baseUrl: process.env.BLOCKFROST_URL!,
+  baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
+  projectId: process.env.BLOCKFROST_API_KEY!,
 })
 const expectedLovelace = 1_000_000n
 
@@ -61,7 +62,10 @@ const timer = setInterval(async () => {
 ```typescript
 import { BlockfrostProvider } from "@meshsdk/core"
 
-const provider = new BlockfrostProvider(process.env.BLOCKFROST_URL!)
+const apiKey = process.env.BLOCKFROST_API_KEY
+const provider = new BlockfrostProvider(
+  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
+)
 const expectedLovelace = 1_000_000n
 
 async function receivedLovelace(address: string) {
@@ -128,7 +132,10 @@ declare const walletApi: any
 
 // A Signing Client: a provider for params + submission, the connected wallet for signing
 const client = Client.make(preprod)
-  .withBlockfrost({ baseUrl: process.env.BLOCKFROST_URL! })
+  .withBlockfrost({
+    baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
+    projectId: process.env.BLOCKFROST_API_KEY!
+  })
   .withCip30(walletApi)
 
 const tx = await client

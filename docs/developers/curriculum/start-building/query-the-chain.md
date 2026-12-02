@@ -34,7 +34,8 @@ import { preprod, Client } from "@evolution-sdk/evolution"
 
 // Demeter (hosted, Blockfrost-compatible API)
 const bf = Client.make(preprod).withBlockfrost({
-  baseUrl: process.env.BLOCKFROST_URL!
+  baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
+  projectId: process.env.BLOCKFROST_API_KEY!
 })
 
 // Kupmios (self-hosted Ogmios + Kupo)
@@ -53,8 +54,11 @@ const koios = Client.make(preprod).withKoios({ baseUrl: "https://preprod.koios.r
 ```typescript
 import { BlockfrostProvider, KoiosProvider, OgmiosProvider } from "@meshsdk/core"
 
-// Demeter (hosted, Blockfrost-compatible API), pass the endpoint URL
-const bf = new BlockfrostProvider(process.env.BLOCKFROST_URL!)
+// Demeter (hosted, Blockfrost-compatible API), key in the host name
+const apiKey = process.env.BLOCKFROST_API_KEY
+const bf = new BlockfrostProvider(
+  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
+)
 
 // Koios (community), pass the network
 const koios = new KoiosProvider("preprod")
@@ -68,7 +72,7 @@ In Mesh the read methods live on the **provider** (an `IFetcher`/`ISubmitter`), 
 </TabItem>
 </Tabs>
 
-`BLOCKFROST_URL` is the Preprod endpoint from [Choose your tools](/docs/developers/curriculum/start-building/choose-your-tools). For Mainnet or Preview, change the network and use that network's endpoint. For a **hosted Kupmios** like [Demeter](https://demeter.run), pass the API keys through the connection with the `headers` option on `withKupmios`:
+`BLOCKFROST_API_KEY` is the Preprod key from [Choose your tools](/docs/developers/curriculum/start-building/choose-your-tools). For Mainnet or Preview, change the network in the client and in the host name, and use the key of a port on that network. For a **hosted Kupmios** like [Demeter](https://demeter.run), pass the API keys through the connection with the `headers` option on `withKupmios`:
 
 <Tabs>
 <TabItem value="evolution" label="Evolution" default>
@@ -352,7 +356,10 @@ Mesh's `TxParser` turns CBOR into a `MeshTxBuilderBody`. It needs a serializer (
 import { BlockfrostProvider, TxParser } from "@meshsdk/core"
 import { CSLSerializer } from "@meshsdk/core-csl"
 
-const fetcher = new BlockfrostProvider(process.env.BLOCKFROST_URL!)
+const apiKey = process.env.BLOCKFROST_API_KEY
+const fetcher = new BlockfrostProvider(
+  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
+)
 const txParser = new TxParser(new CSLSerializer(), fetcher)
 
 // txHex from building, or fetcher.fetchTxInfo(txHash).tx.cborHex from chain

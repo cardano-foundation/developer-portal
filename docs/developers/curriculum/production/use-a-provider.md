@@ -13,7 +13,7 @@ A [query API](/docs/developers/curriculum/production/connecting-to-the-chain#que
 The differences that matter are operational, not functional: who operates it, how access is granted, and how usage is limited. Where they genuinely differ, the tabs say so.
 
 :::warning Keep keys server-side
-An API key identifies and bills *you*. Store it in an environment variable on your backend, never commit it, and never ship it in client-side code, where anyone can read it. The [frontend signs, backend submits](/docs/developers/curriculum/dapps/connect-a-wallet#frontend-signs-backend-builds-and-submits) pattern exists partly for this reason. A Demeter endpoint carries the key in its host name, so there the whole URL is the secret.
+An API key identifies and bills *you*. Store it in an environment variable on your backend, never commit it, and never ship it in client-side code, where anyone can read it. The [frontend signs, backend submits](/docs/developers/curriculum/dapps/connect-a-wallet#frontend-signs-backend-builds-and-submits) pattern exists partly for this reason. Where a Demeter key sits in the host name, as in the Mesh example below, the whole URL is the secret.
 :::
 
 ## Create access
@@ -21,7 +21,7 @@ An API key identifies and bills *you*. Store it in an environment variable on yo
 <Tabs groupId="provider">
 <TabItem value="demeter" label="Demeter" default>
 
-Sign up at [console.demeter.run](https://console.demeter.run/) and create a **Blockfrost** port, selecting the network. Each port serves **one network**, and its page shows its endpoint, its authenticated endpoint, and its API key. The port is a Blockfrost-compatible API, so the Blockfrost providers of the SDKs work against it. Use this tab for code written against [Blockfrost, which is shutting down](https://blog.blockfrost.io/blockfrost-is-shutting-down/).
+Sign up at [console.demeter.run](https://console.demeter.run/) and create a **Blockfrost** port, selecting the network. Each port serves **one network**, and its page shows its API key. The port is a Blockfrost-compatible API, so the Blockfrost providers of the SDKs work against it. Use this tab for code written against [Blockfrost, which is shutting down](https://blog.blockfrost.io/blockfrost-is-shutting-down/).
 
 </TabItem>
 <TabItem value="koios" label="Koios">
@@ -43,13 +43,11 @@ Each network has its own base URL, and your access is scoped to the network you 
 <Tabs groupId="provider">
 <TabItem value="demeter" label="Demeter" default>
 
-The authenticated endpoint carries your key as the first part of the host name:
-
 | Network | Base URL |
 | --- | --- |
-| Mainnet | `https://yourKey.cardano-mainnet.blockfrost-m1.dmtr.host` |
-| Preprod | `https://yourKey.cardano-preprod.blockfrost-m1.dmtr.host` |
-| Preview | `https://yourKey.cardano-preview.blockfrost-m1.dmtr.host` |
+| Mainnet | `https://cardano-mainnet.blockfrost-m1.dmtr.host` |
+| Preprod | `https://cardano-preprod.blockfrost-m1.dmtr.host` |
+| Preview | `https://cardano-preview.blockfrost-m1.dmtr.host` |
 
 Paths start at the root, so the latest block is `/blocks/latest`.
 
@@ -81,10 +79,11 @@ The same request three ways: ask for the chain tip (or latest block) with your k
 <Tabs groupId="provider">
 <TabItem value="demeter" label="Demeter" default>
 
-The authenticated endpoint needs no header. With it stored as `BLOCKFROST_URL`:
+Authentication is the `project_id` header, the one Blockfrost clients send:
 
 ```bash
-curl "$BLOCKFROST_URL/blocks/latest"
+curl -H "project_id: $BLOCKFROST_API_KEY" \
+  https://cardano-preprod.blockfrost-m1.dmtr.host/blocks/latest
 ```
 
 ```json
@@ -99,7 +98,7 @@ curl "$BLOCKFROST_URL/blocks/latest"
 }
 ```
 
-To keep the key out of the URL, call the plain host (`https://cardano-preprod.blockfrost-m1.dmtr.host`) and send the key in a `dmtr-api-key` header.
+A library that cannot set a header can carry the key as the first part of the host name instead: `https://yourKey.cardano-preprod.blockfrost-m1.dmtr.host`.
 
 </TabItem>
 <TabItem value="koios" label="Koios">
@@ -151,7 +150,8 @@ import { preprod, Client } from "@evolution-sdk/evolution"
 
 // Demeter (Blockfrost-compatible API)
 const bf = Client.make(preprod).withBlockfrost({
-  baseUrl: process.env.BLOCKFROST_URL!
+  baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
+  projectId: process.env.BLOCKFROST_API_KEY!
 })
 
 // Koios
@@ -164,8 +164,12 @@ const koios = Client.make(preprod).withKoios({ baseUrl: "https://preprod.koios.r
 ```typescript
 import { BlockfrostProvider, KoiosProvider } from "@meshsdk/core"
 
-// Demeter (Blockfrost-compatible API), pass the authenticated endpoint
-const bf = new BlockfrostProvider(process.env.BLOCKFROST_URL!)
+// Demeter (Blockfrost-compatible API). Mesh sends no key header
+// to a custom URL, so the key goes in the host name
+const apiKey = process.env.BLOCKFROST_API_KEY
+const bf = new BlockfrostProvider(
+  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
+)
 
 // Koios, pass the network
 const koios = new KoiosProvider("preprod")

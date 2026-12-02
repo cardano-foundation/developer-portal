@@ -30,7 +30,10 @@ Locking means sending ADA (and optionally native tokens) to the script address w
 import { Address, Assets, Data, InlineDatum, preprod, Client } from "@evolution-sdk/evolution"
 
 const client = Client.make(preprod)
-  .withBlockfrost({ baseUrl: process.env.BLOCKFROST_URL! })
+  .withBlockfrost({
+    baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
+    projectId: process.env.BLOCKFROST_API_KEY!
+  })
   .withSeed({ mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 })
 
 const scriptAddress = Address.fromBech32("addr_test1...")  // your script's address
