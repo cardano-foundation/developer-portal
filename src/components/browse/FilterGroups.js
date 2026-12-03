@@ -62,10 +62,36 @@ export function RadioGroup({ legend, name, options, allCount, value, onChange, u
 
 // Any number of choices. The group folds, so the sidebar fits a laptop window
 // and stays in view while the list scrolls. A group that holds a choice opens
-// itself.
-export function FacetGroup({ legend, options, selected, onToggle, unit }) {
+// itself. `fold={false}` keeps a short group open.
+export function FacetGroup({ legend, options, selected, onToggle, unit, fold = true }) {
   const [toggled, setToggled] = useState(null);
   const open = toggled ?? selected.length > 0;
+  const list = (
+    <ul className={clsx(browse.checkList, styles.optionColumns)}>
+      {options.map((option) => (
+        <Option
+          key={option.id}
+          type="checkbox"
+          label={option.label}
+          count={option.count}
+          unit={unit}
+          checked={selected.includes(option.id)}
+          onChange={() => onToggle(option.id)}
+          wide={option.label.length >= WIDE_LABEL}
+        />
+      ))}
+    </ul>
+  );
+  if (!fold) {
+    return (
+      <div className={browse.filterSection}>
+        <fieldset className={styles.fieldset}>
+          <legend className={styles.legend}>{legend}</legend>
+          {list}
+        </fieldset>
+      </div>
+    );
+  }
   return (
     <div className={browse.filterSection}>
       <details
@@ -81,20 +107,7 @@ export function FacetGroup({ legend, options, selected, onToggle, unit }) {
         </summary>
         <fieldset className={styles.fieldset}>
           <legend className={styles.srOnly}>{legend}</legend>
-          <ul className={clsx(browse.checkList, styles.optionColumns)}>
-            {options.map((option) => (
-              <Option
-                key={option.id}
-                type="checkbox"
-                label={option.label}
-                count={option.count}
-                unit={unit}
-                checked={selected.includes(option.id)}
-                onChange={() => onToggle(option.id)}
-                wide={option.label.length >= WIDE_LABEL}
-              />
-            ))}
-          </ul>
+          {list}
         </fieldset>
       </details>
     </div>

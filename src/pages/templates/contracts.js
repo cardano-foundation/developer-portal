@@ -1,179 +1,411 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
+import Layout from "@theme/Layout";
 import Head from "@docusaurus/Head";
 import { PageMetadata } from "@docusaurus/theme-common";
 import ogCards from "@site/static/img/og/pages/manifest.json";
-import Layout from "@theme/Layout";
-import Link from "@docusaurus/Link";
-import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import clsx from "clsx";
 
 import ExternalArrow from "@site/src/components/ExternalArrow";
+import PageCTA from "@site/src/components/PageCTA";
 import TemplatesHero from "@site/src/components/TemplatesHero";
-import FilterSection from "@site/src/components/browse/FilterSection";
-import ChipRow from "@site/src/components/browse/ChipRow";
-import useFacetSelection from "@site/src/components/browse/useFacetSelection";
-import GitHubIcon from "@site/src/components/GitHubIcon";
+import SearchBox from "@site/src/components/browse/SearchBox";
+import SkipLink from "@site/src/components/browse/SkipLink";
+import FilterPanel from "@site/src/components/browse/FilterPanel";
+import { RadioGroup, FacetGroup } from "@site/src/components/browse/FilterGroups";
+import SortSelect from "@site/src/components/browse/SortSelect";
+import EmptyState from "@site/src/components/browse/EmptyState";
+import {
+  useSearchString,
+  useQueryWriter,
+  readOne,
+  readAll,
+  setOne,
+  toggleIn,
+} from "@site/src/components/browse/queryString";
+import { EXTERNAL_LINK_PROPS } from "@site/src/utils/externalLink";
 import {
   SortedContracts,
-  ContractSources,
-  MAX_SOURCE_AVATARS,
   OnchainLangs,
   OffchainLangs,
   Categories,
+  Kinds,
+  Sources,
   OnchainList,
   OffchainList,
   CategoryList,
+  KindList,
+  SourceList,
 } from "@site/src/data/contracts/catalog";
 
-import styles from "@site/src/components/browse/browser.module.css";
+import browse from "@site/src/components/browse/browser.module.css";
+import directory from "@site/src/components/browse/directory.module.css";
 import heroStyles from "@site/src/components/TemplatesHero/styles.module.css";
-import { EXTERNAL_LINK_PROPS } from "@site/src/utils/externalLink";
+import styles from "./contracts.module.css";
 
 const TITLE = "Cardano Contracts Library";
 const DESCRIPTION =
   "A curated aggregator of reference smart contracts from across Cardano. We index proven work from other open sources and link straight to each contract's own repo, organized by use case.";
 // The hero takes the short line; DESCRIPTION stays the full version for
 // search results and link previews.
-const HERO_DESCRIPTION =
-  "Reference contracts from across Cardano, indexed by use case.";
-
-function filterContracts(contracts, selected, search) {
-  const term = search.trim().toLowerCase();
-  return contracts.filter((c) => {
-    if (term && !`${c.title} ${c.description}`.toLowerCase().includes(term)) {
-      return false;
-    }
-    // Category is single-valued per card: OR within the group.
-    if (selected.categories.length && !selected.categories.includes(c.category)) {
-      return false;
-    }
-    // On-chain / off-chain are multi-valued: a card matches if it has any
-    // selected lang (OR within group), and groups are ANDed together.
-    if (
-      selected.onchain.length &&
-      !selected.onchain.some((id) => c.onchain.includes(id))
-    ) {
-      return false;
-    }
-    if (
-      selected.offchain.length &&
-      !selected.offchain.some((id) => c.offchain.includes(id))
-    ) {
-      return false;
-    }
-    return true;
-  });
-}
-
-// Whether the primary source link points at GitHub (controls the title icon).
-function isGitHubUrl(url) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "") === "github.com";
-  } catch (e) {
-    return false;
-  }
-}
-
+const HERO_DESCRIPTION = "Reference contracts from across Cardano, indexed by use case.";
 // Where contributors learn to add a contract (the contracts data-layer guide).
 const CONTRIBUTE_DOC =
   "https://github.com/cardano-foundation/developer-portal/blob/staging/src/data/contracts/README.md";
 
-// A row of the upstream projects this page aggregates, framing it as a curated
-// index rather than a first-party catalog. Avatars link to each GitHub org and use
-// self-hosted local icons (MAX_SOURCE_AVATARS lives in the data layer); the
-// "+N more source(s)" link points at the contributor guide so anyone can propose
-// another source.
-function SourcesStrip() {
-  const { withBaseUrl } = useBaseUrlUtils();
-  const shown = ContractSources.slice(0, MAX_SOURCE_AVATARS);
-  const overflow = ContractSources.length - shown.length;
-  return (
-    <>
-      <span className={heroStyles.metaText}>Aggregated from</span>
-      <div className={heroStyles.avatarStack}>
-        {shown.map((s) => (
-          <a
-            key={s.id}
-            className={heroStyles.avatar}
-            href={s.url}
-            {...EXTERNAL_LINK_PROPS}
-            title={s.label}
-          >
-            <img src={withBaseUrl(s.avatar)} alt={s.label} />
-          </a>
-        ))}
-      </div>
-      {overflow > 0 && (
-        <a
-          className={heroStyles.sourcesMore}
-          href={CONTRIBUTE_DOC}
-          {...EXTERNAL_LINK_PROPS}
-          title={ContractSources.slice(MAX_SOURCE_AVATARS).map((s) => s.label).join(", ")}
-        >
-          +{overflow} more {overflow === 1 ? "source" : "sources"}
-        </a>
-      )}
-      <span className={heroStyles.metaText}>
-        {SortedContracts.length} contracts
-      </span>
-    </>
+const SearchNameQueryKey = "name";
+const FILTER_KEYS = ["kind", "category", "onchain", "offchain", "source"];
+const RESULTS_ID = "contracts-results";
+const COUNT_ID = "contracts-count";
+const FILTERS_ID = "contracts-filters";
+const SOURCES_ID = "contracts-sources";
+
+const SORT_IDS = { USE_CASE: "use-case", ALPHABETICAL: "alphabetical" };
+const DEFAULT_SORT = SORT_IDS.USE_CASE;
+const SORT_OPTIONS = [
+  { id: SORT_IDS.USE_CASE, label: "By use case" },
+  { id: SORT_IDS.ALPHABETICAL, label: "A to Z" },
+];
+
+// Search reads what a contract shows: its use case, description, category,
+// kind, who it is credited to and its languages.
+const SEARCH_TEXT = new Map(
+  SortedContracts.map((contract) => [
+    contract.repoUrl,
+    [
+      contract.title,
+      contract.description,
+      Categories[contract.category].label,
+      Kinds[contract.kind].label,
+      contract.credit,
+      contract.via,
+      ...contract.onchain.map((id) => OnchainLangs[id].label),
+      ...contract.offchain.map((id) => OffchainLangs[id].label),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase(),
+  ])
+);
+
+const contractUnit = (n) => (n === 1 ? "contract" : "contracts");
+
+function contractCount(n) {
+  return `${n} ${contractUnit(n)}`;
+}
+
+// AND across the groups, OR inside On-chain, inside Off-chain and inside
+// Source.
+function matches(contract, query) {
+  if (query.kind && contract.kind !== query.kind) return false;
+  if (query.category && contract.category !== query.category) return false;
+  if (query.onchain.length && !query.onchain.some((id) => contract.onchain.includes(id))) return false;
+  if (query.offchain.length && !query.offchain.some((id) => contract.offchain.includes(id))) return false;
+  if (query.source.length && !query.source.includes(contract.source)) return false;
+  if (query.terms.length) {
+    const text = SEARCH_TEXT.get(contract.repoUrl);
+    if (!query.terms.every((term) => text.includes(term))) return false;
+  }
+  return true;
+}
+
+function tally(contracts, keysOf) {
+  const counts = {};
+  contracts.forEach((contract) =>
+    keysOf(contract).forEach((key) => {
+      counts[key] = (counts[key] || 0) + 1;
+    })
+  );
+  return counts;
+}
+
+const SOURCE_TOTALS = tally(SortedContracts, (c) => [c.source]);
+// The sources that are collections, which leaves out the standalone bucket.
+const COLLECTIONS = Object.keys(SOURCE_TOTALS).filter((id) => Sources[id].url).length;
+
+// How many contracts each option would leave, given every other group's
+// choice.
+function facetCounts(query) {
+  const without = (patch) => SortedContracts.filter((c) => matches(c, { ...query, ...patch }));
+  const anyKind = without({ kind: null });
+  const anyCategory = without({ category: null });
+  return {
+    allKinds: anyKind.length,
+    kind: tally(anyKind, (c) => [c.kind]),
+    allCategories: anyCategory.length,
+    category: tally(anyCategory, (c) => [c.category]),
+    onchain: tally(without({ onchain: [] }), (c) => c.onchain),
+    offchain: tally(without({ offchain: [] }), (c) => c.offchain),
+    source: tally(without({ source: [] }), (c) => [c.source]),
+  };
+}
+
+// Contracts with the same title in the same category are one use case, shown
+// once with one box per codebase. Examples lead, then dApps, each A
+// to Z.
+function toUseCases(contracts) {
+  const byKey = new Map();
+  contracts.forEach((contract) => {
+    const key = `${contract.category}/${contract.title}`;
+    if (!byKey.has(key)) {
+      byKey.set(key, {
+        key,
+        title: contract.title,
+        category: contract.category,
+        kind: contract.kind,
+        description: contract.description,
+        contracts: [],
+      });
+    }
+    byKey.get(key).contracts.push(contract);
+  });
+  return [...byKey.values()].sort(
+    (a, b) => KindList.indexOf(a.kind) - KindList.indexOf(b.kind) || a.title.localeCompare(b.title)
   );
 }
 
-function ContractCard({ contract }) {
-  const isReference = Boolean(contract.reference);
-  const onGitHub = isGitHubUrl(contract.repoUrl);
-  return (
-    <div className={styles.card}>
-      <h2 className={styles.cardTitle}>
-        <Link
-          className={styles.cardTitleLink}
-          href={contract.repoUrl}
-          {...EXTERNAL_LINK_PROPS}
-        >
-          {contract.title}
-          {onGitHub && <GitHubIcon size={16} />}
-        </Link>
-      </h2>
-      <p className={styles.cardSource}>via {contract.credit}</p>
-      <p className={styles.cardDescription}>{contract.description}</p>
+function useDirectory() {
+  const search = useSearchString();
 
-      {isReference ? (
-        <div className={styles.chipGroup}>
-          <div className={styles.chips}>
-            <span className={clsx("badge badge--secondary", styles.chipMuted)}>Reference</span>
-          </div>
+  return useMemo(() => {
+    const searchName = readOne(search, SearchNameQueryKey) || "";
+    const sortValue = readOne(search, "sort");
+    const sort = SORT_OPTIONS.some((o) => o.id === sortValue) ? sortValue : DEFAULT_SORT;
+    const kind = readOne(search, "kind");
+    const category = readOne(search, "category");
+    // Only values the taxonomy knows count, so a link with a retired value
+    // shows the plain default view.
+    const query = {
+      kind: KindList.includes(kind) ? kind : null,
+      category: CategoryList.includes(category) ? category : null,
+      onchain: readAll(search, "onchain").filter((id) => OnchainList.includes(id)),
+      offchain: readAll(search, "offchain").filter((id) => OffchainList.includes(id)),
+      source: readAll(search, "source").filter((id) => SourceList.includes(id)),
+      terms: searchName.toLowerCase().split(/\s+/).filter(Boolean),
+    };
+    const filtered = SortedContracts.filter((contract) => matches(contract, query));
+    const activeFilters =
+      (query.kind ? 1 : 0) +
+      (query.category ? 1 : 0) +
+      query.onchain.length +
+      query.offchain.length +
+      query.source.length;
+
+    const groups = (
+      sort === SORT_IDS.USE_CASE
+        ? CategoryList.map((id) => {
+            const inCategory = filtered.filter((c) => c.category === id);
+            return {
+              id,
+              title: Categories[id].label,
+              description: Categories[id].description,
+              total: inCategory.length,
+              useCases: toUseCases(inCategory),
+            };
+          })
+        : [
+            {
+              id: sort,
+              title: "A to Z",
+              total: filtered.length,
+              useCases: toUseCases(filtered),
+              flat: true,
+            },
+          ]
+    ).filter((group) => group.total > 0);
+
+    return {
+      query,
+      sort,
+      searchName,
+      groups,
+      matchCount: filtered.length,
+      activeFilters,
+      isUnfiltered: activeFilters === 0 && query.terms.length === 0,
+      counts: facetCounts(query),
+    };
+  }, [search]);
+}
+
+// A filter change can leave the reader far below a list that just got
+// short. Bring the top of the results back, without animation.
+function keepResultsInView() {
+  requestAnimationFrame(() => {
+    const results = document.getElementById(RESULTS_ID);
+    if (results && results.getBoundingClientRect().top < 0) {
+      results.scrollIntoView();
+    }
+  });
+}
+
+function focusCount() {
+  requestAnimationFrame(() => {
+    document.getElementById(COUNT_ID)?.focus({ preventScroll: true });
+  });
+}
+
+// On-chain languages take the accent badge and off-chain SDKs the grey one,
+// so the two read apart before their labels are read.
+function Badges({ ids, taxonomy, variant }) {
+  if (!ids.length) return <span className={styles.none}>None listed</span>;
+  return (
+    <span className={styles.badges}>
+      {ids.map((id) => (
+        <span key={id} className={`badge badge--${variant}`}>
+          {taxonomy[id].label}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+// One codebase: a box of its own inside the use case. The whole box is the
+// link to the repository.
+function Implementation({ contract }) {
+  return (
+    <li className={clsx(styles.impl, styles.implCols)}>
+      <span>
+        <a className={styles.implLink} href={contract.repoUrl} {...EXTERNAL_LINK_PROPS}>
+          {contract.credit}
+          <span className={directory.srOnly}>, {contract.title}</span>
+          <ExternalArrow />
+        </a>
+        {contract.via && <span className={styles.via}>via {contract.via}</span>}
+      </span>
+      <span className={styles.cell}>
+        <span className={styles.cellLabel}>On-chain</span>
+        <Badges ids={contract.onchain} taxonomy={OnchainLangs} variant="primary" />
+      </span>
+      <span className={styles.cell}>
+        <span className={styles.cellLabel}>Off-chain</span>
+        <Badges ids={contract.offchain} taxonomy={OffchainLangs} variant="secondary" />
+      </span>
+    </li>
+  );
+}
+
+function UseCase({ useCase, showCategory }) {
+  const implementations = useCase.contracts.length;
+  return (
+    <li className={styles.useCase}>
+      <div>
+        <div className={styles.ucTitleRow}>
+          <h3 className={styles.ucTitle}>{useCase.title}</h3>
+          {useCase.kind === "dapp" && (
+            <span className="badge badge--secondary">{Kinds.dapp.badge}</span>
+          )}
+          {implementations > 1 && (
+            <span className={styles.ucCount}>{implementations} implementations</span>
+          )}
+          {showCategory && (
+            <span className={styles.ucCount}>{Categories[useCase.category].label}</span>
+          )}
         </div>
-      ) : (
-        <>
-          <ChipRow
-            label="On-chain"
-            ids={contract.onchain}
-            taxonomy={OnchainLangs}
-          />
-          <ChipRow
-            label="Off-chain"
-            ids={contract.offchain}
-            taxonomy={OffchainLangs}
-          />
-        </>
-      )}
-    </div>
+        <p className={styles.ucDesc}>{useCase.description}</p>
+      </div>
+      <ul className={styles.impls}>
+        {useCase.contracts.map((contract) => (
+          <Implementation key={contract.repoUrl} contract={contract} />
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+function Group({ group }) {
+  const headingId = `contracts-group-${group.id}`;
+  return (
+    <section className={directory.group} aria-labelledby={headingId}>
+      <header className={directory.groupHeader}>
+        <div className={directory.groupTitleRow}>
+          <h2 className={directory.groupTitle} id={headingId}>
+            {group.title}
+          </h2>
+          <span className={directory.groupCount}>{contractCount(group.total)}</span>
+        </div>
+        {group.description && <p className={directory.groupDescription}>{group.description}</p>}
+      </header>
+      <ul className={styles.ucList}>
+        {group.useCases.map((useCase) => (
+          <UseCase key={useCase.key} useCase={useCase} showCategory={group.flat} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// What each collection is and how much of the page comes from it. The count
+// filters the list to that source. Its href is the same view as a link, for
+// a new tab or a visit without scripts.
+function SourcesSection({ onShowSource }) {
+  return (
+    <section className={styles.sources} aria-labelledby={SOURCES_ID}>
+      <header className={directory.groupHeader}>
+        <h2 className={directory.groupTitle} id={SOURCES_ID}>
+          Sources
+        </h2>
+        <p className={directory.groupDescription}>
+          The collections this page indexes. Every link goes to the contract's own repository, and
+          the portal hosts none of the code.
+        </p>
+      </header>
+      <ul className={styles.panel}>
+        {SourceList.filter((id) => SOURCE_TOTALS[id]).map((id) => (
+          <li key={id} className={styles.sourceRow}>
+            <span className={styles.sourceName}>
+              {Sources[id].url ? (
+                <a href={Sources[id].url} {...EXTERNAL_LINK_PROPS}>
+                  {Sources[id].label}
+                  <ExternalArrow />
+                </a>
+              ) : (
+                Sources[id].label
+              )}
+            </span>
+            <a
+              href={`?source=${id}#${RESULTS_ID}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onShowSource(id);
+              }}
+            >
+              {contractCount(SOURCE_TOTALS[id])}
+              <span className={directory.srOnly}> from {Sources[id].label}</span>
+            </a>
+            <span className={styles.sourceAbout}>{Sources[id].about}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 export default function Contracts() {
-  const [search, setSearch] = useState("");
-  const { selected, toggle, activeCount, clearAll } = useFacetSelection([
-    "categories",
-    "onchain",
-    "offchain",
-  ]);
+  const write = useQueryWriter();
+  const { query, counts, groups, matchCount, isUnfiltered, activeFilters, searchName, sort } =
+    useDirectory();
 
-  const filtered = useMemo(
-    () => filterContracts(SortedContracts, selected, search),
-    [selected, search]
-  );
+  const options = (list, taxonomy, countsFor) =>
+    list.map((id) => ({ id, label: taxonomy[id].label, count: countsFor[id] || 0 }));
+  const filter = (mutate) => {
+    write(mutate);
+    keepResultsInView();
+  };
+  const clearFilters = () => {
+    write((params) => FILTER_KEYS.forEach((key) => params.delete(key)));
+    focusCount();
+  };
+  const clearSearch = () => {
+    write(setOne(SearchNameQueryKey, null));
+    focusCount();
+  };
+  const showSource = (id) => {
+    write((params) => {
+      [...FILTER_KEYS, SearchNameQueryKey].forEach((key) => params.delete(key));
+      params.set("source", id);
+    });
+    document.getElementById(RESULTS_ID)?.scrollIntoView();
+    focusCount();
+  };
 
   return (
     <Layout title={TITLE} description={DESCRIPTION}>
@@ -182,96 +414,100 @@ export default function Contracts() {
         <meta property="og:description" content={DESCRIPTION} />
       </Head>
       <PageMetadata image={ogCards.contracts} />
-      <TemplatesHero
-        title={TITLE}
-        description={HERO_DESCRIPTION}
-        meta={<SourcesStrip />}
-      />
-      <main className={clsx("container", styles.page)}>
-        <div className={styles.layout}>
-          <aside className={styles.sidebar} aria-label="Filter contracts">
-            <div className={styles.sidebarHeader}>
-              <h2 className={styles.sidebarTitle}>Filter contracts</h2>
-              {activeCount > 0 && (
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className={styles.clearButton}
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-            <input
-              className={styles.searchInput}
-              placeholder="Search contracts..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              aria-label="Search contracts"
-            />
-            <a
-              className={clsx("button button--primary button--block", styles.contributeButton)}
-              href={CONTRIBUTE_DOC}
-              {...EXTERNAL_LINK_PROPS}
-            >
-              Contribute a contract
-              <ExternalArrow />
-            </a>
-            <FilterSection
-              heading="Category"
-              list={CategoryList}
-              taxonomy={Categories}
-              selected={selected.categories}
-              onToggle={toggle("categories")}
-            />
-            <FilterSection
-              heading="On-chain"
-              list={OnchainList}
-              taxonomy={OnchainLangs}
-              selected={selected.onchain}
-              onToggle={toggle("onchain")}
-            />
-            <FilterSection
-              heading="Off-chain"
-              list={OffchainList}
-              taxonomy={OffchainLangs}
-              selected={selected.offchain}
-              onToggle={toggle("offchain")}
-            />
-          </aside>
+      {/* The hero carries the page's h1, so it sits inside the main landmark
+          with everything else. It keeps its own width: the band is shared
+          with the App starters tab and must not move across the switch. */}
+      <main>
+        <TemplatesHero
+          title={TITLE}
+          description={HERO_DESCRIPTION}
+          meta={
+            <span className={heroStyles.metaText}>
+              {`${contractCount(SortedContracts.length)} from ${COLLECTIONS} collections`}
+            </span>
+          }
+        />
+        <div className={directory.page}>
+          <div className={clsx("container", directory.browse)}>
+            <aside className={clsx(browse.sidebar, directory.sidebar)} aria-label="Find contracts">
+              <SearchBox id="contracts-search" label="Search contracts" queryKey={SearchNameQueryKey} />
+              <SkipLink targetId={COUNT_ID} />
+              <FilterPanel id={FILTERS_ID} activeFilters={activeFilters} onClear={clearFilters}>
+                <RadioGroup
+                  legend="Kind"
+                  name="contracts-kind"
+                  options={options(KindList, Kinds, counts.kind)}
+                  allCount={counts.allKinds}
+                  value={query.kind}
+                  onChange={(id) => filter(setOne("kind", id))}
+                  unit={contractUnit}
+                />
+                <RadioGroup
+                  legend="Use case"
+                  name="contracts-category"
+                  options={options(CategoryList, Categories, counts.category)}
+                  allCount={counts.allCategories}
+                  value={query.category}
+                  onChange={(id) => filter(setOne("category", id))}
+                  unit={contractUnit}
+                />
+                <FacetGroup
+                  legend="On-chain language"
+                  options={options(OnchainList, OnchainLangs, counts.onchain)}
+                  selected={query.onchain}
+                  onToggle={(id) => filter(toggleIn("onchain", id))}
+                  unit={contractUnit}
+                  fold={false}
+                />
+                <FacetGroup
+                  legend="Off-chain SDK"
+                  options={options(OffchainList, OffchainLangs, counts.offchain)}
+                  selected={query.offchain}
+                  onToggle={(id) => filter(toggleIn("offchain", id))}
+                  unit={contractUnit}
+                />
+                <FacetGroup
+                  legend="Source"
+                  options={options(SourceList, Sources, counts.source)}
+                  selected={query.source}
+                  onToggle={(id) => filter(toggleIn("source", id))}
+                  unit={contractUnit}
+                />
+              </FilterPanel>
+            </aside>
 
-          <section className={styles.results}>
-            {(activeCount > 0 || search.trim().length > 0) && (
-              <div className={styles.resultsHeader}>
-                <span className={styles.resultsCount}>
-                  {filtered.length}{" "}
-                  {filtered.length === 1 ? "contract" : "contracts"}
-                </span>
+            <section id={RESULTS_ID} className={clsx(browse.results, directory.results)} aria-label="Contracts">
+              <div className={directory.resultsHeader}>
+                <p id={COUNT_ID} role="status" tabIndex={-1} className={clsx(browse.resultsCount, directory.count)}>
+                  {isUnfiltered
+                    ? contractCount(matchCount)
+                    : `${matchCount} of ${contractCount(SortedContracts.length)}`}
+                </p>
+                <SortSelect
+                  options={SORT_OPTIONS}
+                  value={sort}
+                  onChange={(id) => write(setOne("sort", id === DEFAULT_SORT ? null : id))}
+                />
               </div>
-            )}
-            {filtered.length === 0 ? (
-              <div className={styles.empty}>
-                <p>No contracts match these filters.</p>
-                {activeCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={clearAll}
-                    className="button button--outline button--primary"
-                  >
-                    Clear filters
-                  </button>
-                )}
-              </div>
-            ) : (
-              <ul className={styles.grid}>
-                {filtered.map((contract) => (
-                  <li key={contract.repoUrl}>
-                    <ContractCard contract={contract} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+              {groups.length === 0 ? (
+                <EmptyState
+                  noun="contract"
+                  searchName={searchName}
+                  activeFilters={activeFilters}
+                  onClearSearch={clearSearch}
+                  onClearFilters={clearFilters}
+                />
+              ) : (
+                groups.map((group) => <Group key={group.id} group={group} />)
+              )}
+              <SourcesSection onShowSource={showSource} />
+            </section>
+          </div>
+          <PageCTA
+            title="Know a contract or a collection that belongs here?"
+            description="Add a contract, or propose a collection for the page to index."
+            buttons={[{ href: CONTRIBUTE_DOC, label: "Add a contract" }]}
+          />
         </div>
       </main>
     </Layout>
