@@ -1296,6 +1296,16 @@ export const BuilderTools = [
     category: "indexer",
     properties: ["blockfrost", "rest", "java"],
   },
+  {
+    title: "buildooor",
+    icon: "/img/tools/buildooor.png",
+    description: "TypeScript transaction builder from Harmonic Labs that evaluates Plutus scripts locally to set their execution budgets and, given Pebble source maps, reports the source line where a script failed. It defines a provider interface and ships no provider; the Blockfrost and Kupo/Ogmios providers are separate packages.",
+    website: "https://github.com/HarmonicLabs/buildooor",
+    docs: null,
+    repository: "https://github.com/HarmonicLabs/buildooor",
+    category: "sdk",
+    properties: ["typescript"],
+  },
   // ============================================================================
   // ADD YOUR BUILDER TOOL ABOVE THIS LINE
   // Copy the template from the top of this file
