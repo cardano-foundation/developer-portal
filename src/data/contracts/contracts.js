@@ -2,9 +2,9 @@
 // Reference smart contracts surfaced at /templates/contracts
 // ============================================================================
 // Each entry is one codebase for a use case. When a use case has independent
-// codebases (e.g. the CF monitoring escrow and MeshJS's escrow), each is its own
-// entry; the card tells them apart with a "via <source>" label naming the
-// source it was aggregated from (see SOURCES in sources.js). Append an entry to
+// codebases (e.g. an escrow in the Cardano Foundation collection and one in
+// MeshJS), each is its own entry; the page shows them together under one use
+// case, each with the credit sources.js describes. Append an entry to
 // add a contract. Validation runs at build (this file -> validation.js) and
 // fail-fasts on bad fields.
 // Full contributor guide + provenance: src/data/contracts/README.md.
@@ -25,7 +25,9 @@
 //                  awesomeAiken, meshjs). Omit for a standalone contract not from a
 //                  listed source; it is then credited by its repo owner. Distinct
 //                  from repoUrl: source = where we found it, repoUrl = its own code.
-//   reference    (optional) boolean; a written reference with no published code
+//   kind         (optional) an id from Kinds (tags.js). Omit for an example
+//                  written to be read and copied. Set "dapp" for the published
+//                  contract code of a running application.
 // ============================================================================
 
 // Repo roots for the two sources we mirror in bulk. Each entry below appends its
@@ -344,6 +346,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/SundaeSwap-finance/sundae-contracts",
   },
   {
@@ -353,6 +356,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/minswap/minswap-dex-v2",
   },
   {
@@ -362,6 +366,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/minswap/minswap-stableswap",
   },
   {
@@ -371,6 +376,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/SundaeSwap-finance/sundae-yield-v2/tree/main/contracts/freezer",
   },
   {
@@ -380,6 +386,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/jpg-store/contracts-v3",
   },
   {
@@ -390,6 +397,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/spacebudz/nebula/tree/main/contract/src/nebula",
   },
   {
@@ -400,6 +408,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/PaimaStudios/projected-nft-whirlpool/tree/main/cardano",
   },
   {
@@ -409,6 +418,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/logical-mechanism/Seedelf-Wallet/tree/main/seedelf-contracts",
   },
   {
@@ -418,6 +428,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/encryptedcoins/encoins-core-aiken",
   },
   {

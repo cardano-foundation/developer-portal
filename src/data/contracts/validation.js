@@ -1,5 +1,5 @@
 import { difference } from "@site/src/utils/arrays";
-import { OnchainList, OffchainList, CategoryList } from "./tags";
+import { OnchainList, OffchainList, CategoryList, KindList } from "./tags";
 import { SOURCE_IDS } from "./sources";
 
 // Fail-fast on common errors (runs at build via src/data/contracts.js).
@@ -12,8 +12,8 @@ export function ensureContractValid(contract) {
       "onchain",
       "offchain",
       "repoUrl",
-      "reference",
       "source",
+      "kind",
     ];
     const unknownKeys = difference(Object.keys(contract), validKeys);
     if (unknownKeys.length > 0) {
@@ -30,6 +30,13 @@ export function ensureContractValid(contract) {
       throw new Error(
         `bad category=[${contract.category}]. Available: ${CategoryList.join(", ")}`
       );
+    }
+  }
+
+  // kind is optional: an entry without one is an example.
+  function checkKind() {
+    if (contract.kind && !KindList.includes(contract.kind)) {
+      throw new Error(`bad kind=[${contract.kind}]. Available: ${KindList.join(", ")}`);
     }
   }
 
@@ -58,13 +65,8 @@ export function ensureContractValid(contract) {
 
   function checkLangs(field, list) {
     const value = contract[field];
-    if (value === undefined) {
-      // onchain/offchain may be omitted entirely for reference-only entries.
-      if (contract.reference) return;
-      throw new Error(`${field} must be an array (it may be empty)`);
-    }
     if (!Array.isArray(value)) {
-      throw new Error(`${field} must be an array`);
+      throw new Error(`${field} must be an array (it may be empty)`);
     }
     const unknown = difference(value, list);
     if (unknown.length > 0) {
@@ -76,6 +78,7 @@ export function ensureContractValid(contract) {
     checkFields();
     ["title", "description", "repoUrl"].forEach(checkRequired);
     checkCategory();
+    checkKind();
     checkSource();
     checkRepoUrl();
     checkLangs("onchain", OnchainList);
