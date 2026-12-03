@@ -21,6 +21,7 @@ export const OffchainLangs = {
   ccl: { label: "CCL Java" },
   blaze: { label: "Blaze" },
   scalus: { label: "Scalus" },
+  tx3: { label: "Tx3" },
 };
 
 // What the code is (exactly one per contract). An example is written to be
@@ -67,6 +68,10 @@ export const Categories = {
   access: {
     label: "Access & upgrades",
     description: "Control who can spend, and create or replace contracts.",
+  },
+  governance: {
+    label: "Governance",
+    description: "Stake tokens, propose, vote and carry out the result.",
   },
 };
 

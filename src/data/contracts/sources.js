@@ -13,7 +13,7 @@
 //               standalone contract omits it and counts under "Other".
 //   - `repoUrl` links straight to the contract's OWN code, which we never re-host.
 // They coincide for catalogs that host their own code (monitoring, MeshJS,
-// Anastasia) and diverge for a list like awesome-aiken (source = the list,
+// Anastasia, Input Output) and diverge for a list like awesome-aiken (source = the list,
 // repoUrl = the project's own repo, e.g. Minswap). Add or propose a source here.
 //
 // Fields:
@@ -45,6 +45,12 @@ export const SOURCES = {
     url: "https://github.com/Anastasia-Labs",
     about:
       "Aiken contracts for an upgradable multisig and for subscription payments, with Evolution off-chain code.",
+  },
+  inputOutput: {
+    label: "Input Output",
+    url: "https://github.com/input-output-hk/contracts-library",
+    about:
+      "Aiken validators with MeshJS and Tx3 off-chain code and a written specification for each contract. Its releases are previews and the contracts are not audited.",
   },
   awesomeAiken: {
     label: "awesome-aiken",
