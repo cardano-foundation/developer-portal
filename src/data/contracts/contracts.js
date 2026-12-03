@@ -2,9 +2,9 @@
 // Reference smart contracts surfaced at /templates/contracts
 // ============================================================================
 // Each entry is one codebase for a use case. When a use case has independent
-// codebases (e.g. the CF monitoring escrow and MeshJS's escrow), each is its own
-// entry; the page shows them together under one use case, each credited to
-// the source it was aggregated from (see SOURCES in sources.js). Append an entry to
+// codebases (e.g. an escrow in the Cardano Foundation collection and one in
+// MeshJS), each is its own entry; the page shows them together under one use
+// case, each with the credit sources.js describes. Append an entry to
 // add a contract. Validation runs at build (this file -> validation.js) and
 // fail-fasts on bad fields.
 // Full contributor guide + provenance: src/data/contracts/README.md.

@@ -34,7 +34,7 @@ export const SOURCES = {
     label: "Cardano Foundation",
     url: "https://github.com/cardano-foundation/cardano-template-and-ecosystem-monitoring",
     about:
-      "Common use cases, each in Aiken, Scalus or both, with off-chain code in several SDKs.",
+      "Common use cases, each in Aiken, Scalus or both, most with off-chain code in several SDKs.",
   },
   meshjs: {
     label: "MeshJS",

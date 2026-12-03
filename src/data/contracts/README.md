@@ -73,9 +73,9 @@ from the awesome-aiken list reference the on-chain Aiken side, so they carry no 
    problem. Then eyeball `/templates/contracts`.
 
 Each entry is identified by its `repoUrl` (every entry links to a distinct repo), so there is no id to
-manage. To list the same use case from two sources, add two entries with the same `title` and `category`
-and different repos (e.g. the CF monitoring escrow and the MeshJS escrow); the page shows them as one use
-case with two boxes.
+manage. To list the same use case from two sources, add two entries with the same `title`, `category` and
+`kind` and different repos (e.g. an escrow from the Cardano Foundation collection and one from MeshJS); the
+page shows them as one use case with two boxes, under the first entry's description.
 
 ## Adding a source
 

@@ -139,13 +139,17 @@ function facetCounts(query) {
   };
 }
 
-// Contracts with the same title in the same category are one use case, shown
-// once with one box per codebase. Examples lead, then dApps, each A
-// to Z.
-function toUseCases(contracts) {
+// The locale is fixed so the build and every browser sort the same way.
+const byTitle = (a, b) => a.title.localeCompare(b.title, "en");
+const byKindThenTitle = (a, b) =>
+  KindList.indexOf(a.kind) - KindList.indexOf(b.kind) || byTitle(a, b);
+
+// Contracts with the same title, category and kind are one use case, shown
+// once with one box per codebase.
+function toUseCases(contracts, order) {
   const byKey = new Map();
   contracts.forEach((contract) => {
-    const key = `${contract.category}/${contract.title}`;
+    const key = `${contract.category}/${contract.kind}/${contract.title}`;
     if (!byKey.has(key)) {
       byKey.set(key, {
         key,
@@ -158,9 +162,7 @@ function toUseCases(contracts) {
     }
     byKey.get(key).contracts.push(contract);
   });
-  return [...byKey.values()].sort(
-    (a, b) => KindList.indexOf(a.kind) - KindList.indexOf(b.kind) || a.title.localeCompare(b.title)
-  );
+  return [...byKey.values()].sort(order);
 }
 
 function useDirectory() {
@@ -199,7 +201,8 @@ function useDirectory() {
               title: Categories[id].label,
               description: Categories[id].description,
               total: inCategory.length,
-              useCases: toUseCases(inCategory),
+              // Under a category, examples lead and dApps follow.
+              useCases: toUseCases(inCategory, byKindThenTitle),
             };
           })
         : [
@@ -207,7 +210,7 @@ function useDirectory() {
               id: sort,
               title: "A to Z",
               total: filtered.length,
-              useCases: toUseCases(filtered),
+              useCases: toUseCases(filtered, byTitle),
               flat: true,
             },
           ]
@@ -334,8 +337,8 @@ function Group({ group }) {
 }
 
 // What each collection is and how much of the page comes from it. The count
-// filters the list to that source. Its href is the same view as a link, for
-// a new tab or a visit without scripts.
+// filters the list to that source. Its href is the same view as a link, which
+// a modified click opens in a new tab.
 function SourcesSection({ onShowSource }) {
   return (
     <section className={styles.sources} aria-labelledby={SOURCES_ID}>
@@ -344,8 +347,8 @@ function SourcesSection({ onShowSource }) {
           Sources
         </h2>
         <p className={directory.groupDescription}>
-          The collections this page indexes. Every link goes to the contract's own repository, and
-          the portal hosts none of the code.
+          Where the contracts on this page come from. Every link goes to the contract's own
+          repository, and the portal hosts none of the code.
         </p>
       </header>
       <ul className={styles.panel}>
@@ -364,6 +367,7 @@ function SourcesSection({ onShowSource }) {
             <a
               href={`?source=${id}#${RESULTS_ID}`}
               onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                 e.preventDefault();
                 onShowSource(id);
               }}
@@ -423,7 +427,7 @@ export default function Contracts() {
           description={HERO_DESCRIPTION}
           meta={
             <span className={heroStyles.metaText}>
-              {`${contractCount(SortedContracts.length)} from ${COLLECTIONS} collections`}
+              {`${contractCount(SortedContracts.length)}, ${COLLECTIONS} collections`}
             </span>
           }
         />

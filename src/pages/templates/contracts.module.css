@@ -201,7 +201,6 @@ html[data-theme="dark"] .implLink:focus-visible::after {
 
 .sources {
   margin-top: 4rem;
-  scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
 }
 
 .sourceRow {

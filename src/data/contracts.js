@@ -40,7 +40,6 @@ if (duplicateRepoUrl) {
 
 export const SortedContracts = sortContracts();
 export {
-  Contracts,
   OnchainLangs,
   OffchainLangs,
   Categories,
