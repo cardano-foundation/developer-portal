@@ -7,14 +7,7 @@
 
 import { sortBy } from "@site/src/utils/arrays";
 import { Templates } from "./templates/templates";
-import {
-  Frameworks,
-  Sdks,
-  Wallets,
-  FrameworkList,
-  SdkList,
-  WalletList,
-} from "./templates/tags";
+import { Frameworks, Sdks, Wallets } from "./templates/tags";
 import { ensureTemplateValid } from "./templates/validation";
 
 // Sort: alphabetically by title, with maintainer picks first.
@@ -29,12 +22,4 @@ function sortTemplates() {
 Templates.forEach(ensureTemplateValid);
 
 export const SortedTemplates = sortTemplates();
-export {
-  Templates,
-  Frameworks,
-  Sdks,
-  Wallets,
-  FrameworkList,
-  SdkList,
-  WalletList,
-};
+export { Templates, Frameworks, Sdks, Wallets };
