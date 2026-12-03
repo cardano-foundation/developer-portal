@@ -6,8 +6,8 @@ import clsx from "clsx";
 import styles from "./styles.module.css";
 
 const TABS = [
-  { label: "App starters", to: "/templates" },
   { label: "Contracts", to: "/contracts" },
+  { label: "App starters", to: "/templates" },
 ];
 
 // Normalize a pathname to compare against a tab target, ignoring trailing
