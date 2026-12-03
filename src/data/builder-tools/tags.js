@@ -28,8 +28,11 @@ export const Categories = {
   // --------------------------------------------------------------------------
   // Chain access is a stack. Pick the layer a tool operates at:
   //   api      a third party runs it ........ you get a URL or a key
-  //   indexer  you host a store ............. ingests chain data and serves it back
-  //   node     the node, or a front to it ... no store of its own
+  //   indexer  you host its copy of the data . it trusts a node or relays for the chain
+  //   node     validates the chain itself .... or a front to such a node
+  // A node implementation that also serves a data API stays in `node` and takes
+  // the interface properties. A data node trusts the relays it syncs from and
+  // produces no blocks, so it goes in `indexer`.
   // --------------------------------------------------------------------------
   api: {
     label: "Hosted APIs & Providers",
@@ -37,11 +40,11 @@ export const Categories = {
   },
   indexer: {
     label: "Indexers & Data",
-    description: "Software you host that ingests chain data and stores, streams or serves it.",
+    description: "Indexers, data nodes and pipelines you host. They follow the chain from a node or relays you trust and store, stream or serve its data.",
   },
   node: {
     label: "Nodes & Node Interfaces",
-    description: "A Cardano or layer-2 node, or a program that exposes or bootstraps your own node.",
+    description: "Cardano and layer-2 node implementations, which validate the chain themselves, and programs that expose or bootstrap a node you run.",
   },
   // Built for AI agents first. A tool from another category that also ships
   // an MCP server or agent skills keeps its category and takes the `agentic`

@@ -71,14 +71,16 @@ Open source is encouraged (set `repository`); hosted and closed services are wel
 If your tool reads, serves, or indexes chain data, or runs/talks to a node, it sits at one layer of a stack. Pick the layer the tool *operates at*:
 
 - **`api` (Hosted APIs & Providers)** - a third party runs it: you get a URL or a key and run nothing.
-- **`indexer` (Indexers & Data)** - you host a store: software that ingests chain data and stores, streams or serves it (full indexers, lightweight indexes, data nodes, streaming pipelines, API layers over them).
-- **`node` (Nodes & Node Interfaces)** - the node, or a front to it: a full node, an alternative client implementation, an L2 node, or a program that exposes or bootstraps a node you run (a CLI, an RPC bridge) without a store of its own.
+- **`indexer` (Indexers & Data)** - you host its copy of the data: software that follows the chain from a node or from relays it trusts and stores, streams or serves the data (full indexers, lightweight indexes, data nodes, streaming pipelines, API layers over them).
+- **`node` (Nodes & Node Interfaces)** - the node, or a front to it: a node implementation that validates the chain itself (cardano-node or an alternative client), an L2 node, or a program that exposes or bootstraps a node you run (a CLI, an RPC bridge).
+
+Some tools do two of these jobs, and validation decides. A node implementation that also indexes and serves a data API, as Dingo does, stays in `node` and takes the interface properties (`blockfrost`, `rest`, `grpc`), so it appears next to the indexers and data nodes when someone filters by that interface. A data node, such as Dolos, keeps the ledger and answers queries but trusts the relays it syncs from and produces no blocks, so it goes in `indexer`.
 
 Libraries you import come in two categories. `sdk` (SDKs) builds transactions and brings its own way to reach the chain. `library` (Serialization & Protocol Libraries) is lower-level: encoding, addresses, or the node's protocols, and you bring the chain access.
 
 `ai` (AI & Agent Tools) is for tools built for AI agents first: agent skills, an MCP server that is the whole product, or payments between agents. A tool from another category that also ships an MCP server or agent skills keeps its category and takes the AI agents property.
 
-Rules of thumb: does someone else run it (`api`) or do you (`indexer`, `node`)? Does the tool keep its own queryable store (`indexer`) or relay the node (`node`)?
+Rules of thumb: does someone else run it (`api`) or do you (`indexer`, `node`)? Does the tool validate the chain itself (`node`)? If not, does it keep its own copy of chain data to serve (`indexer`) or only pass a node through (`node`)?
 
 ### Curation and removal
 

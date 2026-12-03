@@ -858,7 +858,7 @@ export const BuilderTools = [
   {
     title: "Dolos",
     icon: "/img/tools/dolos.png",
-    description: "Lightweight Rust data node that follows the Cardano chain and serves queries over REST, gRPC, and node-to-client APIs, without producing blocks.",
+    description: "Lightweight Rust data node that follows the Cardano chain from relays it trusts and serves queries over REST, gRPC, and node-to-client APIs, without validating consensus or producing blocks.",
     website: "https://docs.txpipe.io/dolos",
     docs: null,
     repository: "https://github.com/txpipe/dolos",
