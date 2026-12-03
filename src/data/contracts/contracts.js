@@ -1,5 +1,5 @@
 // ============================================================================
-// Reference smart contracts surfaced at /templates/contracts
+// Reference smart contracts surfaced at /contracts
 // ============================================================================
 // Each entry is one codebase for a use case. When a use case has independent
 // codebases (e.g. an escrow in the Cardano Foundation collection and one in

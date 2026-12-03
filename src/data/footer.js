@@ -27,7 +27,7 @@ const footer = {
         {label: 'Get Started', to: '/docs/developers/'},
         {label: 'Builder Tools', to: '/tools/'},
         {label: 'Templates', to: '/templates/'},
-        {label: 'Contracts Library', to: '/templates/contracts/'},
+        {label: 'Contracts Library', to: '/contracts/'},
       ],
     },
     {

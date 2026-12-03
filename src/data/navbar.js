@@ -67,7 +67,7 @@ function getNavbarItems(repository) {
           items: [
             {to: '/tools/', label: 'Builder Tools', description: 'Curated tools, SDKs, and libraries', icon: 'gear'},
             {to: '/templates/', label: 'Templates', description: 'Runnable dApp starters you can scaffold in one command', icon: 'template'},
-            {to: '/templates/contracts/', label: 'Contracts Library', description: 'Reference smart contracts by use case', icon: 'build'},
+            {to: '/contracts/', label: 'Contracts Library', description: 'Reference smart contracts by use case', icon: 'build'},
             {to: '/docs/developers/curriculum/start-building/ai-assisted-development/', label: 'Code with AI', description: 'Cardano Dev Skills, current Cardano context for your coding agent', icon: 'package'},
             {to: '/x402/', label: 'Agentic Commerce', description: 'Internet-native payments on Cardano with x402', icon: 'payments'},
             {to: '/programmable-tokens/', label: 'Programmable Tokens', description: 'Stablecoins and securities with transfer rules, CIP-113', icon: 'chain'},

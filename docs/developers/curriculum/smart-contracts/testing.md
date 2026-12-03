@@ -238,4 +238,4 @@ Testing finds the bugs you thought of; audits find the ones you didn't. For any 
 
 - [Security](/docs/developers/curriculum/smart-contracts/security/vulnerabilities/overview): the vulnerability classes your tests should target
 - [Lock and spend](/docs/developers/curriculum/smart-contracts/lock-and-spend): exercise the validator end to end
-- [Contract library](/templates/contracts): read tested, production-grade validators
+- [Contract library](/contracts): read tested, production-grade validators
