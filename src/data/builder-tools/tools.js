@@ -1177,16 +1177,6 @@ export const BuilderTools = [
     properties: ["cli"],
   },
   {
-    title: "aiken-design-patterns",
-    icon: "/img/tools/anastasia-labs.png",
-    description: "Aiken library of modules for common validator design patterns, such as stake validators, UTxO indexers and merkelized validators.",
-    website: "https://anastasia-labs.github.io/aiken-design-patterns/",
-    docs: null,
-    repository: "https://github.com/Anastasia-Labs/aiken-design-patterns",
-    category: "smart-contracts",
-    properties: [],
-  },
-  {
     title: "NMKR Studio API",
     icon: "/img/tools/nmkr.png",
     description: "Hosted, paid REST API for minting and selling tokens and NFTs without running your own minting infrastructure. It serves Mainnet and Preprod.",
