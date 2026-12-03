@@ -3,15 +3,14 @@
 // ============================================================================
 // This page aims to be an aggregator, not a new canonical directory. Most entries
 // are pulled from a few open Cardano sources that are themselves collections (the
-// Cardano Foundation monitoring repo, the MeshJS contract library, the
+// Cardano Foundation cardano-templates repo, the MeshJS contract library, the
 // aiken-lang/awesome-aiken list). It is also open to indexing standalone contracts
 // not captured by any of them.
 //
 // A contract carries two facts on purpose:
 //   - `source`  (optional) names which of these collections we aggregated it from.
-//               It drives the credit on the contract, the Source filter and the
-//               Sources section. A standalone contract omits it and is credited
-//               by its repo owner instead.
+//               It drives the Source filter and the Sources section. A
+//               standalone contract omits it and counts under "Other".
 //   - `repoUrl` links straight to the contract's OWN code, which we never re-host.
 // They coincide for catalogs that host their own code (monitoring, MeshJS,
 // Anastasia) and diverge for a list like awesome-aiken (source = the list,
@@ -22,8 +21,8 @@
 //   url    (required) the collection itself
 //   about  (required) one plain sentence for the Sources section
 //   list   (optional) true when the source is a list of other people's
-//            repositories. Its contracts are credited to the repository owner,
-//            with "via <label>" beside it.
+//            repositories. Its contracts show "via <label>" beside the
+//            repository name.
 //
 // Declaration order is the order of the Source filter and the Sources section,
 // NOT a ranking by count.
@@ -32,7 +31,7 @@
 export const SOURCES = {
   monitoring: {
     label: "Cardano Foundation",
-    url: "https://github.com/cardano-foundation/cardano-template-and-ecosystem-monitoring",
+    url: "https://github.com/cardano-foundation/cardano-templates",
     about:
       "Common use cases, each in Aiken, Scalus or both, most with off-chain code in several SDKs.",
   },

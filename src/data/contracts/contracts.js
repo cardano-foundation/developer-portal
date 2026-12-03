@@ -4,12 +4,12 @@
 // Each entry is one codebase for a use case. When a use case has independent
 // codebases (e.g. an escrow in the Cardano Foundation collection and one in
 // MeshJS), each is its own entry; the page shows them together under one use
-// case, each with the credit sources.js describes. Append an entry to
+// case, each under its repository's name. Append an entry to
 // add a contract. Validation runs at build (this file -> validation.js) and
 // fail-fasts on bad fields.
 // Full contributor guide + provenance: src/data/contracts/README.md.
 //
-// Most entries mirror the Cardano Foundation monitoring repo (MONITORING_BASE
+// Most entries mirror the Cardano Foundation cardano-templates repo (MONITORING_BASE
 // below); a chip means that implementation exists at the entry's repoUrl, not
 // that it currently passes CI.
 //
@@ -23,7 +23,7 @@
 //   source       (optional) which listed collection we aggregated this from: an
 //                  id from SOURCES in ./sources.js (monitoring, anastasia,
 //                  awesomeAiken, meshjs). Omit for a standalone contract not from a
-//                  listed source; it is then credited by its repo owner. Distinct
+//                  listed source; it then counts under "Other". Distinct
 //                  from repoUrl: source = where we found it, repoUrl = its own code.
 //   kind         (optional) an id from Kinds (tags.js). Omit for an example
 //                  written to be read and copied. Set "dapp" for the published
@@ -35,7 +35,7 @@
 // place and only the folder varies. Same repos as the monitoring/meshjs urls in
 // sources.js, just pointed at the per-contract level.
 const MONITORING_BASE =
-  "https://github.com/cardano-foundation/cardano-template-and-ecosystem-monitoring/tree/main";
+  "https://github.com/cardano-foundation/cardano-templates/tree/main";
 const MESH_CONTRACT_BASE =
   "https://github.com/MeshJS/mesh/tree/main/packages/mesh-contract/src";
 

@@ -13,17 +13,17 @@ one box per codebase, and each box links to that codebase.
 
 Every entry carries up to two provenance facts:
 
-- **`source`** (optional) names which collection we aggregated the entry from. It drives the credit on
-  the entry, the Source filter and the Sources section at the end of the page. The sources are a small,
-  curated set (see `sources.js`). A standalone contract not from a listed source omits it, is credited
-  by its own repo owner and counts under "Other".
-- **`repoUrl`** (required) links to the contract's OWN code, which we never re-host.
+- **`source`** (optional) names which collection we aggregated the entry from. It drives the Source
+  filter and the Sources section at the end of the page. The sources are a small, curated set (see
+  `sources.js`). A standalone contract not from a listed source omits it and counts under "Other".
+- **`repoUrl`** (required) links to the contract's OWN code, which we never re-host. The page shows the
+  repository's name, read from this link, as the link text of the entry.
 
 For self-hosting catalogs (monitoring, MeshJS, Anastasia) `source` and `repoUrl` point at the same place.
 For a list like awesome-aiken they diverge: the source is the list, but the `repoUrl` is the project's own
 repo (Minswap, SundaeSwap, Jpg Store...). That divergence, plus the standalone case, is why they are
 separate fields. We point at the established repository. A source that is a list sets `list: true` in
-`sources.js`, and its entries are credited to the repo owner with "via &lt;source&gt;" beside it.
+`sources.js`, and its entries show "via &lt;source&gt;" beside the repository name.
 
 ## Where the data lives
 
@@ -62,10 +62,9 @@ from the awesome-aiken list reference the on-chain Aiken side, so they carry no 
 2. **Set its `repoUrl`.** The single canonical GitHub link to where this codebase lives. A different
    codebase of the same use case is its own entry, not a second link.
 3. **Set its `source`, or omit it.** If the contract comes from a listed collection, set `source` to a
-   `SOURCES` id from `sources.js` (`monitoring`, `anastasia`, `awesomeAiken`, `meshjs`); it is then credited
-   to that source and counts toward it. For a standalone contract not from a listed source, leave
-   `source` off; it is credited to its repo owner and counts under "Other". The build fails only if
-   `source` is set to an unknown id.
+   `SOURCES` id from `sources.js` (`monitoring`, `anastasia`, `awesomeAiken`, `meshjs`); it then counts
+   toward that source. For a standalone contract not from a listed source, leave `source` off; it counts
+   under "Other". The build fails only if `source` is set to an unknown id.
 4. **Set its `kind` if it is a dApp's own code.** Leave it off for an example.
 5. **Extend the taxonomy if needed.** If your `category`, on-chain, or off-chain language is not already in
    `tags.js`, add it there first. Validation lists the allowed values if you miss this.

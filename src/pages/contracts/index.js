@@ -66,8 +66,8 @@ const SORT_OPTIONS = [
   { id: SORT_IDS.ALPHABETICAL, label: "A to Z" },
 ];
 
-// Search reads what a contract shows: its use case, description, category,
-// kind, who it is credited to and its languages.
+// Search reads what a contract shows, and the collection it comes from: its
+// use case, description, category, kind, repository, source and languages.
 const SEARCH_TEXT = new Map(
   SortedContracts.map((contract) => [
     contract.repoUrl,
@@ -76,8 +76,8 @@ const SEARCH_TEXT = new Map(
       contract.description,
       Categories[contract.category].label,
       Kinds[contract.kind].label,
-      contract.credit,
-      contract.via,
+      contract.repoName,
+      Sources[contract.source].url && Sources[contract.source].label,
       ...contract.onchain.map((id) => OnchainLangs[id].label),
       ...contract.offchain.map((id) => OffchainLangs[id].label),
     ]
@@ -268,7 +268,7 @@ function Implementation({ contract }) {
     <li className={clsx(styles.impl, styles.implCols)}>
       <span>
         <a className={styles.implLink} href={contract.repoUrl} {...EXTERNAL_LINK_PROPS}>
-          {contract.credit}
+          {contract.repoName}
           <span className={directory.srOnly}>, {contract.title}</span>
           <ExternalArrow />
         </a>
