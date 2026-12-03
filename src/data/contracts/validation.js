@@ -41,7 +41,7 @@ export function ensureContractValid(contract) {
   }
 
   // source is optional: set it when the contract comes from a listed source; a
-  // standalone contract omits it and is credited by its repo owner.
+  // standalone contract omits it and counts under "Other".
   function checkSource() {
     if (contract.source && !SOURCE_IDS.includes(contract.source)) {
       throw new Error(
@@ -50,16 +50,21 @@ export function ensureContractValid(contract) {
     }
   }
 
-  // repoUrl must be a GitHub url so the maker credit can derive an owner.
+  // repoUrl must be a GitHub url with an owner and a repository, because the
+  // page shows the repository's name as the link text.
   function checkRepoUrl() {
-    let host;
+    let url;
     try {
-      host = new URL(contract.repoUrl).hostname.replace(/^www\./, "");
+      url = new URL(contract.repoUrl);
     } catch (e) {
       throw new Error(`repoUrl is not a valid url: ${contract.repoUrl}`);
     }
+    const host = url.hostname.replace(/^www\./, "");
     if (host !== "github.com") {
       throw new Error(`repoUrl must be a github.com url, got ${host}`);
+    }
+    if (url.pathname.split("/").filter(Boolean).length < 2) {
+      throw new Error(`repoUrl must point into a repository, got ${contract.repoUrl}`);
     }
   }
 

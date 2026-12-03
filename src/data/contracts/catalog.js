@@ -2,7 +2,7 @@
 // Contracts - catalog (component-facing surface)
 // ============================================================================
 // Shapes the raw contract entries for the page and re-exports the taxonomy.
-// adapt() fills the defaults and resolves who a contract is credited to.
+// adapt() fills the defaults and reads the name each contract's link shows.
 // ============================================================================
 
 import {
@@ -30,33 +30,27 @@ export const Sources = {
   [STANDALONE]: {
     label: "Other",
     url: null,
-    about: "Contracts listed on their own, credited to the repository owner.",
+    about: "Contracts listed on their own, outside the collections above.",
   },
 };
 
 export const SourceList = Object.keys(Sources);
 
-// The owner of a GitHub repository, taken straight from the repoUrl (no
-// display-name overrides; none are needed yet).
-function makerLabelFor(url) {
-  try {
-    return new URL(url).pathname.split("/").filter(Boolean)[0] || "unknown";
-  } catch (e) {
-    return "unknown";
-  }
+// The name of the GitHub repository, taken straight from the repoUrl.
+// validation.js checks that every repoUrl has one.
+function repoNameFor(url) {
+  return new URL(url).pathname.split("/").filter(Boolean)[1];
 }
 
 function adapt(contract) {
   const source = contract.source || STANDALONE;
-  // A collection that hosts its own code is the credit. A contract from a
-  // list, or a standalone one, is credited to the repository owner, and a
-  // list is named beside it.
-  const hostsItsCode = Boolean(contract.source) && !SOURCES[source].list;
+  // Every contract's link shows its repository's name. A list the contract
+  // was found on is named beside it.
   return {
     ...contract,
     source,
     kind: contract.kind || DEFAULT_KIND,
-    credit: hostsItsCode ? SOURCES[source].label : makerLabelFor(contract.repoUrl),
+    repoName: repoNameFor(contract.repoUrl),
     via: contract.source && SOURCES[source].list ? SOURCES[source].label : null,
   };
 }
