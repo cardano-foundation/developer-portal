@@ -19,7 +19,7 @@ Every entry carries up to two provenance facts:
 - **`repoUrl`** (required) links to the contract's OWN code, which we never re-host. The page shows the
   repository's name, read from this link, as the link text of the entry.
 
-For self-hosting catalogs (monitoring, MeshJS, Anastasia) `source` and `repoUrl` point at the same place.
+For self-hosting catalogs (monitoring, MeshJS, Anastasia, Input Output) `source` and `repoUrl` point at the same place.
 For a list like awesome-aiken they diverge: the source is the list, but the `repoUrl` is the project's own
 repo (Minswap, SundaeSwap, Jpg Store...). That divergence, plus the standalone case, is why they are
 separate fields. We point at the established repository. A source that is a list sets `list: true` in
@@ -49,7 +49,7 @@ The page has a Kind filter, lists examples first and marks the others "dApp".
 
 - **On-chain** is the language the validator is written in (Aiken, Scalus).
 - **Off-chain** is the SDK that builds and submits the transactions (MeshJS, Evolution, PyCardano,
-  CCL Java, Blaze, Scalus). Each value is a named SDK, not a bare language: MeshJS, Evolution, and Blaze are all
+  CCL Java, Blaze, Scalus) or the Tx3 language. Each value is a named SDK, not a bare language: MeshJS, Evolution, and Blaze are all
   TypeScript, so tag the SDK a contract actually uses, not the language.
 
 A chip means an implementation in that language exists at the linked source. It is not a claim that the
@@ -62,7 +62,7 @@ from the awesome-aiken list reference the on-chain Aiken side, so they carry no 
 2. **Set its `repoUrl`.** The single canonical GitHub link to where this codebase lives. A different
    codebase of the same use case is its own entry, not a second link.
 3. **Set its `source`, or omit it.** If the contract comes from a listed collection, set `source` to a
-   `SOURCES` id from `sources.js` (`monitoring`, `anastasia`, `awesomeAiken`, `meshjs`); it then counts
+   `SOURCES` id from `sources.js` (`monitoring`, `meshjs`, `anastasia`, `inputOutput`, `awesomeAiken`); it then counts
    toward that source. For a standalone contract not from a listed source, leave `source` off; it counts
    under "Other". The build fails only if `source` is set to an unknown id.
 4. **Set its `kind` if it is a dApp's own code.** Leave it off for an example.
