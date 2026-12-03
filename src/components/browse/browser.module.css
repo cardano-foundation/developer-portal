@@ -186,9 +186,3 @@ html[data-theme="dark"] .checkRow input:focus-visible {
 html[data-theme="dark"] .card:hover {
   border-color: var(--ifm-color-primary);
 }
-
-@media (max-width: 768px) {
-  .sidebar {
-    position: static;
-  }
-}
