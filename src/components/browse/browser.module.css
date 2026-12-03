@@ -1,31 +1,13 @@
 /* ===========================================================================
-   Shared styles for the /templates browser (app starters + contracts).
-   Both src/pages/templates/index.js and contracts.js import this, as do the
-   shared FilterSection and ChipRow components. The two pages differ only in
-   content, not layout, so the CSS lives here once. The card title links to its
-   destination (cardTitleLink); chipMuted (the reference chip) and cardSource
-   (the "via <source>" line) are used by the contracts cards only.
+   Base styles of the directory pages: Builder Tools, the Contracts Library
+   and App starters. The filter rail, the search box, the option rows, the
+   count line, the empty state and the raised card that the tool card and the
+   template card build on. The page canvas and the layout around them are in
+   directory.module.css.
 
-   Scope is the browse area below the band. Both pages lead with TemplatesHero,
-   which owns the band and everything inside it, including the metadata row
-   that carries the contracts sources strip.
-
-   The sidebar, cards and chips share the builder-tools browse language: one
-   raised surface for the rail and the cards, hairline dividers between filter
-   groups, mono uppercase labels, and theme-paired focus rings.
+   The rail and the cards share one raised surface, hairline dividers between
+   filter groups, and theme-paired focus rings.
    =========================================================================== */
-
-.page {
-  padding-top: 2.5rem;
-  padding-bottom: 4.5rem;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 3rem;
-  align-items: start;
-}
 
 /* Filter rail: the same raised panel the cards sit on, so the browse area
    reads as one layer rather than a column of loose text. */
@@ -35,20 +17,6 @@
   padding: 1.25rem 1.15rem;
   border-radius: var(--site-radius-lg);
   background: var(--site-color-surface-raised);
-}
-
-.sidebarHeader {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.sidebarTitle {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: var(--ifm-font-weight-bold);
 }
 
 .clearButton {
@@ -105,11 +73,6 @@ html[data-theme="dark"] .searchInput:focus-visible {
   border-color: var(--ifm-color-primary-light);
 }
 
-/* Contribute call to action below the search input; the shared primary button */
-.contributeButton {
-  margin-bottom: 1.25rem;
-}
-
 /* Hairline between filter groups: the portal's standard divider, the same
    edge the navbar and hero carry. */
 .filterSection {
@@ -126,10 +89,6 @@ html[data-theme="dark"] .filterSection {
   border-top: 0;
   padding-top: 0;
   margin-top: 0;
-}
-
-.filterHeading {
-  margin: 0 0 0.6rem;
 }
 
 .checkList {
@@ -190,10 +149,6 @@ html[data-theme="dark"] .checkRow input:focus-visible {
   min-width: 0;
 }
 
-.resultsHeader {
-  margin-bottom: 1.25rem;
-}
-
 .resultsCount {
   font-size: 0.9rem;
   color: var(--site-color-text-muted);
@@ -207,15 +162,6 @@ html[data-theme="dark"] .checkRow input:focus-visible {
   gap: 1rem;
   padding: 2.5rem 0;
   color: var(--site-color-text-muted);
-}
-
-.grid {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
 
 /* Card: a raised panel, not an outlined one. The surface token is what
@@ -241,100 +187,7 @@ html[data-theme="dark"] .card:hover {
   border-color: var(--ifm-color-primary);
 }
 
-.cardTitle {
-  margin: 0 0 0.4rem;
-  font-size: 1.15rem;
-  font-weight: var(--ifm-font-weight-bold);
-  line-height: 1.3;
-}
-
-.cardDescription {
-  margin: 0 0 1rem;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: var(--site-color-text-muted);
-}
-
-/* "via <source>" provenance line under a contract card title */
-.cardSource {
-  margin: -0.1rem 0 0.7rem;
-  font-size: 0.8rem;
-  font-weight: var(--ifm-font-weight-semibold);
-  color: var(--site-color-text-muted);
-}
-
-/* Chip rows */
-.chipGroup {
-  margin: 0 0 0.6rem;
-}
-
-.chipLabel {
-  display: block;
-  margin-bottom: 0.35rem;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-/* Reference contracts have no published code: the shared badge, outlined
-   dashed instead of filled. Compound so it beats the badge fill however the
-   stylesheets are ordered. */
-:global(.badge).chipMuted {
-  --ifm-badge-background-color: transparent;
-  --ifm-badge-border-color: rgb(var(--site-color-navy-rgb) / 0.25);
-  border-style: dashed;
-  color: var(--site-color-text-muted);
-}
-
-html[data-theme="dark"] :global(.badge).chipMuted {
-  --ifm-badge-border-color: rgb(var(--site-color-cream-rgb) / 0.25);
-}
-
-/* The title links to its source; on contract cards a GitHub mark is pinned to
-   the top-right of the title row. */
-.cardTitleLink {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.6rem;
-  width: 100%;
-  color: inherit;
-  text-decoration: none;
-}
-
-.cardTitleLink:hover {
-  color: var(--ifm-color-primary);
-  text-decoration: none;
-}
-
-html[data-theme="dark"] .cardTitleLink:hover {
-  color: var(--ifm-color-primary-light);
-}
-
-.cardTitleLink:focus-visible {
-  outline: 2px solid var(--site-color-navy);
-  outline-offset: 2px;
-}
-
-html[data-theme="dark"] .cardTitleLink:focus-visible {
-  outline-color: var(--site-color-amber);
-}
-
-.cardTitleLink svg {
-  flex: none;
-  margin-top: 0.2rem;
-  opacity: 0.55;
-}
-
 @media (max-width: 768px) {
-  .layout {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-
   .sidebar {
     position: static;
   }
