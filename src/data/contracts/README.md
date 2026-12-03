@@ -1,7 +1,7 @@
 # Contract library: a curated aggregator
 
 The Contracts tab at
-[developers.cardano.org/templates/contracts](https://developers.cardano.org/templates/contracts) is a
+[developers.cardano.org/contracts](https://developers.cardano.org/contracts) is a
 best attempt at a **aggregator**, and not necessarily a new canonical directory. Each entry is one codebase for a smart-contract use
 case (escrow, vesting, an AMM...). We mirror a few open Cardano sources that are themselves collections,
 and we are also open to indexing standalone contracts not captured by any of them.
@@ -34,7 +34,7 @@ separate fields. We point at the established repository. A source that is a list
 - `src/data/contracts/validation.js`, build-time fail-fast checks (a valid `source` when set, a GitHub `repoUrl`).
 - `src/data/contracts/catalog.js`, the component-facing adapter.
 - `src/data/contracts.js`, the entry point: validates every entry at build and exports the sorted list.
-- `src/pages/templates/contracts.js`, the `/templates/contracts` page.
+- `src/pages/contracts/index.js`, the `/contracts` page.
 
 Data flow: `contracts.js` (entries) -> `contracts.js` entry point (validate + sort) -> `catalog.js` (adapter)
 -> page. `sources.js` and `tags.js` are the two source-of-truth lookups, imported by validation and the catalog.
@@ -70,7 +70,7 @@ from the awesome-aiken list reference the on-chain Aiken side, so they carry no 
 5. **Extend the taxonomy if needed.** If your `category`, on-chain, or off-chain language is not already in
    `tags.js`, add it there first. Validation lists the allowed values if you miss this.
 6. **Validate.** Run `yarn build`. The fail-fast check catches missing or invalid fields and points at the
-   problem. Then eyeball `/templates/contracts`.
+   problem. Then eyeball `/contracts`.
 
 Each entry is identified by its `repoUrl` (every entry links to a distinct repo), so there is no id to
 manage. To list the same use case from two sources, add two entries with the same `title`, `category` and

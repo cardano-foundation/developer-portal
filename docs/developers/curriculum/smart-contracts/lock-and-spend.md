@@ -395,5 +395,5 @@ Submit the claim before the deadline and the ledger rejects it up front, so the 
 
 - [Testing](/docs/developers/curriculum/smart-contracts/testing): test the validator before you deploy it
 - [Security](/docs/developers/curriculum/smart-contracts/security/vulnerabilities/overview): the vulnerabilities to guard against when spending logic gets real
-- [Contract library](/templates/contracts): escrow, marketplace, swap, and more
+- [Contract library](/contracts): escrow, marketplace, swap, and more
 - Reference: the [Mesh smart contracts guide](https://meshjs.dev/apis/txbuilder/smart-contracts)

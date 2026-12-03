@@ -59,7 +59,7 @@ Module 6 also carries the applied tracks: [payments](/docs/developers/curriculum
 ## The rest of the portal
 
 - **[Builder Tools](/tools)**: SDKs, APIs, explorers, and libraries, filtered by language and by what they do.
-- **[Templates](/templates)**: dApp starters you scaffold in one command, plus a [contract library](/templates/contracts) of reference implementations by use case.
+- **[Templates](/templates)**: dApp starters you scaffold in one command, plus a [contract library](/contracts) of reference implementations by use case.
 - **[Cardano for Ethereum developers](/docs/developers/cardano-for-ethereum-developers)**: the model translated concept by concept from the EVM.
 - **[Exchange integrations](/docs/developers/exchange-integrations)**: deposits and withdrawals for custodial platforms.
 - **[Operator handbook](/docs/operators/)**: running a node or a stake pool.

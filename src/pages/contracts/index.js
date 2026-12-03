@@ -40,7 +40,7 @@ import {
 import browse from "@site/src/components/browse/browser.module.css";
 import directory from "@site/src/components/browse/directory.module.css";
 import heroStyles from "@site/src/components/TemplatesHero/styles.module.css";
-import styles from "./contracts.module.css";
+import styles from "./styles.module.css";
 
 const TITLE = "Cardano Contracts Library";
 const DESCRIPTION =
