@@ -113,12 +113,13 @@ export async function offlineChain() {
   // The offline chain numbers its transactions in order, so the orders, placed
   // later, sort after these UTxOs: in a fill, the seller's funds come first.
   // The seller: ADA for fees and the outputs' minimum ADA, plenty of tokens,
-  // and a 5 ADA UTxO that serves as collateral.
+  // and a 50 ADA UTxO that serves as collateral, enough for the batches the
+  // cost search builds past the limits.
   addUtxo(sellerAddress, [
     { unit: "lovelace", quantity: "1000000000" },
     { unit: TOKEN_UNIT, quantity: "1000000" },
   ]);
-  addUtxo(sellerAddress, [{ unit: "lovelace", quantity: "5000000" }]);
+  addUtxo(sellerAddress, [{ unit: "lovelace", quantity: "50000000" }]);
   // The buyer needs funds of their own only to cancel.
   addUtxo(buyerAddress, [{ unit: "lovelace", quantity: "100000000" }]);
   addUtxo(buyerAddress, [{ unit: "lovelace", quantity: "5000000" }]);

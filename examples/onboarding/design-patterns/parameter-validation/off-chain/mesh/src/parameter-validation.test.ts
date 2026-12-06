@@ -171,7 +171,7 @@ test("anyone holding reward tokens may burn them", async () => {
     { unit: policyId(policyCbor) + REWARD_NAME_HEX, quantity: "10" },
   ]);
   const collateral = (await chain.memberWallet.getCollateral())[0]!;
-  const tx = await new MeshTxBuilder({ fetcher: chain.fetcher })
+  const tx = await new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: null })
     .mintPlutusScriptV3()
     .mint("-10", policyId(policyCbor), REWARD_NAME_HEX)
     .mintingScript(policyCbor)
@@ -218,7 +218,7 @@ async function forge(build: (chain: Chain) => Forgery) {
       : forgery.policy === "hashedTerms" || forgery.policy === "rawTerms"
         ? forgery.named.map((m) => ({ alternative: 0, fields: [m.owner, m.unlockAt] }))
         : forgery.named.map((m) => m.owner);
-  const txBuilder = new MeshTxBuilder({ fetcher: chain.fetcher })
+  const txBuilder = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: null })
     .mintPlutusScriptV3()
     .mint(minted.toString(), policyId(policyCbor), REWARD_NAME_HEX)
     .mintingScript(policyCbor)

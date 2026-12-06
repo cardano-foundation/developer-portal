@@ -51,7 +51,7 @@ export async function buildGenesisTx(registry: Registry, empty: Data): Promise<s
     { unit: "lovelace", quantity: "5000000" },
     { unit: policy + REGISTRY_TOKEN, quantity: "1" },
   ], empty);
-  const txBuilder = new MeshTxBuilder({ fetcher: registry.provider, evaluator: registry.evaluator })
+  const txBuilder = new MeshTxBuilder({ fetcher: registry.provider, evaluator: registry.evaluator ?? null })
     .txIn(seed.input.txHash, seed.input.outputIndex, seed.output.amount, seed.output.address)
     .mintPlutusScriptV3()
     .mint("1", policy, REGISTRY_TOKEN)
@@ -78,7 +78,7 @@ export async function buildChangeTx(
   const script = registryScriptCbor(registry.version, registry.seed);
   const policy = registryPolicy(registry.version, registry.seed);
   const amount = await fundedAmount(registry, current.output.address, current.output.amount, next);
-  const txBuilder = new MeshTxBuilder({ fetcher: registry.provider, evaluator: registry.evaluator })
+  const txBuilder = new MeshTxBuilder({ fetcher: registry.provider, evaluator: registry.evaluator ?? null })
     .spendingPlutusScriptV3()
     .txIn(current.input.txHash, current.input.outputIndex, current.output.amount, current.output.address)
     .txInScript(script)
@@ -137,7 +137,7 @@ export async function buildReleasePaymentTx(
   const address = serializeAddressObj(pubKeyAddress(target), registry.networkId);
   const tag = mOutputReference(payment.input.txHash, payment.input.outputIndex);
   const amount = await fundedAmount(registry, address, [{ unit: "lovelace", quantity: paid }], tag);
-  const txBuilder = new MeshTxBuilder({ fetcher: registry.provider, evaluator: registry.evaluator })
+  const txBuilder = new MeshTxBuilder({ fetcher: registry.provider, evaluator: registry.evaluator ?? null })
     .spendingPlutusScriptV3()
     .txIn(payment.input.txHash, payment.input.outputIndex, payment.output.amount, payment.output.address)
     .txInScript(namePaymentScriptCbor(policy))

@@ -38,7 +38,7 @@ export type MixedBook = "mixedByHand" | "mixedLibrary";
 
 /// What the protocol charges for each order a batch fills, in lovelace: the
 /// `fee_per_order` constant in `lib/order_book.ak`.
-export const FEE_PER_ORDER = 1_000_000n;
+export const FEE_PER_ORDER = 1_500_000n;
 
 /// The token every order in this example buys. Offline, any policy ID will do.
 export const TOKEN = {

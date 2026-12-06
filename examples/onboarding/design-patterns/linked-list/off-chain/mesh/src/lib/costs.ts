@@ -10,9 +10,14 @@ export const SCENARIOS = ["insert", "remove", "update", "member", "absent"] as c
 export type Scenario = typeof SCENARIOS[number];
 export const LIMITS = { mem: Number(DEFAULT_PROTOCOL_PARAMETERS.maxTxExMem), cpu: Number(DEFAULT_PROTOCOL_PARAMETERS.maxTxExSteps), size: Number(DEFAULT_PROTOCOL_PARAMETERS.maxTxSize) };
 export type Cost = { mem: number; cpu: number; size: number; fee: number; fits: boolean };
+// Mesh refuses to build a transaction over these limits, but the table also
+// records the ones that do not fit. Measurements lift the limits on the
+// offline chain; `fits` still compares against the real ones.
+const UNLIMITED = { ...DEFAULT_PROTOCOL_PARAMETERS, maxTxSize: 100 * LIMITS.size, maxTxExMem: String(100 * LIMITS.mem), maxTxExSteps: String(100 * LIMITS.cpu) };
 
 export async function measure(version: Version, count: number, scenario: Scenario): Promise<Cost> {
   const chain = await offlineChain(version, count);
+  chain.fetcher.addProtocolParameters(UNLIMITED);
   const entry = scenario === "insert"
     ? { key: keyOf(count * 2 + 1), label: "participant" }
     : { ...chain.entries.at(-1)!, label: "updated" };

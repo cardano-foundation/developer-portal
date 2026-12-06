@@ -103,7 +103,7 @@ export async function buildBatchTx(batch: Batch, book: Book, networkId: number):
   const feeIndex = next;
 
   const script = bookScriptCbor(book, batch.treasury);
-  const txBuilder = new MeshTxBuilder({ fetcher: batch.provider, evaluator: batch.evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: batch.provider, evaluator: batch.evaluator ?? null });
   for (const placement of placements) {
     const { utxo } = placement.order;
     txBuilder
@@ -236,11 +236,23 @@ export async function buildRegisterCoordinatorTx(
   book: CoordinatedBook,
   treasury: string,
   networkId: number,
+  evaluator?: IEvaluator,
 ): Promise<string> {
-  return await new MeshTxBuilder({ fetcher: provider })
+  const collateral = await collateralOf(wallet);
+  return await new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null })
     .registerStakeCertificate(coordinatorRewardAddress(book, treasury, networkId))
+    // Registering a script credential runs the script, under `publish`, which
+    // lets anyone register.
+    .certificateScript(bookScriptCbor(book, treasury), "V3")
+    .certificateRedeemerValue(mConStr0([]))
+    .txInCollateral(
+      collateral.input.txHash,
+      collateral.input.outputIndex,
+      collateral.output.amount,
+      collateral.output.address,
+    )
     .changeAddress(await wallet.getChangeAddress())
-    .selectUtxosFrom(await wallet.getUtxos())
+    .selectUtxosFrom(withoutCollateral(await wallet.getUtxos(), collateral))
     .complete();
 }
 // #endregion register
@@ -258,7 +270,7 @@ export async function buildCancelTx(
   const owner = await ownerWallet.getChangeAddress();
   const collateral = await collateralOf(ownerWallet);
   const { utxo } = order;
-  return await new MeshTxBuilder({ fetcher: provider, evaluator })
+  return await new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null })
     .spendingPlutusScriptV3()
     .txIn(utxo.input.txHash, utxo.input.outputIndex, utxo.output.amount, utxo.output.address)
     .txInScript(bookScriptCbor(book, treasury))

@@ -16,9 +16,9 @@
     "monitor": "node scripts/monitor.ts"
   },
   "dependencies": {
-    "@meshsdk/core": "^1.9.1",
-    "@meshsdk/core-csl": "^1.9.1",
-    "@meshsdk/wallet": "^1.9.1",
+    "@meshsdk/core": "2.0.1",
+    "@meshsdk/core-csl": "1.9.2",
+    "@meshsdk/wallet": "2.0.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

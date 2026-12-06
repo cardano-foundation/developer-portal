@@ -1,6 +1,6 @@
 {
   "limits": {
-    "mem": 16000000,
+    "mem": 16500000,
     "cpu": 10000000000,
     "size": 16384
   },
@@ -11,14 +11,14 @@
         "1": {
           "claim": {
             "mem": 25966,
-            "cpu": 7964781,
-            "size": 689,
-            "fee": 187770,
+            "cpu": 7963591,
+            "size": 723,
+            "fee": 189266,
             "fits": true
           },
           "lock": {
-            "size": 349,
-            "fee": 170737,
+            "size": 311,
+            "fee": 169065,
             "minimumAda": 1043020
           },
           "datumSize": 36,
@@ -28,14 +28,14 @@
         "5": {
           "claim": {
             "mem": 38486,
-            "cpu": 11579373,
-            "size": 689,
-            "fee": 188753,
+            "cpu": 11575803,
+            "size": 723,
+            "fee": 190249,
             "fits": true
           },
           "lock": {
-            "size": 469,
-            "fee": 176017,
+            "size": 431,
+            "fee": 174345,
             "minimumAda": 1560220
           },
           "datumSize": 156,
@@ -45,14 +45,14 @@
         "10": {
           "claim": {
             "mem": 54136,
-            "cpu": 16097613,
-            "size": 689,
-            "fee": 189982,
+            "cpu": 16091068,
+            "size": 723,
+            "fee": 191477,
             "fits": true
           },
           "lock": {
-            "size": 620,
-            "fee": 182661,
+            "size": 582,
+            "fee": 180989,
             "minimumAda": 2211030
           },
           "datumSize": 306,
@@ -62,14 +62,14 @@
         "20": {
           "claim": {
             "mem": 85436,
-            "cpu": 25134093,
-            "size": 691,
-            "fee": 192527,
+            "cpu": 25121598,
+            "size": 725,
+            "fee": 194022,
             "fits": true
           },
           "lock": {
-            "size": 920,
-            "fee": 195861,
+            "size": 882,
+            "fee": 194189,
             "minimumAda": 3504030
           },
           "datumSize": 606,
@@ -79,14 +79,14 @@
         "100": {
           "claim": {
             "mem": 335836,
-            "cpu": 97425933,
-            "size": 691,
-            "fee": 212188,
+            "cpu": 97365838,
+            "size": 725,
+            "fee": 213679,
             "fits": true
           },
           "lock": {
-            "size": 3320,
-            "fee": 301461,
+            "size": 3282,
+            "fee": 299789,
             "minimumAda": 13848030
           },
           "datumSize": 3006,
@@ -96,14 +96,14 @@
         "256": {
           "claim": {
             "mem": 824116,
-            "cpu": 238395021,
-            "size": 691,
-            "fee": 250525,
+            "cpu": 238242106,
+            "size": 725,
+            "fee": 252010,
             "fits": true
           },
           "lock": {
-            "size": 8000,
-            "fee": 507381,
+            "size": 7962,
+            "fee": 505709,
             "minimumAda": 34018830
           },
           "datumSize": 7686,
@@ -118,14 +118,14 @@
         "1": {
           "claim": {
             "mem": 38204,
-            "cpu": 12263544,
-            "size": 1042,
-            "fee": 204318,
+            "cpu": 12262354,
+            "size": 1076,
+            "fee": 205814,
             "fits": true
           },
           "lock": {
-            "size": 351,
-            "fee": 170825,
+            "size": 313,
+            "fee": 169153,
             "minimumAda": 1051640
           },
           "datumSize": 38,
@@ -135,14 +135,14 @@
         "5": {
           "claim": {
             "mem": 88418,
-            "cpu": 29127681,
-            "size": 1159,
-            "fee": 213579,
+            "cpu": 29126491,
+            "size": 1193,
+            "fee": 215075,
             "fits": true
           },
           "lock": {
-            "size": 351,
-            "fee": 170825,
+            "size": 313,
+            "fee": 169153,
             "minimumAda": 1051640
           },
           "datumSize": 38,
@@ -152,14 +152,14 @@
         "10": {
           "claim": {
             "mem": 105156,
-            "cpu": 34749060,
-            "size": 1197,
-            "fee": 216622,
+            "cpu": 34747870,
+            "size": 1231,
+            "fee": 218118,
             "fits": true
           },
           "lock": {
-            "size": 351,
-            "fee": 170825,
+            "size": 313,
+            "fee": 169153,
             "minimumAda": 1051640
           },
           "datumSize": 38,
@@ -169,14 +169,14 @@
         "20": {
           "claim": {
             "mem": 121894,
-            "cpu": 40370439,
-            "size": 1235,
-            "fee": 219665,
+            "cpu": 40369249,
+            "size": 1269,
+            "fee": 221161,
             "fits": true
           },
           "lock": {
-            "size": 351,
-            "fee": 170825,
+            "size": 313,
+            "fee": 169153,
             "minimumAda": 1051640
           },
           "datumSize": 38,
@@ -186,14 +186,14 @@
         "100": {
           "claim": {
             "mem": 155370,
-            "cpu": 51613197,
-            "size": 1311,
-            "fee": 225752,
+            "cpu": 51612007,
+            "size": 1345,
+            "fee": 227248,
             "fits": true
           },
           "lock": {
-            "size": 351,
-            "fee": 170825,
+            "size": 313,
+            "fee": 169153,
             "minimumAda": 1051640
           },
           "datumSize": 38,
@@ -203,14 +203,14 @@
         "256": {
           "claim": {
             "mem": 172108,
-            "cpu": 57234576,
-            "size": 1349,
-            "fee": 228795,
+            "cpu": 57233386,
+            "size": 1383,
+            "fee": 230291,
             "fits": true
           },
           "lock": {
-            "size": 351,
-            "fee": 170825,
+            "size": 313,
+            "fee": 169153,
             "minimumAda": 1051640
           },
           "datumSize": 38,
@@ -221,24 +221,24 @@
     }
   },
   "listPublicationLimit": {
-    "members": 535,
+    "members": 536,
     "limitedBy": "size",
-    "lastSize": 16370,
-    "nextSize": null
+    "lastSize": 16362,
+    "nextSize": 16392
   },
   "largeTree": {
     "members": 65536,
     "byHand": {
       "claim": {
         "mem": 306012,
-        "cpu": 102205608,
-        "size": 1653,
-        "fee": 253139,
+        "cpu": 102204418,
+        "size": 1687,
+        "fee": 254635,
         "fits": true
       },
       "lock": {
-        "size": 351,
-        "fee": 170825,
+        "size": 313,
+        "fee": 169153,
         "minimumAda": 1051640
       },
       "datumSize": 38,

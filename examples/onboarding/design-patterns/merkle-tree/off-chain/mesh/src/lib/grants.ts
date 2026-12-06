@@ -42,7 +42,7 @@ export async function buildClaimTx(
   const fund = chain.funding;
   const collateral = chain.collateral;
   const { grant } = plan;
-  const builder = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator });
+  const builder = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: evaluator ?? null });
   builder
     .txIn(fund.input.txHash, fund.input.outputIndex, fund.output.amount, fund.output.address)
     .spendingPlutusScriptV3()

@@ -18,6 +18,7 @@ import { NETWORK, TREASURY, offlineChain } from "./lib/offline.ts";
 import {
   buildBatchTx,
   buildCancelTx,
+  buildRegisterCoordinatorTx,
   byLedgerOrder,
   collateralOf,
   coordinatorRedeemer,
@@ -66,6 +67,14 @@ for (const book of ALL_BOOKS) {
   });
 }
 
+for (const book of COORDINATED) {
+  test(`${book}: anyone may register the coordinator`, async () => {
+    const chain = await offlineChain();
+    const tx = await buildRegisterCoordinatorTx(chain.wallet, chain.fetcher, book, TREASURY, NETWORK, chain.evaluator);
+    assert.deepEqual(tags(await chain.evaluator.evaluateTx(tx, [], [])), ["CERT"]);
+  });
+}
+
 for (const book of MIXED) {
   test(`${book}: a batch may mix whole and partial fills`, async () => {
     const chain = await offlineChain();
@@ -87,8 +96,8 @@ for (const book of MIXED) {
 
 // ---------------------------------------------------------------------------
 // Attacks. `forge` builds a batch of two orders, the second one partly filled
-// for a mixed batch, with one thing changed, and no evaluator, so the builder
-// accepts what the scripts refuse. Each attack is paired with the honest
+// for a mixed batch, with one thing changed. The build evaluates the scripts,
+// so the scripts refuse it there. Each attack is paired with the honest
 // batch, built by the same helper, so a refusal cannot come from a broken
 // helper.
 
@@ -137,7 +146,7 @@ async function forge(book: Book, options: { mixed?: boolean; tamper?: Tamper } =
   const counted = tamper === "leaveOut" || tamper === "cancelInBatch" ? placements.slice(0, 1) : placements;
 
   const script = bookScriptCbor(book, TREASURY);
-  const txBuilder = new MeshTxBuilder({ fetcher: chain.fetcher });
+  const txBuilder = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: chain.evaluator });
   for (const [n, placement] of placements.entries()) {
     const { utxo } = placement.order;
     const cancels = n === 1 && tamper === "cancelInBatch";
@@ -199,7 +208,7 @@ function otherBook(book: Book): Book {
 /// Assert the honest batch passes and the tampered one is refused.
 async function refused(book: Book, tamper: Tamper, mixed = false) {
   await forge(book, { mixed });
-  await assert.rejects(forge(book, { mixed, tamper }));
+  await assert.rejects(forge(book, { mixed, tamper }), /script evaluation failed/);
 }
 
 for (const book of ALL_BOOKS) {

@@ -54,7 +54,7 @@ export async function buildMintRewardsTx(mint: Mint): Promise<string> {
   const policyCbor = policyScriptCbor(mint.policy, mint.admin, mint.unlockAt, mint.listed);
   const rewardUnit = policyId(policyCbor) + REWARD_NAME_HEX;
   const total = mint.rewards.reduce((sum, r) => sum + r.quantity, 0);
-  const txBuilder = new MeshTxBuilder({ fetcher: mint.provider, evaluator: mint.evaluator })
+  const txBuilder = new MeshTxBuilder({ fetcher: mint.provider, evaluator: mint.evaluator ?? null })
     .mintPlutusScriptV3()
     .mint(total.toString(), policyId(policyCbor), REWARD_NAME_HEX)
     .mintingScript(policyCbor)
@@ -95,7 +95,7 @@ export async function buildWithdrawTx(
 ): Promise<string> {
   // A `lockup_terms` spend states its terms, for the wrapper to check.
   const redeemer = lockupKind(policy) === "terms" ? mConStr0([termsData(member)]) : mConStr0([]);
-  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator })
+  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null })
     .spendingPlutusScriptV3()
     .txIn(lockup.input.txHash, lockup.input.outputIndex, lockup.output.amount, lockup.output.address)
     .txInScript(lockupScriptCbor(policy, member))

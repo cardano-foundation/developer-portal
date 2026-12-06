@@ -337,8 +337,8 @@ The prefix for `advanced.apply_param` is cut further in:
   {extractRegion(BlueprintMesh, "flat-prefix")}
 </CodeBlock>
 
-:::warning A Mesh 1.9.1 bug with long parameters
-Mesh 1.9.1's `applyParamsToScript` keeps only the first 64 bytes of a byte-string parameter, and drops the rest without an error. A prefix is hundreds of bytes long. A policy compiled that way gets a truncated prefix, and refuses every honest mint. This project applies the prefix with a small helper instead, `applyWithLongLast` in `src/lib/blueprint.ts`. Mesh applies the other parameters, with an empty byte string in the prefix's place, and the helper splices in the real prefix. If you apply long byte strings with Mesh, check what the script receives.
+:::warning A Mesh bug with long parameters
+Mesh's `applyParamsToScript` (as of 2.0.1) keeps only the first 64 bytes of a byte-string parameter, and drops the rest without an error. A prefix is hundreds of bytes long. A policy compiled that way gets a truncated prefix, and refuses every honest mint. This project applies the prefix with a small helper instead, `applyWithLongLast` in `src/lib/blueprint.ts`. Mesh applies the other parameters, with an empty byte string in the prefix's place, and the helper splices in the real prefix. If you apply long byte strings with Mesh, check what the script receives.
 :::
 
 **The mint** names the members in the redeemer, in the same order as their outputs. Outputs keep the order the builder adds them in:
@@ -435,7 +435,7 @@ What the policy leaves to you:
 - **The admin chooses who gets rewards, and how many.** In the terms variants, the admin can also choose a later unlock date for each member, but cannot go below the policy's minimum.
 - **Tokens leave a lock-up once it opens.** After the date, the owner can send them anywhere. The guarantee is about the lock-up period.
 - **The configuration is trusted.** The policy assumes its prefix really is the lock-up's; the naive policy instead trusts its list of hashes. Derive these from the blueprint and check the deployed policy's parameters, including the minimum date for the terms variants.
-- **Reward outputs carry an empty datum.** Plutus V3 can spend a UTxO without one, but Mesh 1.9.1 will not build a script spend without a datum, so the off-chain code gives every reward output an empty one. The lock-up never reads it.
+- **Reward outputs carry an empty datum.** Plutus V3 can spend a UTxO without one, but Mesh (as of 2.0.1) will not build a script spend without a datum, so the off-chain code gives every reward output an empty one. The lock-up never reads it.
 
 ## Run it
 

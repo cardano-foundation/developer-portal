@@ -344,7 +344,7 @@ The minimum-ada helper includes the reference script's actual serialized output 
 
 </details>
 
-Publish each module in a separate transaction, and register each distinct worker credential once:
+Publish each module in a separate transaction, then register each distinct worker credential once. Registering runs the worker under `publish`, supplied by its published copy:
 
 <CodeBlock language="ts" title="src/lib/transactions.ts">
   {extractRegion(TransactionsMesh, "publication")}
@@ -501,7 +501,7 @@ The Aiken and Mesh tests establish specific properties:
 - **Fund authorization and payment binding.** Unsigned purchases/cancels, underpayment, redirected payments, wrong tags, and two vouchers pointing at one payment fail.
 - **Stable observers and deployment.** Worker deregistration fails under `publish`. Setup tests use actual published reference outputs and wallet change; honest purchases assert every expected `SPEND` and `REWARD` run, while cancels run only spends.
 
-The tests build each attack without an evaluator and first verify its honest counterpart. Script evaluation does not model the ledger's registration state or replace phase-1 checks. On a network, register the credentials before withdrawing, publish sufficiently funded outputs, and keep each required reference UTxO available.
+The tests build each attack with the evaluator, which refuses it during the build, and first verify its honest counterpart. Script evaluation does not model the ledger's registration state or replace phase-1 checks. On a network, register the credentials before withdrawing, publish sufficiently funded outputs, and keep each required reference UTxO available.
 
 These vouchers authorize payment, not service delivery. The owner may cancel, so an external service must decide when to fulfill a purchase. Invalid purchase data can still be cancelled if its owner key and datum are readable. Protocol upgrades need an explicit migration plan because changing pinned worker code changes the gate address.
 

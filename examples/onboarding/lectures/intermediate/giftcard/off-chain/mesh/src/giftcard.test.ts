@@ -141,7 +141,7 @@ test("burn: destroying the card without taking the funds is refused", async () =
   const { card, cardUtxo } = existingCard(fetcher, address);
   const collateral = (await wallet.getCollateral())[0]!;
 
-  const unsignedTx = await new MeshTxBuilder({ fetcher })
+  const unsignedTx = await new MeshTxBuilder({ fetcher, evaluator: null })
     .txIn(cardUtxo.input.txHash, cardUtxo.input.outputIndex, cardUtxo.output.amount, cardUtxo.output.address)
     .mintPlutusScriptV3()
     .mint("-1", cardPolicyId(card.seed), CARD_NAME_HEX)

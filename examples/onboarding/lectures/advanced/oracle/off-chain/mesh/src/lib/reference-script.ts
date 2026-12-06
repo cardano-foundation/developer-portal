@@ -81,7 +81,7 @@ export async function buildConsumerSpendViaReferenceTx(
   const feeInput = feeUtxo(utxos, collateral);
 
   // Passing `evaluator` is what makes the contract run here, before you send.
-  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null });
   const withOracle = readOracle(
     txBuilder
       // Everything that follows describes one Plutus V3 script being spent.

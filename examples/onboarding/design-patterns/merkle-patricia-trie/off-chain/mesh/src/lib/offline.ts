@@ -1,4 +1,5 @@
 import {
+  CachedFetcher,
   DEFAULT_PROTOCOL_PARAMETERS,
   DEFAULT_V1_COST_MODEL_LIST,
   DEFAULT_V2_COST_MODEL_LIST,
@@ -130,6 +131,9 @@ export async function offlineChain() {
       output: Object.fromEntries(Object.entries(output).filter(([, value]) => value != null)) as UTxO["output"],
     }));
     fetcher.addUTxOs(outputs);
+    // Wallets cache the UTxOs they fetch for a few seconds. Drop that cache,
+    // as after a real submission, so they see the new set.
+    CachedFetcher.wrap(fetcher).clearVolatile();
     return outputs;
   }
 

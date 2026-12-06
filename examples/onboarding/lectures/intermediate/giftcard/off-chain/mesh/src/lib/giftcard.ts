@@ -135,7 +135,7 @@ export async function buildCardRedeemTx(
   const policyId = cardPolicyId(card.seed);
 
   // Passing `evaluator` is what makes the contract run here, before you send.
-  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null });
   return await txBuilder
     // Everything that follows describes one Plutus V3 script being spent.
     .spendingPlutusScriptV3()
@@ -191,7 +191,7 @@ export async function buildCardKeepTx(
   const changeAddress = await wallet.getChangeAddress();
   const collateral = await collateralOf(wallet);
 
-  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null });
   return await txBuilder
     .spendingPlutusScriptV3()
     .txIn(

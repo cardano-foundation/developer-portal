@@ -133,7 +133,7 @@ You need **[Node.js](https://nodejs.org/) 22.18 or newer**, because from that ve
 ```bash
 npm init -y
 npm pkg set type=module
-npm install @meshsdk/core@^1.9.1 @meshsdk/core-csl@^1.9.1 @meshsdk/wallet@^1.9.1
+npm install @meshsdk/core@2.0.1 @meshsdk/core-csl@1.9.2 @meshsdk/wallet@2.0.1
 mkdir src src/lib
 ```
 

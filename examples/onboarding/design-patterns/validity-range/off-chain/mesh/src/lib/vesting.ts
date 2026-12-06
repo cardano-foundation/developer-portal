@@ -165,7 +165,7 @@ export async function buildClawbackTx(spend: Spend): Promise<string> {
 /// Spend the grant with `action`, inside the declared window.
 function spendGrant(spend: Spend, action: object): MeshTxBuilder {
   const { grantUtxo, window } = spend;
-  const txBuilder = new MeshTxBuilder({ fetcher: spend.provider, evaluator: spend.evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: spend.provider, evaluator: spend.evaluator ?? null });
   txBuilder
     .spendingPlutusScriptV3()
     .txIn(grantUtxo.input.txHash, grantUtxo.input.outputIndex, grantUtxo.output.amount, grantUtxo.output.address)

@@ -308,7 +308,7 @@ The reward address is the pool's hash used as a stake credential:
   {extractRegion(BlueprintMesh, "reward-address")}
 </CodeBlock>
 
-A withdrawal is only accepted from a **registered** stake credential, so each pool needs one registration before its first sweep. Anyone can send it, and it locks a 2 ADA deposit:
+A withdrawal is only accepted from a **registered** stake credential, so each pool needs one registration before its first sweep. Anyone can send it: it runs the pool under `publish`, which accepts any registration, and locks a 2 ADA deposit:
 
 <CodeBlock language="ts" title="src/lib/sweep.ts">
   {extractRegion(SweepMesh, "register")}

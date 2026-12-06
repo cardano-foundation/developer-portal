@@ -31,6 +31,17 @@ export const LIMITS = {
   size: Number(DEFAULT_PROTOCOL_PARAMETERS.maxTxSize),
 };
 
+// Mesh refuses to build a transaction over these limits, but the search for
+// the naive registry's limit has to measure the ones that do not fit.
+// Measurements lift the limits on the offline chain; `fits` still compares
+// against the real ones.
+const UNLIMITED = {
+  ...DEFAULT_PROTOCOL_PARAMETERS,
+  maxTxSize: 100 * LIMITS.size,
+  maxTxExMem: String(100 * LIMITS.mem),
+  maxTxExSteps: String(100 * LIMITS.cpu),
+};
+
 /// What one transaction costs: every script run added up, the fee in
 /// lovelace, its signed size in bytes, the proof's size in bytes (none for the naive
 /// registry), and whether it fits in one transaction.
@@ -95,6 +106,7 @@ const NEWCOMER = "newcomer";
 /// chain.
 export async function measure(version: Version, operation: Operation, size: number): Promise<Cost> {
   const chain = await offlineChain();
+  chain.fetcher.addProtocolParameters(UNLIMITED);
   // Evaluate during construction so fees include the actual execution budget.
   // Script failures are errors, rather than being reported as capacity limits.
   let tx: () => Promise<string>;

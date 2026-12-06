@@ -154,7 +154,7 @@ export function rawFlatPrefix(): string {
 // #endregion flat-prefix
 
 // ---------------------------------------------------------------------------
-// Applying a long byte string. Mesh 1.9.1's `applyParamsToScript` keeps only
+// Applying a long byte string. Mesh's `applyParamsToScript` (as of 2.0.1) keeps only
 // the first 64 bytes of a byte-string parameter, and a prefix is hundreds of
 // bytes long. So the policies get theirs here: Mesh applies every other
 // parameter, with an empty byte string in the prefix's place, and the real

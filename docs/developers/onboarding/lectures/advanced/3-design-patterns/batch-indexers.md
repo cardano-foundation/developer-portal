@@ -26,7 +26,7 @@ This pattern combines indices with **[transaction-level validation](/docs/develo
 
 ## The protocol
 
-**The order book from [UTxO indexers](/docs/developers/onboarding/lectures/advanced/design-patterns/utxo-indexers#the-protocol), initially restricted to full fills and cancellation, with a protocol fee:** A buyer locks ADA with a datum that says which token they want, how many, and where to deliver them. A seller fills many orders in one transaction, delivers each one's tokens, and keeps the ADA. What is new: every batch pays the protocol's **treasury** a fee of 1 ADA **for each order it fills**, in a single output.
+**The order book from [UTxO indexers](/docs/developers/onboarding/lectures/advanced/design-patterns/utxo-indexers#the-protocol), initially restricted to full fills and cancellation, with a protocol fee:** A buyer locks ADA with a datum that says which token they want, how many, and where to deliver them. A seller fills many orders in one transaction, delivers each one's tokens, and keeps the ADA. What is new: every batch pays the protocol's **treasury** a fee of 1.5 ADA **for each order it fills**, in a single output.
 
 We'll add Partial fills back in [Mixed batches](#mixed-batches-reading-each-orders-redeemer), where the coordinator reads each order's redeemer to distinguish full and partial fills.
 
@@ -55,7 +55,7 @@ flowchart LR
         P3["`**to the buyer**
         100 TOKEN, tagged order 3`"]
         FEE["`**to the treasury**
-        - 3 ADA
+        - 4.5 ADA
         - datum: the book's hash`"]
         C["`**change to the seller**`"]
     end
@@ -152,7 +152,7 @@ The coordinator's redeemer needs no input indices: the coordinator walks the inp
 
 The four questions from the Intermediate track:
 
-1. **Requirements.** Every order in a batch is paid, as in UTxO indexers. The treasury receives 1 ADA for each order. Only the owner may cancel. A batch should cost as little as possible.
+1. **Requirements.** Every order in a batch is paid, as in UTxO indexers. The treasury receives 1.5 ADA for each order. Only the owner may cancel. A batch should cost as little as possible.
 2. **Actions.** Fill, carried out by two handlers: one `spend` per order, and the coordinator once per batch. Cancel, by the spend alone. Registering the coordinator's stake credential, once.
 3. **What must be true.** For each `spend` that fills: the book's own coordinator runs. For the coordinator: every input at the book is paid at the next index, the indices go up, none are left over, and the fee output pays the treasury enough for the orders it counted, tagged with the book's hash. For a cancel: the owner signs, and the coordinator does not run.
 4. **What must be remembered.** Each order as its datum, and the treasury's address as the book's **parameter**.
@@ -300,7 +300,7 @@ Each book reads different redeemers, from its spends and from its coordinator:
   {extractRegion(OrdersMesh, "redeemers")}
 </CodeBlock>
 
-The coordinator's stake credential is registered once per book, by anyone, for a 2 ADA deposit. Nobody may deregister it: the book has no owner to return the deposit to, and switching the coordinator off would stop every batch:
+The coordinator's stake credential is registered once per book, by anyone, for a 2 ADA deposit. Registering runs the book under `publish`, which accepts any registration. Nobody may deregister it: the book has no owner to return the deposit to, and switching the coordinator off would stop every batch:
 
 <CodeBlock language="ts" title="src/lib/orders.ts">
   {extractRegion(OrdersMesh, "register")}

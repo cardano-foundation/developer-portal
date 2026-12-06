@@ -490,7 +490,7 @@ The Aiken and Mesh tests establish these boundaries:
 - **Checked hints.** A spend index naming the wallet input, an output index beyond the outputs, and a reference index beyond the references all fail.
 - **Authorized, funded continuations.** Unsigned mutations, redirected continuations, missing continuation NFTs, shortened deposits, and labels beyond the size bound fail.
 - **Library variant boundaries.** The default library refuses a reference script on a new node. The advanced helper accepts its permitted reference script and receipt but refuses extra root/node mints. The nested helper refuses a reference-only nonce, reused keys across directories or roles, and a broken child link.
-- **A complete lifecycle.** Each version creates, inserts, relabels, removes, and closes using the actual outputs of the preceding transactions. Honest transactions assert every expected `MINT` and `SPEND` run; forged transactions are constructed without an evaluator and checked for refusal by the intended handler.
+- **A complete lifecycle.** Each version creates, inserts, relabels, removes, and closes using the actual outputs of the preceding transactions. Honest transactions assert every expected `MINT` and `SPEND` run; forged transactions are refused while they are built, and the tests check that the intended handler refused them.
 
 The list does not establish that an operator's registration is truthful. Readers must pin the **applied** policy ID, and application authorization must constrain the query they ask. A referenced UTxO must still exist when the reading transaction is processed; an update that spends it can require the reader to rebuild. The offline evaluator checks scripts, while network submission additionally enforces the ledger's phase-1 rules.
 

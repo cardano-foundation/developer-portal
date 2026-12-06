@@ -82,15 +82,16 @@ function apply(chain: Chain, tx: string, plan: Plan) {
 }
 
 // Every forgery starts with a valid transaction, then changes one feature and
-// builds without an evaluator. The same helper's unchanged version must pass.
+// builds it again. The build evaluates the scripts, so the forgery is refused
+// there. The same helper's unchanged version must pass.
 async function forge(version: Version, action: Mutation | "member" | "absent", change: (plan: Plan, chain: Chain) => void) {
   const chain = await offlineChain(version, action === "init" || action === "deinit" ? 0 : 3);
   const entry = action === "insert" ? { key: keyOf(7), label: "participant" } : { ...chain.entries.at(-1)!, label: "updated" };
   const plan = action === "member" || action === "absent" ? proofPlan(chain, action === "member", keyOf(action === "member" ? 6 : 7)) : mutationPlan(chain, action, entry);
-  const honest = await buildPlan(chain, plan);
+  const honest = await buildPlan(chain, plan, chain.evaluator);
   await chain.evaluator.evaluateTx(honest, [], []);
   change(plan, chain);
-  const attack = await buildPlan(chain, plan);
+  const attack = await buildPlan(chain, plan, chain.evaluator);
   return chain.evaluator.evaluateTx(attack, [], []);
 }
 
@@ -143,7 +144,7 @@ for (const version of VERSIONS) {
       outputs: [], references: [], signed: true,
       mint: [{ name: "", quantity: "-1", redeemer: mConStr3([]) }],
     };
-    await assert.rejects(c.evaluator.evaluateTx(await buildPlan(c, plan), [], []), version === "naive" ? /"tag":"spend"/ : /"tag":"mint"/);
+    await assert.rejects(buildPlan(c, plan, c.evaluator), version === "naive" ? /"tag":"spend"/ : /"tag":"mint"/);
   });
 }
 
@@ -155,10 +156,10 @@ for (const version of ["byHand", "withLibrary"] as const) {
     chain.entries = [chain.entries[0]!];
     const plan = mutationPlan(chain, "insert", { key: keyOf(3), label: "participant" });
     plan.outputs[1]!.datum = elementDatum({ key: keyOf(3), label: "participant" }, keyOf(4));
-    const honest = await buildPlan(chain, plan);
+    const honest = await buildPlan(chain, plan, chain.evaluator);
     await chain.evaluator.evaluateTx(honest, [], []);
     plan.outputs[1]!.datum = elementDatum({ key: keyOf(3), label: "participant" });
-    await assert.rejects(chain.evaluator.evaluateTx(await buildPlan(chain, plan), [], []), /"tag":"mint"/);
+    await assert.rejects(buildPlan(chain, plan, chain.evaluator), /"tag":"mint"/);
   });
   test(`${version}: removal cannot leave a dangling link`, async () => {
     await assert.rejects(forge(version, "remove", (p, c) => { p.outputs[0]!.datum = elementDatum(c.entries.at(-2), c.entries.at(-1)!.key); }), /"tag":"mint"/);

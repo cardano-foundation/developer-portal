@@ -223,7 +223,7 @@ async function forge(forgery: Forgery) {
   const signerAddress = await wallet.getChangeAddress();
   const collateral = (await wallet.getCollateral())[0]!;
   const grants = Array.from({ length: forgery.grants ?? 1 }, () => chain.lock(version));
-  const txBuilder = new MeshTxBuilder({ fetcher: chain.fetcher });
+  const txBuilder = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: null });
 
   for (const grant of grants) {
     txBuilder

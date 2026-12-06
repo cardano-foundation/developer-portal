@@ -49,7 +49,7 @@ export function transactionPlan(chain: Chain, action: Action): Plan {
 /// Carry or reference exactly the scripts this action executes. Explicit wallet
 /// inputs keep published script UTxOs out of coin selection.
 export async function buildTransaction(chain: Chain, plan: Plan, source: Source, evaluator?: IEvaluator): Promise<string> {
-  const builder = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator });
+  const builder = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: evaluator ?? null });
   const fund = chain.funding;
   builder.txIn(fund.input.txHash, fund.input.outputIndex, fund.output.amount, fund.output.address);
   for (const { utxo, redeemer } of plan.inputs) {
@@ -87,15 +87,23 @@ export async function buildTransaction(chain: Chain, plan: Plan, source: Source,
 // #endregion build
 
 // #region registration
-/// Register each worker once. These legacy registration certificates need no
-/// Plutus execution and pay the protocol's stake-key deposit per credential.
-export async function buildRegisterTx(chain: Chain): Promise<string> {
-  if (!chain.deployment.quote || !chain.deployment.code) throw new Error("the monolith has no worker credentials");
+/// Register each worker once, after publishing it, paying the protocol's
+/// stake-key deposit per credential. Registering a script credential runs it
+/// under `publish`, which allows registration; the published copy supplies it.
+export async function buildRegisterTx(chain: Chain, evaluator?: IEvaluator): Promise<string> {
+  const { quote, code } = chain.deployment;
+  if (!quote || !code) throw new Error("the monolith has no worker credentials");
   const f = chain.funding;
-  return new MeshTxBuilder({ fetcher: chain.fetcher })
-    .txIn(f.input.txHash, f.input.outputIndex, f.output.amount, f.output.address)
-    .registerStakeCertificate(chain.deployment.quote.rewardAddress)
-    .registerStakeCertificate(chain.deployment.code.rewardAddress)
+  const builder = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: evaluator ?? null })
+    .txIn(f.input.txHash, f.input.outputIndex, f.output.amount, f.output.address);
+  for (const worker of [quote, code]) {
+    const ref = chain.references.get(worker.hash)!;
+    builder.registerStakeCertificate(worker.rewardAddress)
+      .certificateTxInReference(ref.input.txHash, ref.input.outputIndex, String(worker.size), worker.hash, "V3")
+      .certificateRedeemerValue(mConStr0([]));
+  }
+  const c = chain.collateral;
+  return builder.txInCollateral(c.input.txHash, c.input.outputIndex, c.output.amount, c.output.address)
     .changeAddress(chain.ownerAddress).complete();
 }
 // #endregion registration

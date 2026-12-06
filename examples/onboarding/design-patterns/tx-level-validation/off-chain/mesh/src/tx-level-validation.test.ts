@@ -99,17 +99,20 @@ for (const pool of ["mintByHand", "mintLibrary"] as const) {
   });
 }
 
-test("registering the coordinator runs no script", async () => {
-  const chain = await offlineChain();
-  const tx = await buildRegisterCoordinatorTx(
-    chain.wallet,
-    chain.fetcher,
-    "withdrawByHand",
-    chain.beneficiaryAddress,
-    NETWORK,
-  );
-  assert.deepEqual(await chain.evaluator.evaluateTx(tx, [], []), []);
-});
+for (const pool of ["withdrawByHand", "withdrawLibrary"] as const) {
+  test(`${pool}: anyone may register the coordinator`, async () => {
+    const chain = await offlineChain();
+    const tx = await buildRegisterCoordinatorTx(
+      chain.wallet,
+      chain.fetcher,
+      pool,
+      chain.beneficiaryAddress,
+      NETWORK,
+      chain.evaluator,
+    );
+    assert.deepEqual(tags(await chain.evaluator.evaluateTx(tx, [], [])), ["CERT"]);
+  });
+}
 
 for (const pool of ["withdrawByHand", "withdrawLibrary"] as const) {
   test(`${pool}: the beneficiary may deregister the coordinator`, async () => {
@@ -126,8 +129,8 @@ for (const pool of ["withdrawByHand", "withdrawLibrary"] as const) {
 }
 
 // ---------------------------------------------------------------------------
-// Attacks. `forge` builds whatever transaction it is told to, with no
-// evaluator, so the builder accepts what the scripts refuse. Each attack is
+// Attacks. `forge` builds whatever transaction it is told to. The build
+// evaluates the scripts, so the scripts refuse an attack there. Each attack is
 // paired with the honest version of the same transaction, built by the same
 // helper, so a refusal cannot come from a broken helper.
 
@@ -149,7 +152,7 @@ async function forge(forgery: Forgery) {
   const sweeperAddress = await chain.wallet.getChangeAddress();
   const beneficiary = chain.beneficiaryAddress;
   const collateral = (await chain.wallet.getCollateral())[0]!;
-  const txBuilder = new MeshTxBuilder({ fetcher: chain.fetcher });
+  const txBuilder = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: chain.evaluator });
 
   for (const pool of forgery.spend ?? []) {
     for (const donation of chain.donate(pool, 3)) {
@@ -210,7 +213,7 @@ async function forge(forgery: Forgery) {
 /// Assert the honest transaction passes and the attack is refused.
 async function refused(honest: Forgery, attack: Forgery) {
   await forge(honest);
-  await assert.rejects(forge(attack));
+  await assert.rejects(forge(attack), /script evaluation failed/);
 }
 
 test("theft: the naive pool refuses a sweep paid to someone else", () =>

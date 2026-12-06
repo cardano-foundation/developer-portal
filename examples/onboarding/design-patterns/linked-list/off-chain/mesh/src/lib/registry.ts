@@ -136,7 +136,7 @@ export function proofPlan(chain: Chain, present: boolean, key: string): Plan {
 /// Plans are exposed so tests can forge one field without running an evaluator
 /// during construction. Honest builders pass the evaluator for accurate fees.
 export async function buildPlan(chain: Chain, plan: Plan, evaluator?: IEvaluator): Promise<string> {
-  const tx = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator });
+  const tx = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: evaluator ?? null });
   const funding = chain.funding;
   tx.txIn(funding.input.txHash, funding.input.outputIndex, funding.output.amount, funding.output.address);
   for (const { utxo, redeemer, cbor } of plan.inputs) {

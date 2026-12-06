@@ -53,9 +53,9 @@ for (const version of VERSIONS) {
 async function forge(version: Version, action: Action, change: (plan: Plan, chain: Chain) => void, count = 1) {
   const chain = await offlineChain(version, count);
   const plan = transactionPlan(chain, action);
-  await chain.evaluator.evaluateTx(await buildTransaction(chain, plan, "reference"), [], []);
+  await chain.evaluator.evaluateTx(await buildTransaction(chain, plan, "reference", chain.evaluator), [], []);
   change(plan, chain);
-  return chain.evaluator.evaluateTx(await buildTransaction(chain, plan, "reference"), [], []);
+  return chain.evaluator.evaluateTx(await buildTransaction(chain, plan, "reference", chain.evaluator), [], []);
 }
 
 for (const version of VERSIONS) {
@@ -79,7 +79,7 @@ for (const version of VERSIONS) {
           if (script) c.publishFixture(script);
         }
         const plan = transactionPlan(c, "purchase");
-        const evaluate = async () => c.evaluator.evaluateTx(await buildTransaction(c, plan, "reference"), [], []);
+        const evaluate = async () => c.evaluator.evaluateTx(await buildTransaction(c, plan, "reference", c.evaluator), [], []);
         assert.deepEqual(tags(await evaluate()), version === "naive" ? ["SPEND"] : ["REWARD", "REWARD", "SPEND"]);
 
         const wrongAddresses = [address(credential(paymentKind === "key" ? "script" : "key", "ab".repeat(28)))];
@@ -226,19 +226,19 @@ for (const version of ["byHand", "withLibrary"] as const) {
       const ref = c.addUtxo(c.merchantAddress, [{ unit: "lovelace", quantity: "100000000" }], undefined, script);
       c.references.set(script.hash, ref);
     }
-    assert.deepEqual(tags(await c.evaluator.evaluateTx(await buildTransaction(c, transactionPlan(c, "purchase"), "reference"), [], [])), ["REWARD", "REWARD", "SPEND"]);
+    assert.deepEqual(tags(await c.evaluator.evaluateTx(await buildTransaction(c, transactionPlan(c, "purchase"), "reference", c.evaluator), [], [])), ["REWARD", "REWARD", "SPEND"]);
   });
   test(`${version}: worker deregistration is refused`, async () => {
     const c = await offlineChain(version);
     const worker = c.deployment.quote!;
     const f = c.funding;
     const col = c.collateral;
-    const tx = await new MeshTxBuilder({ fetcher: c.fetcher })
+    const build = new MeshTxBuilder({ fetcher: c.fetcher, evaluator: c.evaluator })
       .txIn(f.input.txHash, f.input.outputIndex, f.output.amount, f.output.address)
       .deregisterStakeCertificate(worker.rewardAddress).certificateScript(worker.cbor, "V3").certificateRedeemerValue(mConStr0([]))
       .txInCollateral(col.input.txHash, col.input.outputIndex, col.output.amount, col.output.address)
       .changeAddress(c.ownerAddress).complete();
-    await assert.rejects(c.evaluator.evaluateTx(tx, [], []), /"tag":"cert"/);
+    await assert.rejects(build, /"tag":"cert"/);
   });
 }
 
@@ -260,12 +260,6 @@ function outputOf(tx: string, index: number): UTxO {
 for (const version of VERSIONS) {
   test(`${version}: published modules and actual change are used in the later spend`, async () => {
     const c = await offlineChain(version);
-    if (version !== "naive") {
-      const register = await buildRegisterTx(c);
-      assert.equal(body(register).certs.length, 2);
-      c.funding = outputOf(register, deserializeTx(register).body().outputs().len() - 1);
-      c.fetcher.addUTxOs([c.funding]);
-    }
     for (const script of [c.deployment.root, c.deployment.quote, c.deployment.code]) {
       if (!script) continue;
       const tx = await buildPublishTx(c, script);
@@ -275,6 +269,13 @@ for (const version of VERSIONS) {
       c.references.set(script.hash, ref);
       c.funding = outputOf(tx, deserializeTx(tx).body().outputs().len() - 1);
       c.fetcher.addUTxOs([ref, c.funding]);
+    }
+    if (version !== "naive") {
+      const register = await buildRegisterTx(c, c.evaluator);
+      assert.equal(body(register).certs.length, 2);
+      assert.deepEqual(tags(await c.evaluator.evaluateTx(register, [], [])), ["CERT", "CERT"]);
+      c.funding = outputOf(register, deserializeTx(register).body().outputs().len() - 1);
+      c.fetcher.addUTxOs([c.funding]);
     }
     const tx = await buildTransaction(c, transactionPlan(c, "purchase"), "reference", c.evaluator);
     assert.deepEqual(tags(await c.evaluator.evaluateTx(tx, [], [])), version === "naive" ? ["SPEND"] : ["REWARD", "REWARD", "SPEND"]);

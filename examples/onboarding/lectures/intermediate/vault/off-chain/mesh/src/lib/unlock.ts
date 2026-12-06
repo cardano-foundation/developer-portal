@@ -31,7 +31,7 @@ export async function buildUnlockTx(
   }
 
   // Passing `evaluator` is what makes the contract run here, before you send.
-  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null });
   return await txBuilder
     // Everything that follows describes one Plutus V3 script being spent.
     .spendingPlutusScriptV3()

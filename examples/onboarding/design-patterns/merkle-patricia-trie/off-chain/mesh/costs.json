@@ -1,6 +1,6 @@
 {
   "limits": {
-    "mem": 16000000,
+    "mem": 16500000,
     "cpu": 10000000000,
     "size": 16384
   },
@@ -9,17 +9,17 @@
       "register": {
         "10": {
           "mem": 359070,
-          "cpu": 119727239,
-          "fee": 329184,
-          "size": 3283,
+          "cpu": 119712151,
+          "fee": 330679,
+          "size": 3317,
           "proofBytes": 0,
           "fits": true
         },
         "100": {
           "mem": 1421970,
-          "cpu": 475768319,
-          "fee": 566708,
-          "size": 6704,
+          "cpu": 475689691,
+          "fee": 568198,
+          "size": 6738,
           "proofBytes": 0,
           "fits": true
         }
@@ -27,17 +27,17 @@
       "operations": {
         "retarget": {
           "mem": 1974811,
-          "cpu": 638531350,
-          "fee": 608758,
-          "size": 6668,
+          "cpu": 638383423,
+          "fee": 610244,
+          "size": 6702,
           "proofBytes": 0,
           "fits": true
         },
         "release": {
           "mem": 1932649,
-          "cpu": 625124163,
-          "fee": 603115,
-          "size": 6617,
+          "cpu": 624975641,
+          "fee": 604600,
+          "size": 6651,
           "proofBytes": 0,
           "fits": true
         }
@@ -48,33 +48,33 @@
       "register": {
         "10": {
           "mem": 391873,
-          "cpu": 120942162,
-          "fee": 438129,
-          "size": 5714,
+          "cpu": 120938698,
+          "fee": 439624,
+          "size": 5748,
           "proofBytes": 280,
           "fits": true
         },
         "100": {
           "mem": 391873,
-          "cpu": 120942162,
-          "fee": 438129,
-          "size": 5714,
+          "cpu": 120938698,
+          "fee": 439624,
+          "size": 5748,
           "proofBytes": 280,
           "fits": true
         },
         "1000": {
           "mem": 468739,
-          "cpu": 142908517,
-          "fee": 450263,
-          "size": 5853,
+          "cpu": 142908752,
+          "fee": 451759,
+          "size": 5887,
           "proofBytes": 419,
           "fits": true
         },
         "10000": {
           "mem": 538173,
-          "cpu": 162268330,
-          "fee": 461782,
-          "size": 5992,
+          "cpu": 162269798,
+          "fee": 463278,
+          "size": 6026,
           "proofBytes": 558,
           "fits": true
         }
@@ -82,25 +82,25 @@
       "operations": {
         "retarget": {
           "mem": 391087,
-          "cpu": 120340133,
-          "fee": 438172,
-          "size": 5717,
+          "cpu": 120338792,
+          "fee": 439668,
+          "size": 5751,
           "proofBytes": 280,
           "fits": true
         },
         "release": {
           "mem": 392068,
-          "cpu": 121229608,
-          "fee": 437676,
-          "size": 5703,
+          "cpu": 121226850,
+          "fee": 439172,
+          "size": 5737,
           "proofBytes": 280,
           "fits": true
         },
         "resolve": {
           "mem": 210064,
-          "cpu": 67195226,
-          "fee": 346807,
-          "size": 3965,
+          "cpu": 67193794,
+          "fee": 348303,
+          "size": 3999,
           "proofBytes": 280,
           "fits": true
         }
@@ -109,16 +109,23 @@
     }
   },
   "naiveLimit": {
-    "largestExisting": 348,
+    "largestExisting": 347,
     "last": {
-      "mem": 4350850,
-      "cpu": 1456859295,
-      "fee": 1232053,
-      "size": 16377,
+      "mem": 4339040,
+      "cpu": 1452650273,
+      "fee": 1230848,
+      "size": 16372,
       "proofBytes": 0,
       "fits": true
     },
-    "next": null
+    "next": {
+      "mem": 4350850,
+      "cpu": 1456605579,
+      "fee": 1233531,
+      "size": 16411,
+      "proofBytes": 0,
+      "fits": false
+    }
   },
   "example": {
     "names": [

@@ -18,6 +18,16 @@ export const LIMITS = {
   size: Number(DEFAULT_PROTOCOL_PARAMETERS.maxTxSize),
 };
 
+// Mesh refuses to build a transaction over these limits, but the search for
+// the largest sweep has to measure the ones that do not fit. Measurements lift
+// the limits on the offline chain; `fits` still compares against the real ones.
+const UNLIMITED = {
+  ...DEFAULT_PROTOCOL_PARAMETERS,
+  maxTxSize: 100 * LIMITS.size,
+  maxTxExMem: String(100 * LIMITS.mem),
+  maxTxExSteps: String(100 * LIMITS.cpu),
+};
+
 /// What one sweep costs: the execution units of every script run added up,
 /// the fee in lovelace, the transaction's size in bytes, and whether all three
 /// stay within one transaction's limits.
@@ -33,6 +43,7 @@ export type Costs = {
 /// its scripts.
 export async function measure(pool: Pool, donations: number): Promise<Cost> {
   const chain = await offlineChain();
+  chain.fetcher.addProtocolParameters(UNLIMITED);
   const sweep: Sweep = {
     wallet: chain.wallet,
     provider: chain.fetcher,

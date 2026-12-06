@@ -68,7 +68,7 @@ export async function buildConsumerSpendTx(
   const utxos = await spendableUtxos(wallet);
   const feeInput = feeUtxo(utxos, collateral);
 
-  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null });
   const withOracle = readOracle(
     txBuilder
       .spendingPlutusScriptV3()

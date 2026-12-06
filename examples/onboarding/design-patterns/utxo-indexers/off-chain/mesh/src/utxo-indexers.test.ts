@@ -138,7 +138,7 @@ async function forge(book: Book, forgery: Forgery) {
   const funds = withoutCollateral(await chain.wallet.getUtxos(), collateral);
   const orders = chain.placeOrders(book, forgery.orders).sort((a, b) => byLedgerOrder(a.utxo, b.utxo));
   const inputs = [...orders.map((order) => order.utxo), ...funds].sort(byLedgerOrder);
-  const txBuilder = new MeshTxBuilder({ fetcher: chain.fetcher });
+  const txBuilder = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: null });
 
   orders.forEach(({ utxo }, n) => {
     const input = inputs.indexOf(utxo) + (forgery.inputShift?.[n] ?? 0);

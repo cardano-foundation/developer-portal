@@ -13,9 +13,19 @@ export const LIMITS = {
   size: Number(DEFAULT_PROTOCOL_PARAMETERS.maxTxSize),
 };
 export type Cost = { mem: number; cpu: number; size: number; fee: number; fits: boolean };
+// Mesh refuses to build a transaction over these limits, but the table also
+// records the ones that do not fit. Measurements lift the limits on the
+// offline chain; `fits` still compares against the real ones.
+const UNLIMITED = {
+  ...DEFAULT_PROTOCOL_PARAMETERS,
+  maxTxSize: 100 * LIMITS.size,
+  maxTxExMem: String(100 * LIMITS.mem),
+  maxTxExSteps: String(100 * LIMITS.cpu),
+};
 
 export async function measure(version: Version, count: number) {
   const chain = await offlineChain(version, count);
+  chain.fetcher.addProtocolParameters(UNLIMITED);
   const claim = await buildClaimTx(chain, claimPlan(chain), chain.evaluator);
   const runs = await chain.evaluator.evaluateTx(claim, [], []);
   const mem = runs.reduce((sum, run) => sum + run.budget.mem, 0);
@@ -44,6 +54,7 @@ export async function measure(version: Version, count: number) {
 export async function largestPublishedList() {
   const sizeOf = async (count: number) => {
     const chain = await offlineChain("naive", count);
+    chain.fetcher.addProtocolParameters(UNLIMITED);
     try {
       return (await chain.wallet.signTx(await buildLockTx(chain))).length / 2;
     } catch (error) {

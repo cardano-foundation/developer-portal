@@ -218,7 +218,7 @@ for (const version of TRIES) {
     const registry = chain.registry(version);
     const script = registryScriptCbor(version, chain.seed);
     const collateral = (await chain.aliceWallet.getCollateral())[0]!;
-    const tx = new MeshTxBuilder({ fetcher: chain.fetcher })
+    const tx = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: null })
       .mintPlutusScriptV3()
       .mint("1", registryPolicy(version, chain.seed), nameHex("alice"))
       .mintingScript(script)
@@ -324,7 +324,7 @@ for (const version of ["naive", ...TRIES] as const) {
     const script = registryScriptCbor(version, chain.seed);
     const policy = registryPolicy(version, chain.seed);
     const collateral = (await chain.aliceWallet.getCollateral())[0]!;
-    const attack = new MeshTxBuilder({ fetcher: chain.fetcher })
+    const attack = new MeshTxBuilder({ fetcher: chain.fetcher, evaluator: null })
       .spendingPlutusScriptV3()
       .txIn(current.input.txHash, current.input.outputIndex, current.output.amount, current.output.address)
       .txInScript(script).txInInlineDatumPresent().txInRedeemerValue(register("alice", chain.alice, proof))

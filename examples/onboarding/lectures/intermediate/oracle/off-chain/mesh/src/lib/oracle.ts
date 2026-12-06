@@ -143,7 +143,7 @@ export async function buildOracleUpdateTx(
   const { policyId, operator, collateral } = await spendContext(wallet, deployment);
 
   // Passing `evaluator` is what makes the contract run here, before you send.
-  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null });
   return await txBuilder
     // Everything that follows describes one Plutus V3 script being spent.
     .spendingPlutusScriptV3()
@@ -194,7 +194,7 @@ export async function buildOracleDeleteTx(
   const changeAddress = await wallet.getChangeAddress();
   const { policyId, operator, collateral } = await spendContext(wallet, deployment);
 
-  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null });
   return await txBuilder
     .spendingPlutusScriptV3()
     .txIn(

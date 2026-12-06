@@ -73,7 +73,7 @@ export async function buildFillTx(batch: Batch, book: Book, partly?: number): Pr
   const outputsPerOrder = partly === undefined ? 1 : 2;
 
   const script = bookScriptCbor(book);
-  const txBuilder = new MeshTxBuilder({ fetcher: batch.provider, evaluator: batch.evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: batch.provider, evaluator: batch.evaluator ?? null });
   orders.forEach(({ utxo }, n) => {
     // Order `n`, in ledger order, is paid by output `n` (or `2n`).
     const input = inputs.indexOf(utxo);
@@ -168,7 +168,7 @@ export async function buildCancelTx(
   const owner = await ownerWallet.getChangeAddress();
   const collateral = await collateralOf(ownerWallet);
   const { utxo } = order;
-  return await new MeshTxBuilder({ fetcher: provider, evaluator })
+  return await new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null })
     .spendingPlutusScriptV3()
     .txIn(utxo.input.txHash, utxo.input.outputIndex, utxo.output.amount, utxo.output.address)
     .txInScript(bookScriptCbor(book))

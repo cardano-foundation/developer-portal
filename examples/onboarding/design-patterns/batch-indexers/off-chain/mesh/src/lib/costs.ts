@@ -19,6 +19,16 @@ export const LIMITS = {
   size: Number(DEFAULT_PROTOCOL_PARAMETERS.maxTxSize),
 };
 
+// Mesh refuses to build a transaction over these limits, but the search for
+// the largest batch has to measure the ones that do not fit. Measurements lift
+// the limits on the offline chain; `fits` still compares against the real ones.
+const UNLIMITED = {
+  ...DEFAULT_PROTOCOL_PARAMETERS,
+  maxTxSize: 100 * LIMITS.size,
+  maxTxExMem: String(100 * LIMITS.mem),
+  maxTxExSteps: String(100 * LIMITS.cpu),
+};
+
 /// What one batch costs: the execution units of every script run added up,
 /// the fee in lovelace, the transaction's size in bytes, and whether all three
 /// stay within one transaction's limits.
@@ -43,6 +53,7 @@ export type Costs = {
 /// scripts. A `mixed` batch partly fills every other order.
 export async function measure(book: Book, orders: number, mixed = false): Promise<Cost> {
   const chain = await offlineChain();
+  chain.fetcher.addProtocolParameters(UNLIMITED);
   const placed = chain
     .placeOrders(book, orders)
     .map((order, n) => (mixed && n % 2 === 1 ? { ...order, partly: PARTLY } : order));

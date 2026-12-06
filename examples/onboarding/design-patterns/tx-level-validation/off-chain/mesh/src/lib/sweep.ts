@@ -116,7 +116,7 @@ export async function buildBurnSweepTokensTx(
   evaluator?: IEvaluator,
 ): Promise<string> {
   const collateral = await collateralOf(wallet);
-  return await new MeshTxBuilder({ fetcher: provider, evaluator })
+  return await new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null })
     .mintPlutusScriptV3()
     .mint(`-${quantity}`, poolHash(pool, beneficiaryAddress), SWEEP_NAME_HEX)
     .mintingScript(poolScriptCbor(pool, beneficiaryAddress))
@@ -141,12 +141,23 @@ export async function buildRegisterCoordinatorTx(
   pool: "withdrawByHand" | "withdrawLibrary",
   beneficiaryAddress: string,
   networkId: number,
+  evaluator?: IEvaluator,
 ): Promise<string> {
-  return await new MeshTxBuilder({ fetcher: provider })
-    // The certificate Mesh writes here needs no script to run, only the deposit.
+  const collateral = await collateralOf(wallet);
+  return await new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null })
     .registerStakeCertificate(coordinatorRewardAddress(pool, beneficiaryAddress, networkId))
+    // Registering a script credential runs the script, under `publish`, which
+    // lets anyone register.
+    .certificateScript(poolScriptCbor(pool, beneficiaryAddress), "V3")
+    .certificateRedeemerValue(mConStr0([]))
+    .txInCollateral(
+      collateral.input.txHash,
+      collateral.input.outputIndex,
+      collateral.output.amount,
+      collateral.output.address,
+    )
     .changeAddress(await wallet.getChangeAddress())
-    .selectUtxosFrom(await wallet.getUtxos())
+    .selectUtxosFrom(withoutCollateral(await wallet.getUtxos(), collateral))
     .complete();
 }
 // #endregion register
@@ -164,7 +175,7 @@ export async function buildDeregisterCoordinatorTx(
 ): Promise<string> {
   const beneficiaryAddress = await beneficiaryWallet.getChangeAddress();
   const collateral = await collateralOf(beneficiaryWallet);
-  return await new MeshTxBuilder({ fetcher: provider, evaluator })
+  return await new MeshTxBuilder({ fetcher: provider, evaluator: evaluator ?? null })
     .deregisterStakeCertificate(coordinatorRewardAddress(pool, beneficiaryAddress, networkId))
     // Deregistering a script credential runs the script, under `publish`.
     .certificateScript(poolScriptCbor(pool, beneficiaryAddress), "V3")
@@ -189,7 +200,7 @@ export async function buildDeregisterCoordinatorTx(
 // #region spend-donations
 async function spendDonations(sweep: Sweep, pool: Pool): Promise<MeshTxBuilder> {
   const script = poolScriptCbor(pool, sweep.beneficiaryAddress);
-  const txBuilder = new MeshTxBuilder({ fetcher: sweep.provider, evaluator: sweep.evaluator });
+  const txBuilder = new MeshTxBuilder({ fetcher: sweep.provider, evaluator: sweep.evaluator ?? null });
   for (const donation of sweep.donations) {
     txBuilder
       .spendingPlutusScriptV3()

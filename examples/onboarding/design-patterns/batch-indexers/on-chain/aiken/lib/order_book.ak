@@ -90,7 +90,7 @@ pub fn is_partly_filled_by(
 
 // #region fee
 /// What the protocol charges for each order a batch fills, in lovelace.
-pub const fee_per_order: Int = 1_000_000
+pub const fee_per_order: Int = 1_500_000
 
 /// Whether `output` pays the protocol its fee for a batch of `orders` orders
 /// from the book `book`: at the treasury's exact address, tagged with the

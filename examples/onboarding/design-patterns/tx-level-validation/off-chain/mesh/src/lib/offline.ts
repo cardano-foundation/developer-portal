@@ -58,9 +58,10 @@ export async function offlineChain() {
 
   const wallet = await makeWallet(fetcher, SWEEPER);
   const sweeperAddress = await wallet.getChangeAddress();
-  // A big ADA UTxO for fees and change, plus a 5 ADA one that serves as collateral.
+  // A big ADA UTxO for fees and change, plus a 50 ADA one that serves as
+  // collateral, enough for the sweeps the cost search builds past the limits.
   addUtxo(sweeperAddress, [{ unit: "lovelace", quantity: "1000000000" }]);
-  addUtxo(sweeperAddress, [{ unit: "lovelace", quantity: "5000000" }]);
+  addUtxo(sweeperAddress, [{ unit: "lovelace", quantity: "50000000" }]);
 
   const beneficiaryWallet = await makeWallet(fetcher, BENEFICIARY);
   const beneficiaryAddress = await beneficiaryWallet.getChangeAddress();

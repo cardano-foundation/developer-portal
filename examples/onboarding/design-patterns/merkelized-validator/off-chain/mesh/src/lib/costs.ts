@@ -15,6 +15,15 @@ export const LIMITS = {
   size: DEFAULT_PROTOCOL_PARAMETERS.maxTxSize,
   referenceBytes: 200 * 1024,
 };
+// Mesh refuses to build a transaction over these limits, but the search for
+// the largest batch has to measure the ones that do not fit. Measurements lift
+// the limits on the offline chain; `fits` still compares against the real ones.
+const UNLIMITED = {
+  ...DEFAULT_PROTOCOL_PARAMETERS,
+  maxTxSize: 100 * LIMITS.size,
+  maxTxExMem: String(100 * LIMITS.mem),
+  maxTxExSteps: String(100 * LIMITS.cpu),
+};
 
 /// Conway's tier calculation, using integers/rationals and flooring once at
 /// the end. A duplicate script in a different referenced UTxO counts again.
@@ -55,6 +64,7 @@ export function measure(version: Version, source: Source, action: Action, count:
 
 async function measureFresh(version: Version, source: Source, action: Action, count: number, policySize: number): Promise<Cost> {
   const chain = await offlineChain(version, count, policySize);
+  chain.fetcher.addProtocolParameters(UNLIMITED);
   const plan = transactionPlan(chain, action);
   const tx = await buildTransaction(chain, plan, source, chain.evaluator);
   const runs = await chain.evaluator.evaluateTx(tx, [], []);
@@ -109,7 +119,8 @@ export async function publication(version: Version, policySize = 96) {
       size = (await chain.wallet.signTx(tx)).length / 2;
       fee = Number(deserializeTx(tx).body().fee().to_str());
     } catch (error) {
-      if (!String(error).includes("Maximum Input Count Exceeded")) throw error;
+      // A module too large to publish: Mesh refuses to build the transaction.
+      if ((error as { code?: string }).code !== "TX_TOO_LARGE") throw error;
     }
     modules[name] = {
       scriptSize: module.size, txSize: size, fee,
@@ -119,7 +130,7 @@ export async function publication(version: Version, policySize = 96) {
   }
   let registrationFee = 0;
   if (version !== "naive") {
-    registrationFee = Number(deserializeTx(await buildRegisterTx(chain)).body().fee().to_str());
+    registrationFee = Number(deserializeTx(await buildRegisterTx(chain, chain.evaluator)).body().fee().to_str());
   }
   return {
     modules,
