@@ -1,0 +1,174 @@
+{
+  "limits": {
+    "mem": 16500000,
+    "cpu": 10000000000,
+    "size": 16384
+  },
+  "pools": {
+    "naive": {
+      "sweeps": {
+        "1": {
+          "mem": 112918,
+          "cpu": 44369579,
+          "fee": 251820,
+          "size": 1865,
+          "fits": true
+        },
+        "5": {
+          "mem": 1476930,
+          "cpu": 542217985,
+          "fee": 375570,
+          "size": 2073,
+          "fits": true
+        },
+        "10": {
+          "mem": 5234710,
+          "cpu": 1885361195,
+          "fee": 700675,
+          "size": 2333,
+          "fits": true
+        },
+        "20": {
+          "mem": 19592820,
+          "cpu": 6974423290,
+          "fee": 1918939,
+          "size": 2853,
+          "fits": false
+        }
+      },
+      "largestSweep": 18
+    },
+    "withdrawByHand": {
+      "sweeps": {
+        "1": {
+          "mem": 137117,
+          "cpu": 53963927,
+          "fee": 266272,
+          "size": 2146,
+          "fits": true
+        },
+        "5": {
+          "mem": 483533,
+          "cpu": 196320733,
+          "fee": 305324,
+          "size": 2346,
+          "fits": true
+        },
+        "10": {
+          "mem": 1004168,
+          "cpu": 432259973,
+          "fee": 363464,
+          "size": 2598,
+          "fits": true
+        },
+        "20": {
+          "mem": 2337488,
+          "cpu": 1097449228,
+          "fee": 511237,
+          "size": 3118,
+          "fits": true
+        }
+      },
+      "largestSweep": 74
+    },
+    "mintByHand": {
+      "sweeps": {
+        "1": {
+          "mem": 151607,
+          "cpu": 56479440,
+          "fee": 265441,
+          "size": 2104,
+          "fits": true
+        },
+        "5": {
+          "mem": 522671,
+          "cpu": 205206766,
+          "fee": 306375,
+          "size": 2304,
+          "fits": true
+        },
+        "10": {
+          "mem": 1074116,
+          "cpu": 449109156,
+          "fee": 367043,
+          "size": 2560,
+          "fits": true
+        },
+        "20": {
+          "mem": 2469056,
+          "cpu": 1130224711,
+          "fee": 519519,
+          "size": 3080,
+          "fits": true
+        }
+      },
+      "largestSweep": 73
+    },
+    "withdrawLibrary": {
+      "sweeps": {
+        "1": {
+          "mem": 149356,
+          "cpu": 57956639,
+          "fee": 273250,
+          "size": 2282,
+          "fits": true
+        },
+        "5": {
+          "mem": 545656,
+          "cpu": 216744893,
+          "fee": 316365,
+          "size": 2482,
+          "fits": true
+        },
+        "10": {
+          "mem": 1128646,
+          "cpu": 473223443,
+          "fee": 379848,
+          "size": 2740,
+          "fits": true
+        },
+        "20": {
+          "mem": 2586676,
+          "cpu": 1179491318,
+          "fee": 537778,
+          "size": 3260,
+          "fits": true
+        }
+      },
+      "largestSweep": 72
+    },
+    "mintLibrary": {
+      "sweeps": {
+        "1": {
+          "mem": 151607,
+          "cpu": 56479440,
+          "fee": 265441,
+          "size": 2104,
+          "fits": true
+        },
+        "5": {
+          "mem": 522671,
+          "cpu": 205206766,
+          "fee": 306375,
+          "size": 2304,
+          "fits": true
+        },
+        "10": {
+          "mem": 1074116,
+          "cpu": 449109156,
+          "fee": 367043,
+          "size": 2560,
+          "fits": true
+        },
+        "20": {
+          "mem": 2469056,
+          "cpu": 1130224711,
+          "fee": 519519,
+          "size": 3080,
+          "fits": true
+        }
+      },
+      "largestSweep": 73
+    }
+  }
+}
