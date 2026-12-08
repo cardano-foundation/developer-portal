@@ -109,7 +109,7 @@ The trade is explicit: a data node syncs from relay nodes you configure and trus
 
 ### Managed platforms
 
-**Demeter.** A managed platform hosts the *self-hosted* categories for you: node access, indexers (db-sync, Kupo), and node interfaces (Ogmios, submit API) provisioned as cloud services. You get the architecture of the self-hosted stack without operating it, at the price of reintroducing an operator you trust.
+**Demeter.** A managed platform hosts the *self-hosted* categories for you: node access, indexers (db-sync, Kupo), and node interfaces (Ogmios, submit API) provisioned as cloud services. You get the architecture of the self-hosted stack without operating it, at the price of reintroducing an operator you trust. Demeter also hosts a Blockfrost-compatible API, which an SDK's Blockfrost provider uses the same way as a query API.
 
 ## What is not comparable to what
 
@@ -117,7 +117,7 @@ The most common confusion in this landscape is comparing across categories. Thre
 
 - **Ogmios is not an alternative to Blockfrost or Koios.** A query API is a complete data service; Ogmios is a protocol translator that is inert without a node behind it. The real comparison is between complete shapes: *hosted query API* versus *your node + Ogmios + Kupo*.
 - **Dolos is not an indexer.** It does not sit next to Kupo or db-sync in a stack; it replaces the node + indexer + API combination for read-and-submit workloads. Compare a data node to that whole stack, not to any single component.
-- **Demeter is not another query API.** It does not offer one unified chain API of its own; it hosts the components of the self-hosted shape. Compare it to running db-sync, Kupo, and Ogmios yourself, not to Blockfrost.
+- **Demeter is not one API.** It hosts existing interfaces as separate services. Compare its Blockfrost-compatible API to a query API, and its Ogmios and Kupo to running those components yourself.
 
 Koios is the one product that legitimately appears twice: used through the community cluster it is a query API; deployed from the [guild-operators stack](https://cardano-community.github.io/guild-operators/) it is a self-hosted stack serving the same API.
 
@@ -149,6 +149,6 @@ Most teams combine approaches: a hosted query API while developing, self-hosted 
 
 ## Next steps
 
-- [Use a provider](/docs/developers/curriculum/production/use-a-provider): set up Blockfrost, Koios, or Nexus, one skeleton for all three
+- [Use a provider](/docs/developers/curriculum/production/use-a-provider): set up Demeter, Koios, or Nexus, one skeleton for all three
 - [Self-hosting](/docs/developers/curriculum/production/self-hosting): run a data node, a Kupmios stack, or a full node, with Demeter as the managed variant
 - [Custom indexing & analytics](/docs/developers/curriculum/production/indexing-and-analytics): the indexer shapes, and building an index of your own

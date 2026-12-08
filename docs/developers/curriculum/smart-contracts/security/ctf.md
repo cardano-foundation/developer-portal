@@ -45,8 +45,11 @@ Once the bank stops surprising you, the **original series** (multi-validator pro
 **Repository**: [cardano-ctf](https://github.com/Invariant-0/cardano-ctf) (open-source, GPL-3.0)
 
 1. Clone the repository
-2. Follow the setup instructions in the README (Node.js and Yarn, Aiken, and a Blockfrost key for the Preview testnet)
-3. Start with the Banking Series level 0 and work your way up, editing the off-chain script to exploit each validator
+2. Follow the setup instructions in the README (Node.js and Yarn, and Aiken). That is enough to play in the local emulator
+3. To finish a level on the Preview testnet, the README asks for a Blockfrost key. Use Demeter's Blockfrost-compatible API in its place: create a **Blockfrost** port on Preview at [console.demeter.run](https://console.demeter.run/), then in `common/offchain/config.ts` set `BLOCKFROST_API_KEY` to the port's API key and `BLOCKFROST_URL` to `https://cardano-preview.blockfrost-m1.dmtr.host/api/v0`
+4. Start with the Banking Series level 0 and work your way up, editing the off-chain script to exploit each validator
+
+While a script waits for a transaction to confirm, it prints `Error fetching transaction info, retrying...`. The message is expected and stops once the transaction is on chain.
 
 **Community**: Join the [Discord server](https://discord.com/invite/5XVW2MUdWu) to discuss solutions and get help.
 

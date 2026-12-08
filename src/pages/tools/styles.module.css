@@ -1,255 +1,31 @@
-/* Browse area: the facet rail beside the controls, intents and primary
-   results. The sections below this grid stay full width. */
-.browse {
-  display: grid;
-  grid-template-columns: 255px minmax(0, 1fr);
-  gap: 2rem;
-  align-items: start;
-  padding-top: 2.5rem;
-  margin-bottom: 3.5rem;
+/* --- Tools directory ---
+   The list controls and the layout are the shared directory styles
+   (src/components/browse/directory.module.css). This file holds what only
+   the tools page has: the capped category and the header artwork. */
+
+/* Doubled to outrank the shared text button it sits on. */
+.showAll.showAll {
+  margin-left: auto;
+  padding: 0.25rem 0;
+  font-size: 0.9375rem;
+  white-space: nowrap;
 }
 
-/* The last block in the browse column already has section spacing of its own,
-   which would stack with the grid's margin and open a gap before the
-   full-width sections below. */
-.browseMain > *:last-child {
-  margin-bottom: 0;
+/* A capped category shows two rows, or three cards in a single column. */
+.gridCapped > li:nth-child(n + 4) {
+  display: none;
 }
 
-/* Below this the rail stacks above the results rather than beside them. */
-@media (max-width: 996px) {
-  .browse {
-    grid-template-columns: minmax(0, 1fr);
-    padding-top: 1.5rem;
+@container (min-width: 35rem) {
+  .gridCapped > li:nth-child(4) {
+    display: block;
   }
 }
 
-.browseMain {
-  min-width: 0;
-}
-
-.controls {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
-}
-
-.searchInputWrap {
-  flex: 1 1 280px;
-  min-width: 200px;
-}
-
-/* The template's search field: a tall outlined Clarity bar with the
-   placeholder in Slate, "Light Grey (WEB)" border. */
-.searchInput {
-  width: 100%;
-  height: clamp(60px, 5vw, 86px);
-  padding: 0 31px;
-  border-radius: var(--site-radius-lg);
-  border: 1px solid var(--site-color-light-grey);
-  background: var(--site-color-cream);
-  font-size: 1rem;
-}
-
-.searchInput::placeholder {
-  color: var(--site-color-ink-muted);
-}
-
-html[data-theme="dark"] .searchInput {
-  background: var(--ifm-background-surface-color);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: var(--ifm-font-color-base);
-}
-
-.searchInput:focus-visible {
-  outline: 2px solid var(--site-color-navy);
-  outline-offset: 1px;
-  border-color: var(--site-color-brand-blue);
-}
-
-html[data-theme="dark"] .searchInput:focus-visible {
-  outline-color: var(--site-color-amber);
-  border-color: var(--ifm-color-primary);
-}
-
-.controlsRight {
-  display: inline-flex;
-  gap: 0.5rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.section {
-  margin-bottom: 3.5rem;
-}
-
-.sectionHeader {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
-
-/* The template's section title: 36px Chivo Light in Obsidian. */
-.sectionTitle {
-  margin: 0;
-  font-size: 2.25rem;
-  font-weight: var(--ifm-font-weight-light);
-  line-height: 1.19;
-  letter-spacing: normal;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--site-color-navy);
-}
-
-html[data-theme="dark"] .sectionTitle {
-  color: var(--site-color-cream);
-}
-
-.sectionSubtitle {
-  font-size: 1rem;
-  color: var(--site-color-text-muted);
-}
-
-/* On the Cardano Blue picks band everything goes cream in both themes.
-   Compound with the base classes: a lone .onBlueTitle ties .sectionTitle's
-   specificity and loses whenever the minifier reorders them. */
-.sectionTitle.onBlueTitle,
-html[data-theme="dark"] .sectionTitle.onBlueTitle {
-  color: var(--site-color-cream);
-}
-
-.sectionSubtitle.onBlueSubtitle,
-html[data-theme="dark"] .sectionSubtitle.onBlueSubtitle {
-  font-size: 1.1rem;
-  color: var(--site-color-cream);
-}
-
-.sectionMuted {
-  margin-top: 3rem;
-  padding-top: 2rem;
-  border-top: 1px solid rgb(var(--site-color-navy-rgb) / 0.12);
-}
-
-html[data-theme="dark"] .sectionMuted {
-  border-top-color: var(--site-color-card-border);
-}
-
-/* Same family scale as the full titles, quieter voice. Compound so the
-   muted colour outranks .sectionTitle regardless of minified order, and
-   the dark form outranks the dark base rule. */
-.sectionTitle.sectionTitleMuted {
-  color: var(--site-color-text-muted);
-}
-
-html[data-theme="dark"] .sectionTitle.sectionTitleMuted {
-  color: var(--site-color-text-muted);
-}
-
-.allToolsReveal {
-  display: flex;
-  justify-content: center;
-  margin-top: 1.5rem;
-}
-
-.allToolsHeader {
-  justify-content: space-between;
-}
-
-.countMuted {
-  color: var(--site-color-text-muted);
-  font-weight: var(--ifm-font-weight-normal);
-}
-
-.rowGrid {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.6rem;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-}
-
-/* The template's Guided paths bar: a Cardano Blue band with cream type,
-   identical in both themes like the buttons. */
-.guidedPathsBanner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem 2.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 2.5rem;
-  padding: 1.5rem 2.5rem;
-  border-radius: var(--site-radius-lg);
-  background: var(--site-color-brand-blue);
-}
-
-.guidedPathsHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.guidedPathsTitle {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: var(--ifm-font-weight-semibold);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--site-color-cream);
-}
-
-.guidedPathsSubtitle {
-  font-size: 1rem;
-  color: var(--site-color-cream);
-}
-
-/* The capsules carry their own padding, so the list gap shrinks and the
-   negative margin keeps the labels optically on the banner's inset. */
-.guidedPathChipList {
-  list-style: none;
-  padding: 0;
-  margin: 0 -0.7rem;
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.guidedPathChip {
-  display: inline-block;
-  padding: 0.35rem 0.7rem;
-  border-radius: var(--site-radius-pill);
-  font-size: 1.33rem;
-  font-weight: var(--ifm-font-weight-normal);
-  color: var(--site-color-cream);
-  text-decoration: none;
-  transition: background-color 150ms ease;
-}
-
-/* The hover must restate cream: without it, Infima's global link hover
-   paints the label primary blue, which vanishes on the blue band. The
-   wash gives the link its affordance instead of an underline. */
-.guidedPathChip:hover {
-  color: var(--site-color-cream);
-  text-decoration: none;
-  background: rgb(var(--site-color-cream-rgb) / 0.14);
-}
-
-.guidedPathChip:focus-visible {
-  outline: 2px solid var(--site-color-cream);
-  outline-offset: 2px;
-}
-
-/* The maintainer picks band: full-bleed Cardano Blue, identical in both
-   themes; the cards on it keep their light dress (see ToolTile). */
-.picksBand {
-  background: var(--site-color-brand-blue);
-  padding: 3rem 0 3.5rem;
-  margin-bottom: 3.5rem;
+@container (min-width: 66rem) {
+  .gridCapped > li:nth-child(n + 5) {
+    display: block;
+  }
 }
 
 /* --- Hero circle artwork (see HeroRings in index.js) --- */

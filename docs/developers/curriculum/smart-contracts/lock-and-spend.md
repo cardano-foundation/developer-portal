@@ -15,7 +15,7 @@ Pick your tool below. The SDK tabs use the same Evolution and Mesh setup as [You
 ## Before you start
 
 - A **compiled validator** and its [blueprint](/docs/developers/curriculum/smart-contracts/choose-a-language#blueprints-the-contracts-interface) (`plutus.json`). If you don't have one yet, [choose a language](/docs/developers/curriculum/smart-contracts/choose-a-language) and write one.
-- A **tool + provider key**: the tabs use Blockfrost on Preprod ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)).
+- A **tool + provider key**: the tabs use Demeter's Blockfrost API on Preprod ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)).
 - **Test ADA** in a wallet you control ([faucet](/docs/developers/curriculum/start-building/networks-and-test-ada#get-test-ada)).
 - Background, if you want it: [Datum, redeemer & context](/docs/developers/curriculum/smart-contracts/datum-redeemer-context) explains what the datum and redeemer below actually are.
 
@@ -31,7 +31,7 @@ import { Address, Assets, Data, InlineDatum, preprod, Client } from "@evolution-
 
 const client = Client.make(preprod)
   .withBlockfrost({
-    baseUrl: "https://cardano-preprod.blockfrost.io/api/v0",
+    baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
     projectId: process.env.BLOCKFROST_API_KEY!
   })
   .withSeed({ mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 })
@@ -395,5 +395,5 @@ Submit the claim before the deadline and the ledger rejects it up front, so the 
 
 - [Testing](/docs/developers/curriculum/smart-contracts/testing): test the validator before you deploy it
 - [Security](/docs/developers/curriculum/smart-contracts/security/vulnerabilities/overview): the vulnerabilities to guard against when spending logic gets real
-- [Contract library](/templates/contracts): escrow, marketplace, swap, and more
+- [Contract library](/contracts): escrow, marketplace, swap, and more
 - Reference: the [Mesh smart contracts guide](https://meshjs.dev/apis/txbuilder/smart-contracts)

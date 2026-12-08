@@ -1,15 +1,15 @@
 // ============================================================================
-// Reference smart contracts surfaced at /templates/contracts
+// Reference smart contracts surfaced at /contracts
 // ============================================================================
 // Each entry is one codebase for a use case. When a use case has independent
-// codebases (e.g. the CF monitoring escrow and MeshJS's escrow), each is its own
-// entry; the card tells them apart with a "via <source>" label naming the
-// source it was aggregated from (see SOURCES in sources.js). Append an entry to
+// codebases (e.g. an escrow in the Cardano Foundation collection and one in
+// MeshJS), each is its own entry; the page shows them together under one use
+// case, each under its repository's name. Append an entry to
 // add a contract. Validation runs at build (this file -> validation.js) and
 // fail-fasts on bad fields.
 // Full contributor guide + provenance: src/data/contracts/README.md.
 //
-// Most entries mirror the Cardano Foundation monitoring repo (MONITORING_BASE
+// Most entries mirror the Cardano Foundation cardano-templates repo (MONITORING_BASE
 // below); a chip means that implementation exists at the entry's repoUrl, not
 // that it currently passes CI.
 //
@@ -21,11 +21,13 @@
 //   offchain     array of ids from OffchainLangs (tags.js); may be empty
 //   repoUrl      (required) the single canonical link for this codebase
 //   source       (optional) which listed collection we aggregated this from: an
-//                  id from SOURCES in ./sources.js (monitoring, anastasia,
-//                  awesomeAiken, meshjs). Omit for a standalone contract not from a
-//                  listed source; it is then credited by its repo owner. Distinct
+//                  id from SOURCES in ./sources.js (monitoring, meshjs,
+//                  anastasia, inputOutput, awesomeAiken). Omit for a standalone contract not from a
+//                  listed source; it then counts under "Other". Distinct
 //                  from repoUrl: source = where we found it, repoUrl = its own code.
-//   reference    (optional) boolean; a written reference with no published code
+//   kind         (optional) an id from Kinds (tags.js). Omit for an example
+//                  written to be read and copied. Set "dapp" for the published
+//                  contract code of a running application.
 // ============================================================================
 
 // Repo roots for the two sources we mirror in bulk. Each entry below appends its
@@ -33,9 +35,13 @@
 // place and only the folder varies. Same repos as the monitoring/meshjs urls in
 // sources.js, just pointed at the per-contract level.
 const MONITORING_BASE =
-  "https://github.com/cardano-foundation/cardano-template-and-ecosystem-monitoring/tree/main";
+  "https://github.com/cardano-foundation/cardano-templates/tree/main";
 const MESH_CONTRACT_BASE =
   "https://github.com/MeshJS/mesh/tree/main/packages/mesh-contract/src";
+// The Input Output library keeps validators, off-chain code and docs in
+// separate folders, so each entry links to the contract's usage guide, which
+// links to all of them.
+const IO_DOCS_BASE = "https://github.com/input-output-hk/contracts-library/blob/main/docs";
 
 export const Contracts = [
   {
@@ -44,7 +50,7 @@ export const Contracts = [
       "Commit data on-chain under an identifier derived from a wallet and a secret nonce, then prove ownership later by revealing the nonce.",
     category: "data",
     onchain: ["aiken"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/anonymous-data`,
   },
@@ -54,7 +60,7 @@ export const Contracts = [
       "Spend from a script and mint a token in one transaction to show how Cardano transactions succeed or fail as a single unit.",
     category: "payments",
     onchain: ["aiken"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/atomic-transaction`,
   },
@@ -64,7 +70,7 @@ export const Contracts = [
       "Run an on-chain English auction where bids are locked in the contract, outbid bidders reclaim their funds, and the highest bid settles when the deadline passes.",
     category: "defi",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/auction`,
   },
@@ -74,7 +80,7 @@ export const Contracts = [
       "Let two players stake an equal amount and have a restricted oracle announce the winner, who then claims the whole pot.",
     category: "defi",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/bet`,
   },
@@ -84,7 +90,7 @@ export const Contracts = [
       "Run an automated market maker that prices swaps with the constant product formula and lets anyone provide liquidity.",
     category: "defi",
     onchain: ["scalus"],
-    offchain: [],
+    offchain: ["scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/constant-product-amm`,
   },
@@ -94,7 +100,7 @@ export const Contracts = [
       "Collect donations toward a funding goal where the beneficiary withdraws only if the goal is met by the deadline, and contributors otherwise reclaim their funds.",
     category: "defi",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/crowdfund`,
   },
@@ -104,7 +110,7 @@ export const Contracts = [
       "Manage self-sovereign identities where an address controls ownership through signatures and can authorize time-limited delegates.",
     category: "identity",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/decentralized-identity`,
   },
@@ -114,7 +120,7 @@ export const Contracts = [
       "Mint an NFT whose owner can update its data, transfer it, and permanently seal it against further edits.",
     category: "tokens",
     onchain: ["scalus"],
-    offchain: [],
+    offchain: ["scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/editable-nft`,
   },
@@ -124,7 +130,7 @@ export const Contracts = [
       "Hold assets from two parties until both sign off, then complete or cancel the exchange.",
     category: "payments",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/escrow`,
   },
@@ -144,7 +150,7 @@ export const Contracts = [
       "Lock funds behind a secret and an expiry so anyone can claim them by guessing the secret before the deadline, after which the owner reclaims them.",
     category: "payments",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/htlc`,
   },
@@ -154,7 +160,7 @@ export const Contracts = [
       "Run a fair two-player lottery using a commit-reveal-punish protocol that needs no external randomness or oracle.",
     category: "defi",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/lottery`,
   },
@@ -174,7 +180,7 @@ export const Contracts = [
       "Let two players bet on whether an oracle exchange rate reaches a target before a deadline, with the pot going to the winning side.",
     category: "defi",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/pricebet`,
   },
@@ -194,7 +200,7 @@ export const Contracts = [
       "An on-chain ADA wallet where the owner creates payment intents, executes them to pay recipients, and can withdraw the full balance.",
     category: "basics",
     onchain: ["aiken"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/simple-wallet`,
   },
@@ -204,7 +210,7 @@ export const Contracts = [
       "Anchor SHA-256 commitments of off-chain data on-chain so anyone can re-hash the data and verify its integrity and existence.",
     category: "data",
     onchain: ["aiken", "scalus"],
-    offchain: ["blaze", "ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["blaze", "ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/storage`,
   },
@@ -224,7 +230,7 @@ export const Contracts = [
       "Point a stable proxy address at a logic script hash stored in its datum, so the logic version can be swapped by updating the datum.",
     category: "access",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/upgradable-proxy`,
   },
@@ -234,7 +240,7 @@ export const Contracts = [
       "Protect funds with time-delayed withdrawals and a separate recovery key that can cancel a pending withdrawal during the wait period.",
     category: "access",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/vault`,
   },
@@ -244,7 +250,7 @@ export const Contracts = [
       "Lock funds for a period and let the beneficiary withdraw them once the lockup elapses.",
     category: "payments",
     onchain: ["aiken", "scalus"],
-    offchain: ["ccl", "evolution", "meshjs", "pycardano"],
+    offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
     source: "monitoring",
     repoUrl: `${MONITORING_BASE}/vesting`,
   },
@@ -334,6 +340,67 @@ export const Contracts = [
     source: "anastasia",
     repoUrl: "https://github.com/Anastasia-Labs/payment-subscription",
   },
+  // Input Output contracts library
+  {
+    title: "Linear vesting",
+    description:
+      "Lock assets for a beneficiary and release them continuously between a start and an end time. The locker can recover what is left unclaimed after a recovery time.",
+    category: "payments",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/vesting/usage.md`,
+  },
+  {
+    title: "DAO",
+    description:
+      "Token holders stake, propose and vote by stake weight, and the winning option's script runs if it meets the threshold.",
+    category: "governance",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/dao/usage.md`,
+  },
+  {
+    title: "Settings",
+    description:
+      "Keep another protocol's settings in one UTxO and change them through a proposal that waits out a delay before it is applied.",
+    category: "access",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/settings/usage.md`,
+  },
+  {
+    title: "Smart wallet",
+    description:
+      "Hold funds behind an M-of-N signature floor plus pluggable scripts for rules such as spending limits, time locks and recipient allow-lists.",
+    category: "access",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/smart-wallet/usage.md`,
+  },
+  {
+    title: "Event-triggered assets",
+    description:
+      "A tokenized bond on CIP-113. A deposit into a vault mints a certificate that claims one coupon token per scheduled step and the principal at maturity.",
+    category: "tokens",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/event-triggered-assets/usage.md`,
+  },
+  {
+    title: "Upgradeability",
+    description:
+      "Two ways to change a deployed protocol: users move their own UTxOs to new code, or a forwarding validator runs the logic a governed registry points to.",
+    category: "access",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/upgradeability/usage.md`,
+  },
   // awesome-aiken: production dApps from github.com/aiken-lang/awesome-aiken,
   // referenced on the on-chain Aiken side (no off-chain chip). source is set
   // explicitly because these repos are not one of the auto-detected catalogs.
@@ -344,6 +411,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/SundaeSwap-finance/sundae-contracts",
   },
   {
@@ -353,6 +421,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/minswap/minswap-dex-v2",
   },
   {
@@ -362,6 +431,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/minswap/minswap-stableswap",
   },
   {
@@ -371,6 +441,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/SundaeSwap-finance/sundae-yield-v2/tree/main/contracts/freezer",
   },
   {
@@ -380,6 +451,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/jpg-store/contracts-v3",
   },
   {
@@ -390,6 +462,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/spacebudz/nebula/tree/main/contract/src/nebula",
   },
   {
@@ -400,6 +473,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/PaimaStudios/projected-nft-whirlpool/tree/main/cardano",
   },
   {
@@ -409,6 +483,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/logical-mechanism/Seedelf-Wallet/tree/main/seedelf-contracts",
   },
   {
@@ -418,6 +493,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/encryptedcoins/encoins-core-aiken",
   },
   {

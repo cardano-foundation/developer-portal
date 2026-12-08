@@ -2,7 +2,7 @@
 id: listen-for-payments
 title: Listening for ada payments
 sidebar_label: Listen for payments
-description: Detect and confirm ada payments in your application, using Blockfrost, cardano-cli, or cardano-wallet.
+description: Detect and confirm ada payments in your application, using a hosted API, cardano-cli, or cardano-wallet.
 ---
 
 import Tabs from '@theme/Tabs';
@@ -22,13 +22,13 @@ Every method follows the same loop:
 
 ![Payment flow](./img/ada-online-shop.png)
 
-The only thing that differs between methods is *how you read the chain*: a hosted API, your own node via cardano-cli, or a cardano-wallet service. Start with Blockfrost unless you already run your own infrastructure.
+The only thing that differs between methods is *how you read the chain*: a hosted API, your own node via cardano-cli, or a cardano-wallet service. Start with the hosted API unless you already run your own infrastructure.
 
 Cardano's read APIs don't push events, so every method here **polls** on an interval. In production you can replace the loop two ways: with a provider **webhook** (for example [Blockfrost webhooks](https://blockfrost.dev/docs/start-building/webhooks/)) that calls your backend when a matching transaction lands, or with an [event-stream indexer](/docs/developers/curriculum/production/indexing-and-analytics) you run yourself, which tails the chain and forwards matching transactions with no third party in the path.
 
 ## Detecting a payment
 
-Generate a fresh payment address per order, then poll it: read the address's UTXOs, sum the lovelace, and compare to what you expect. The same loop works through either SDK's provider, or with cardano-cli against your own node.
+Generate a fresh payment address per order, then poll it: read the address's UTXOs, sum the lovelace, and compare to what you expect. The same loop works through either SDK's provider, or with cardano-cli against your own node. The SDK tabs read the provider key from `BLOCKFROST_API_KEY` ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)).
 
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
@@ -37,7 +37,7 @@ Generate a fresh payment address per order, then poll it: read the address's UTX
 import { Address, Client, preprod } from "@evolution-sdk/evolution"
 
 const client = Client.make(preprod).withBlockfrost({
-  baseUrl: "https://cardano-preprod.blockfrost.io/api/v0",
+  baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
   projectId: process.env.BLOCKFROST_API_KEY!,
 })
 const expectedLovelace = 1_000_000n
@@ -62,7 +62,10 @@ const timer = setInterval(async () => {
 ```typescript
 import { BlockfrostProvider } from "@meshsdk/core"
 
-const provider = new BlockfrostProvider(process.env.BLOCKFROST_API_KEY!)
+const apiKey = process.env.BLOCKFROST_API_KEY
+const provider = new BlockfrostProvider(
+  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
+)
 const expectedLovelace = 1_000_000n
 
 async function receivedLovelace(address: string) {
@@ -129,7 +132,10 @@ declare const walletApi: any
 
 // A Signing Client: a provider for params + submission, the connected wallet for signing
 const client = Client.make(preprod)
-  .withBlockfrost({ baseUrl: "https://cardano-preprod.blockfrost.io/api/v0", projectId: process.env.BLOCKFROST_API_KEY! })
+  .withBlockfrost({
+    baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
+    projectId: process.env.BLOCKFROST_API_KEY!
+  })
   .withCip30(walletApi)
 
 const tx = await client

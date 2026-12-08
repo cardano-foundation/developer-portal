@@ -13,7 +13,7 @@ Time to send real value (well, real test value). Every Cardano interaction follo
 ## Before you start
 
 - **Test ADA** in a wallet you control ([get it from the faucet](/docs/developers/curriculum/start-building/networks-and-test-ada#get-test-ada))
-- **A tool installed** and a **provider key** ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)); the SDK tabs use Blockfrost on Preprod
+- **A tool installed** and a **provider key** ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)); the SDK tabs use Demeter's Blockfrost API on Preprod
 - Optional background: [Transactions](/docs/developers/curriculum/fundamentals/core-concepts/transactions) explains what build/sign/submit is doing under the hood
 
 ## Send ADA
@@ -24,10 +24,10 @@ Time to send real value (well, real test value). Every Cardano interaction follo
 ```typescript
 import { Address, Assets, preprod, Client } from "@evolution-sdk/evolution"
 
-// Provider (Blockfrost) + wallet (seed phrase) = a signing client
+// Provider (Demeter) + wallet (seed phrase) = a signing client
 const client = Client.make(preprod)
   .withBlockfrost({
-    baseUrl: "https://cardano-preprod.blockfrost.io/api/v0",
+    baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
     projectId: process.env.BLOCKFROST_API_KEY!
   })
   .withSeed({ mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 })
@@ -56,7 +56,10 @@ import { BlockfrostProvider, MeshTxBuilder } from "@meshsdk/core";
 import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
 
 // Provider + wallet (from your mnemonic)
-const provider = new BlockfrostProvider(process.env.BLOCKFROST_API_KEY!);
+const apiKey = process.env.BLOCKFROST_API_KEY;
+const provider = new BlockfrostProvider(
+  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
+);
 
 const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
   networkId: 0, // 0 = preprod testnet

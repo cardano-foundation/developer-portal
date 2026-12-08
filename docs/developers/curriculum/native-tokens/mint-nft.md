@@ -21,7 +21,7 @@ New to policies and what makes a token "non-fungible"? Read [Minting policies](/
 ## Prerequisites
 
 - Test ADA on Preview or Pre-Production ([faucet](/docs/developers/curriculum/start-building/networks-and-test-ada))
-- A provider key (Blockfrost) for the SDK tabs, or a running node for cardano-cli
+- A provider key from Demeter ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)) for the SDK tabs, or a running node for cardano-cli
 - An image pinned to IPFS (the `ipfs://...` URI goes in the metadata)
 
 :::tip CIP-25 or CIP-68?
@@ -41,8 +41,8 @@ import {
 
 const client = Client.make(preprod)
   .withBlockfrost({
-    baseUrl: "https://cardano-preprod.blockfrost.io/api/v0",
-    projectId: process.env.BLOCKFROST_API_KEY!,
+    baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
+    projectId: process.env.BLOCKFROST_API_KEY!
   })
   .withSeed({ mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 })
 
@@ -95,7 +95,10 @@ The builder handles fees, coin selection, and change. `mintAssets` with quantity
 ```typescript
 import { MeshTxBuilder, ForgeScript, resolveScriptHash, stringToHex, BlockfrostProvider, MeshWallet, deserializeAddress } from '@meshsdk/core';
 
-const provider = new BlockfrostProvider(process.env.BLOCKFROST_API_KEY!);
+const apiKey = process.env.BLOCKFROST_API_KEY;
+const provider = new BlockfrostProvider(
+  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
+);
 const wallet = new MeshWallet({
   networkId: 0,                          // 0 = preprod/preview testnet
   fetcher: provider,

@@ -1,5 +1,5 @@
 import { difference } from "@site/src/utils/arrays";
-import { OnchainList, OffchainList, CategoryList } from "./tags";
+import { OnchainList, OffchainList, CategoryList, KindList } from "./tags";
 import { SOURCE_IDS } from "./sources";
 
 // Fail-fast on common errors (runs at build via src/data/contracts.js).
@@ -12,8 +12,8 @@ export function ensureContractValid(contract) {
       "onchain",
       "offchain",
       "repoUrl",
-      "reference",
       "source",
+      "kind",
     ];
     const unknownKeys = difference(Object.keys(contract), validKeys);
     if (unknownKeys.length > 0) {
@@ -33,8 +33,15 @@ export function ensureContractValid(contract) {
     }
   }
 
+  // kind is optional: an entry without one is an example.
+  function checkKind() {
+    if (contract.kind && !KindList.includes(contract.kind)) {
+      throw new Error(`bad kind=[${contract.kind}]. Available: ${KindList.join(", ")}`);
+    }
+  }
+
   // source is optional: set it when the contract comes from a listed source; a
-  // standalone contract omits it and is credited by its repo owner.
+  // standalone contract omits it and counts under "Other".
   function checkSource() {
     if (contract.source && !SOURCE_IDS.includes(contract.source)) {
       throw new Error(
@@ -43,28 +50,28 @@ export function ensureContractValid(contract) {
     }
   }
 
-  // repoUrl must be a GitHub url so the maker credit can derive an owner.
+  // repoUrl must be a GitHub url with an owner and a repository, because the
+  // page shows the repository's name as the link text.
   function checkRepoUrl() {
-    let host;
+    let url;
     try {
-      host = new URL(contract.repoUrl).hostname.replace(/^www\./, "");
+      url = new URL(contract.repoUrl);
     } catch (e) {
       throw new Error(`repoUrl is not a valid url: ${contract.repoUrl}`);
     }
+    const host = url.hostname.replace(/^www\./, "");
     if (host !== "github.com") {
       throw new Error(`repoUrl must be a github.com url, got ${host}`);
+    }
+    if (url.pathname.split("/").filter(Boolean).length < 2) {
+      throw new Error(`repoUrl must point into a repository, got ${contract.repoUrl}`);
     }
   }
 
   function checkLangs(field, list) {
     const value = contract[field];
-    if (value === undefined) {
-      // onchain/offchain may be omitted entirely for reference-only entries.
-      if (contract.reference) return;
-      throw new Error(`${field} must be an array (it may be empty)`);
-    }
     if (!Array.isArray(value)) {
-      throw new Error(`${field} must be an array`);
+      throw new Error(`${field} must be an array (it may be empty)`);
     }
     const unknown = difference(value, list);
     if (unknown.length > 0) {
@@ -76,6 +83,7 @@ export function ensureContractValid(contract) {
     checkFields();
     ["title", "description", "repoUrl"].forEach(checkRequired);
     checkCategory();
+    checkKind();
     checkSource();
     checkRepoUrl();
     checkLangs("onchain", OnchainList);

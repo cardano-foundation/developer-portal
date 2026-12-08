@@ -7,7 +7,7 @@ import { addressPrefix, explorerTxUrl, isMainnet, network, networkId } from "@/c
 import { buildPaymentTx } from "@/lib/payment";
 
 // The provider only fetches protocol parameters, through the server route that
-// holds the Blockfrost key. The wallet signs and submits.
+// holds the API key. The wallet signs and submits.
 const provider = new BlockfrostProvider("/api/blockfrost");
 
 function checkRecipient(address: string): string | null {

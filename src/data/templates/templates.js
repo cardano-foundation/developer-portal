@@ -64,9 +64,9 @@ export const Templates = [
         " has the full picture.",
       ],
       prereqs: [
-        "You need Node.js 20+ and a free ",
-        { label: "Blockfrost", href: "https://blockfrost.io" },
-        " project id. No browser wallet is needed, the starter generates its own.",
+        "You need Node.js 20+ and a provider API key from ",
+        { label: "Demeter", href: "https://demeter.run/" },
+        ", which has a free tier. No browser wallet is needed, the starter generates its own.",
       ],
       steps: [
         {
@@ -75,7 +75,7 @@ export const Templates = [
         },
         {
           lead: [
-            "Copy the mnemonic into .env, set your Blockfrost project id and a seller address, and fund the printed address at the ",
+            "Copy the mnemonic into .env, set your provider API key and a seller address, and fund the printed address at the ",
             {
               label: "preprod faucet",
               href: "https://docs.cardano.org/cardano-testnets/tools/faucet",
@@ -111,9 +111,9 @@ export const Templates = [
         " has the full picture.",
       ],
       prereqs: [
-        "You need Node.js 20+, a free ",
-        { label: "Blockfrost", href: "https://blockfrost.io" },
-        " project id, and a CIP-30 wallet extension such as Eternl or Lace, set to preprod and funded from the ",
+        "You need Node.js 20+, a provider API key from ",
+        { label: "Demeter", href: "https://demeter.run/" },
+        ", which has a free tier, and a CIP-30 wallet extension such as Eternl or Lace, set to preprod and funded from the ",
         {
           label: "preprod faucet",
           href: "https://docs.cardano.org/cardano-testnets/tools/faucet",
@@ -123,7 +123,7 @@ export const Templates = [
       steps: [
         {
           lead: [
-            "Install dependencies, then set a seller address and your Blockfrost project id in .env:",
+            "Install dependencies, then set a seller address and your provider API key in .env:",
           ],
           code: "cd my-app\nnpm install\ncp .env.example .env",
         },

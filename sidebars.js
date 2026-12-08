@@ -118,7 +118,7 @@ module.exports = {
             "developers/curriculum/smart-contracts/write-a-validator",
             "developers/curriculum/smart-contracts/lock-and-spend",
             "developers/curriculum/smart-contracts/testing",
-            { type: "link", label: "Contract library", href: "/templates/contracts" },
+            { type: "link", label: "Contract library", href: "/contracts" },
             {
               type: "category",
               label: "Smart Contract Security",

@@ -486,7 +486,7 @@ function SmartContractsSection() {
                 <Link className="button button--primary button--sm" to={useBaseUrl("docs/developers/onboarding/lectures/advanced/design-patterns/introduction")}>
                   Patterns
                 </Link>
-                <Link className="button button--primary button--sm" to={useBaseUrl("templates/contracts")}>
+                <Link className="button button--primary button--sm" to={useBaseUrl("contracts")}>
                   Examples
                 </Link>
                 <Link className="button button--primary button--sm" to={useBaseUrl("docs/developers/onboarding/lectures/advanced/detecting-vulnerabilities")}>

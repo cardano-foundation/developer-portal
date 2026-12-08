@@ -25,14 +25,22 @@ client-side.
    it creates, so every install of your app gets the same versions.
 2. **Env**: `cp .env.example .env`, then set
    - `SELLER_ADDRESS`: any preprod address you control
-   - `BLOCKFROST_PROJECT_ID`: free preprod id at [blockfrost.io](https://blockfrost.io).
-     It stays on the server: the paywall reaches Blockfrost through the
-     `/api/blockfrost` route, and a local facilitator, if you run one, uses
-     it to submit.
+   - `BLOCKFROST_API_KEY`: an API key for a Blockfrost-compatible API on
+     preprod. [Demeter](https://demeter.run/) has a free tier: create a
+     Blockfrost port on cardano-preprod at
+     [console.demeter.run](https://console.demeter.run/) and copy the API key
+     from the port's page. To keep the project free,
+     [enroll it](https://demeter.run/free-tier). The key stays on the
+     server: the paywall reaches the provider through the `/api/blockfrost`
+     route, and a local facilitator, if you run one, uses it to submit.
 3. **Facilitator**: defaults to the Cardano Foundation's hosted one on
-   preprod (`https://x402.preprod.dev.ecosyseng.cf-deployments.org`).
+   preprod (`https://x402.preprod.cardanofoundation.org`).
    To run one locally, `npm run facilitator` in a second terminal and
-   set `FACILITATOR_URL=http://localhost:4022`.
+   set `FACILITATOR_URL=http://localhost:4022`. The app and the local
+   facilitator share the key's rate limit. On a free-tier key this did
+   not settle in testing: the provider answered 429 during settle, the
+   payment failed and nothing was broadcast. On the free tier, stay with
+   the hosted facilitator.
 4. **Run**: `npm run dev`, open <http://localhost:3002>, pay with a
    CIP-30 wallet (Eternl or Lace on preprod, funded from the
    [preprod faucet](https://docs.cardano.org/cardano-testnets/tools/faucet)).
@@ -54,8 +62,8 @@ shows that side.
   [x402-cardano-demo](https://github.com/cardano-foundation/x402-cardano-demo)
   frontend. The stock `@x402/paywall` package covers EVM, Solana and
   Algorand only, so these ~280 lines are the Cardano paywall.
-- `app/api/blockfrost/[...path]/route.ts`: adds the Blockfrost key on
-  the server for the two queries the paywall makes (protocol parameters
+- `app/api/blockfrost/[...path]/route.ts`: adds the API key on the
+  server for the two queries the paywall makes (protocol parameters
   and the wallet's UTxOs), and refuses everything else.
 - `components/Paywall.tsx`: wallet list, pay button, step log, unlocked
   content. While a payment's result is open, it offers only "Check this
@@ -75,8 +83,8 @@ the route shows, up to the `maxAmount` ceiling set on each `Paywall` (5 tADA by
 default). Nothing is signed without your approval in the wallet, and the
 app holds no keys that can move funds. The facilitator submits the
 signed transaction; it cannot change it. To revoke access, disconnect the
-site in your wallet's settings; rotate the Blockfrost key in your
-Blockfrost dashboard.
+site in your wallet's settings; rotate the API key in your
+provider's console.
 
 ## Troubleshooting
 
@@ -102,7 +110,7 @@ with a plain-text version for coding agents at
 
 ## Going to production
 
-- `NETWORK`, the Blockfrost project and the asset ids switch to their
+- `NETWORK`, the API key, the provider host and the asset ids switch to their
   mainnet forms (`USDM_PREPROD_ASSET` becomes `USDM_MAINNET_ASSET`),
   and cent-level prices belong in a stablecoin, since the ~1 ADA
   min-UTxO floor is real money there.
@@ -119,7 +127,7 @@ with a plain-text version for coding agents at
   writes, paid API calls) safe to repeat, or defer them until settlement.
 - Put rate limits or an origin check in front of `/api/blockfrost` and
   the facilitator's `/verify` and `/settle`: each call spends your
-  Blockfrost quota. Log errors on the server rather than returning them to callers.
+  provider quota. Log errors on the server rather than returning them to callers.
 - Preprod is written into the code, not only the env. A case-insensitive
   search for `preprod` in `app/`, `components/`, `lib/` and `scripts/`
   finds every place to change.

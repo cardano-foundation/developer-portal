@@ -35,7 +35,7 @@ On-chain logic (a validator) is an optional fifth block you layer on later. The 
 
 Setting up a dApp means wiring together an off-chain library, a frontend, a provider, and often an on-chain language and a local devnet. A template does that wiring for you, so you start from a runnable project instead of a blank directory.
 
-Each SDK has a runnable starter, browsable in the [templates gallery](/templates): [Evolution + Vite + React](/templates/evolution-vite-react) and [Mesh + Next.js](/templates/mesh-nextjs). Both do the same thing, connect a wallet, show the balance, and send ADA. Scaffold one with [giget](https://github.com/unjs/giget) (it copies a single template folder into a new project), then install and run. Both need a free [Blockfrost](https://blockfrost.io) key in the env file.
+Each SDK has a runnable starter, browsable in the [templates gallery](/templates): [Evolution + Vite + React](/templates/evolution-vite-react) and [Mesh + Next.js](/templates/mesh-nextjs). Both do the same thing, connect a wallet, show the balance, and send ADA. Scaffold one with [giget](https://github.com/unjs/giget) (it copies a single template folder into a new project), then install and run. Both need the provider API key from [Choose your tools](/docs/developers/curriculum/start-building/choose-your-tools) in the env file.
 
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
@@ -44,7 +44,7 @@ Each SDK has a runnable starter, browsable in the [templates gallery](/templates
 npx giget@latest gh:cardano-foundation/developer-portal/examples/templates/evolution-vite-react my-app
 cd my-app
 npm install
-cp .env.example .env   # set BLOCKFROST_PROJECT_ID (server-only) and VITE_NETWORK
+cp .env.example .env   # set BLOCKFROST_API_KEY (server-only) and VITE_NETWORK
 npm run dev            # http://localhost:5173
 ```
 
@@ -57,7 +57,7 @@ npm run dev            # http://localhost:5173
 npx giget@latest gh:cardano-foundation/developer-portal/examples/templates/mesh-nextjs my-app
 cd my-app
 npm install
-cp .env.example .env   # set BLOCKFROST_PROJECT_ID (server-only) and NEXT_PUBLIC_NETWORK
+cp .env.example .env   # set BLOCKFROST_API_KEY (server-only) and NEXT_PUBLIC_NETWORK
 npm run dev            # http://localhost:3000
 ```
 
@@ -133,7 +133,7 @@ The climax: build a transfer to a recipient, have the wallet sign it, and submit
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
 
-The template's server builds the transaction with the Blockfrost key, so the key never reaches the
+The template's server builds the transaction with the API key, so the key never reaches the
 browser. The browser only reads the wallet and signs:
 
 ```tsx
@@ -156,7 +156,7 @@ const { txHash } = await post("/api/submit-tx", { signedTxCbor })
 ```tsx
 import { BlockfrostProvider, MeshTxBuilder } from "@meshsdk/core"
 
-// The template's /api/blockfrost route adds the Blockfrost key on the server,
+// The template's /api/blockfrost route adds the API key on the server,
 // so the key never reaches the browser.
 const provider = new BlockfrostProvider("/api/blockfrost")
 const params = await provider.fetchProtocolParameters()

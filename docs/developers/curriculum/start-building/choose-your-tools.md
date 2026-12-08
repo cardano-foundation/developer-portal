@@ -58,17 +58,19 @@ Your SDK does not reach the chain on its own. It sits on top of a **provider**, 
 
 [Query the chain](/docs/developers/curriculum/start-building/query-the-chain#choosing-a-provider) compares the providers on hosting, keys, and rate limits, and shows how to configure one on a client. [Connecting to the chain](/docs/developers/curriculum/production/connecting-to-the-chain) maps the full range, from a hosted API to running the infrastructure yourself.
 
-To follow along you need a key, and Blockfrost has a free tier:
+To follow along you need a provider API key. [Demeter](https://demeter.run/) hosts a Blockfrost-compatible API and has a free tier:
 
-1. Sign up at [blockfrost.io](https://blockfrost.io/).
-2. Create a project and select **Preprod**, the network these examples use.
-3. Copy the project ID. That is your API key, and it starts with `preprod`.
-4. Store it in an env var. Never commit it, and never ship it in client-side code:
+1. Sign up at [console.demeter.run](https://console.demeter.run/).
+2. Create a **Blockfrost** port and select **cardano-preprod**, the network these examples use.
+3. Copy the API key from the port's page.
+4. Store it in an env var. Never commit it and never ship it in client-side code:
 
    ```bash
    # .env
-   BLOCKFROST_API_KEY=preprodYourProjectIdHere
+   BLOCKFROST_API_KEY=yourKey
    ```
+
+The SDK examples call `https://cardano-preprod.blockfrost-m1.dmtr.host` with this key. Evolution sends it in the `project_id` header. The Mesh examples put the key in the host name. That makes the whole URL a secret: remove it from logs and error messages before you share them. A free port has a rate limit; current numbers are on [demeter.run/pricing](https://demeter.run/pricing). To keep it free, [enroll the project](https://demeter.run/free-tier); that page gives the deadline.
 
 ## Context for your AI assistant
 

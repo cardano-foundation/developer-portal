@@ -19,9 +19,13 @@ buyer ◄─ 200 + resource + receipt ─────── seller
 2. **Wallet**: `npm run wallet` — copy the `MNEMONIC=` line into `.env`
    (start from `cp .env.example .env`), fund the printed address at the
    [preprod faucet](https://docs.cardano.org/cardano-testnets/tools/faucet).
-3. **Blockfrost**: free preprod project id at [blockfrost.io](https://blockfrost.io)
-   → `BLOCKFROST_PROJECT_ID` in `.env`. Set `SELLER_ADDRESS` to any preprod
-   address you control (the wallet script's address works).
+3. **Provider**: an API key for a Blockfrost-compatible API on preprod →
+   `BLOCKFROST_API_KEY` in `.env`. [Demeter](https://demeter.run/) has a
+   free tier: create a Blockfrost port on cardano-preprod at
+   [console.demeter.run](https://console.demeter.run/) and copy the API key
+   from the port's page. To keep the project free,
+   [enroll it](https://demeter.run/free-tier). Set `SELLER_ADDRESS` to any
+   preprod address you control (the wallet script's address works).
 4. **Facilitator**: already set to the hosted one in `.env.example` (see below).
 5. **Run**: `npm run demo` — starts the seller, the buyer pays it, the
    terminal shows the receipt and an explorer link. Expect 20–60 seconds for
@@ -32,18 +36,22 @@ buyer ◄─ 200 + resource + receipt ─────── seller
 ## Facilitator
 
 The facilitator verifies and settles payments so neither seller nor buyer
-needs chain infrastructure beyond Blockfrost. It holds no keys and no funds.
+needs chain infrastructure beyond a hosted provider. It holds no keys and no funds.
 
 - **Hosted (default)**: the Cardano Foundation runs one on preprod at
-  `https://x402.preprod.dev.ecosyseng.cf-deployments.org`.
+  `https://x402.preprod.cardanofoundation.org`.
 - **Local / offline**: `npm run facilitator` — this repo includes a minimal
   one (`src/facilitator.ts`, ~100 lines) built on `@x402/cardano`'s own
-  facilitator scheme; it needs only your `BLOCKFROST_PROJECT_ID`. Set
+  facilitator scheme; it needs only your `BLOCKFROST_API_KEY`. Set
   `FACILITATOR_URL=http://localhost:4022` and run it in a second terminal
   (or let `npm run demo` talk to whichever facilitator the env points at).
   It binds `127.0.0.1`, so only your machine can reach it; set
   `FACILITATOR_HOST=0.0.0.0` only to share one with your team deliberately
-  (every request spends your Blockfrost quota).
+  (every request spends your provider quota). The buyer and the local
+  facilitator share the key's rate limit. On a free-tier key this did not
+  settle in testing: the provider answered 429 during settle, the buyer got
+  HTTP 402 and nothing was broadcast. On the free tier, stay with the
+  hosted facilitator.
 
 ## What it can do with your funds
 
@@ -52,7 +60,7 @@ The buyer holds a wallet. Each `npm run buyer` (or `npm run demo`) signs
 and pays for one request, from the wallet whose `MNEMONIC` is in `.env`,
 capped at 5 tADA per payment by `maxAmountPerPayment`. Nothing pays
 unless you run it. To revoke the buyer, move the funds out and delete the
-mnemonic; rotate the Blockfrost key in your Blockfrost dashboard.
+mnemonic; rotate the API key in your provider's console.
 
 ## Troubleshooting
 
@@ -91,7 +99,7 @@ with a plain-text version for coding agents at
 
 ## Going to production
 
-- `NETWORK` and the Blockfrost project switch to their mainnet forms,
+- `NETWORK`, the API key and the provider host switch to their mainnet forms,
   and cent-level prices belong in a stablecoin, since the ~1 ADA
   min-UTxO floor is real money there.
 - Use a facilitator you run or trust, over HTTPS. The seller acts on
@@ -109,7 +117,7 @@ with a plain-text version for coding agents at
   settles, and again on each paid retry. Make its side effects (database
   writes, paid API calls) safe to repeat, or defer them until settlement.
 - Put rate limits or authentication in front of the seller and the
-  facilitator's `/verify` and `/settle`: each call spends your Blockfrost
+  facilitator's `/verify` and `/settle`: each call spends your provider
   quota. Log errors on the server rather than returning them to callers.
 - Preprod is written into the code, not only the env. A case-insensitive
   search for `preprod` in `src/` finds every place to change.

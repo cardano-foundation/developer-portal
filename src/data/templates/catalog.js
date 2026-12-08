@@ -13,19 +13,9 @@ import {
   Frameworks,
   Sdks,
   Wallets,
-  FrameworkList,
-  SdkList,
-  WalletList,
 } from "@site/src/data/templates";
 
-export {
-  Frameworks,
-  Sdks,
-  Wallets,
-  FrameworkList,
-  SdkList,
-  WalletList,
-};
+export { Frameworks, Sdks, Wallets };
 
 const REPO = "cardano-foundation/developer-portal";
 

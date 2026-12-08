@@ -1,7 +1,7 @@
 .sortLabel {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
   font-size: 1rem;
   color: var(--site-color-text-muted);
   white-space: nowrap;
@@ -24,11 +24,11 @@ html[data-theme="dark"] .sortLabelText {
   /* background-COLOR, not the shorthand: the chevron below rides in
      background-image, and `background:` would drop it silently. */
   background-color: var(--site-color-cream);
-  /* "Light Grey (WEB)", shared with the search field beside it */
-  border: 1px solid var(--site-color-light-grey);
-  color: var(--site-color-ink-muted);
-  height: clamp(60px, 5vw, 86px);
-  padding: 0 3rem 0 30px;
+  /* A control's edge has to be seen, so it is darker than a card's. */
+  border: 1px solid rgb(var(--site-color-navy-rgb) / 0.45);
+  color: var(--site-color-ink);
+  height: 40px;
+  padding: 0 2.5rem 0 1rem;
   border-radius: var(--site-radius-lg);
   font-size: 1rem;
   font-family: inherit;
@@ -36,16 +36,14 @@ html[data-theme="dark"] .sortLabelText {
   appearance: none;
   background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235F6B85%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
   background-repeat: no-repeat;
-  background-position: right 1.2rem center;
+  background-position: right 1rem center;
   transition: border-color 150ms ease;
 }
 
 html[data-theme="dark"] .sortSelect {
   background-color: var(--ifm-background-surface-color);
-  border-color: rgba(255, 255, 255, 0.14);
-  /* Muted like the light value, so the control reads the same weight in
-     both themes. */
-  color: var(--site-color-text-muted);
+  border-color: rgb(var(--site-color-cream-rgb) / 0.45);
+  color: var(--ifm-font-color-base);
   background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23FFFAF3%22%20stroke-opacity%3D%220.7%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
 }
 
