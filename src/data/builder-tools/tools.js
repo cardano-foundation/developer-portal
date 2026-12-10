@@ -1306,6 +1306,15 @@ export const BuilderTools = [
     category: "sdk",
     properties: ["typescript"],
   },
+  {
+    title: "AllSwap",
+    description: "Cardano Bech32/CIP-19 and multichain address validation toolkit with CLI and non-custodial cross-chain swap Partner API.",
+    category: "library",
+    properties: ["typescript", "cli"],
+    website: "https://allswap.io/tools/address-validator",
+    repository: "https://github.com/1138014573/allswap-cli-validator",
+    docs: "https://allswap.io/docs",
+  },
   // ============================================================================
   // ADD YOUR BUILDER TOOL ABOVE THIS LINE
   // Copy the template from the top of this file
