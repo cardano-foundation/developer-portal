@@ -1,0 +1,189 @@
+{
+  "limits": {
+    "mem": 16500000,
+    "cpu": 10000000000,
+    "size": 16384
+  },
+  "versions": {
+    "naive": {
+      "claimFrom": {
+        "mem": 106095,
+        "cpu": 42165999,
+        "fee": 249727,
+        "size": 1830,
+        "scriptSize": 1311
+      },
+      "claimBetween": {
+        "mem": 106095,
+        "cpu": 42165999,
+        "fee": 249991,
+        "size": 1836,
+        "scriptSize": 1311
+      },
+      "clawbackUntil": {
+        "mem": 118591,
+        "cpu": 43837422,
+        "fee": 247489,
+        "size": 1760,
+        "scriptSize": 1311
+      },
+      "clawbackBetween": {
+        "mem": 118591,
+        "cpu": 43837422,
+        "fee": 247753,
+        "size": 1766,
+        "scriptSize": 1311
+      }
+    },
+    "withEndpoints": {
+      "claimFrom": {
+        "mem": 109289,
+        "cpu": 43272257,
+        "fee": 252499,
+        "size": 1887,
+        "scriptSize": 1368
+      },
+      "claimBetween": {
+        "mem": 109289,
+        "cpu": 43272257,
+        "fee": 252763,
+        "size": 1893,
+        "scriptSize": 1368
+      },
+      "clawbackUntil": {
+        "mem": 121785,
+        "cpu": 44943680,
+        "fee": 250261,
+        "size": 1817,
+        "scriptSize": 1368
+      },
+      "clawbackBetween": {
+        "mem": 121785,
+        "cpu": 44943680,
+        "fee": 250525,
+        "size": 1823,
+        "scriptSize": 1368
+      }
+    },
+    "byHand": {
+      "claimFrom": {
+        "mem": 121869,
+        "cpu": 47210267,
+        "fee": 268513,
+        "size": 2228,
+        "scriptSize": 1709
+      },
+      "claimBetween": {
+        "mem": 128559,
+        "cpu": 49425207,
+        "fee": 269323,
+        "size": 2234,
+        "scriptSize": 1709
+      },
+      "clawbackUntil": {
+        "mem": 133633,
+        "cpu": 48688027,
+        "fee": 266219,
+        "size": 2158,
+        "scriptSize": 1709
+      },
+      "clawbackBetween": {
+        "mem": 140153,
+        "cpu": 50851422,
+        "fee": 267015,
+        "size": 2164,
+        "scriptSize": 1709
+      }
+    },
+    "withLibrary": {
+      "claimFrom": {
+        "mem": 123636,
+        "cpu": 47827698,
+        "fee": 267692,
+        "size": 2206,
+        "scriptSize": 1687
+      },
+      "claimBetween": {
+        "mem": 126629,
+        "cpu": 48674212,
+        "fee": 268189,
+        "size": 2212,
+        "scriptSize": 1687
+      },
+      "clawbackUntil": {
+        "mem": 134498,
+        "cpu": 49033076,
+        "fee": 265325,
+        "size": 2136,
+        "scriptSize": 1687
+      },
+      "clawbackBetween": {
+        "mem": 138223,
+        "cpu": 50100427,
+        "fee": 265881,
+        "size": 2142,
+        "scriptSize": 1687
+      }
+    },
+    "scheduledNaive": {
+      "claimFrom": {
+        "mem": 124163,
+        "cpu": 50009499,
+        "fee": 258111,
+        "size": 1984,
+        "scriptSize": 1439
+      },
+      "claimBetween": {
+        "mem": 124163,
+        "cpu": 50009499,
+        "fee": 258375,
+        "size": 1990,
+        "scriptSize": 1439
+      },
+      "clawbackUntil": {
+        "mem": 136159,
+        "cpu": 50837110,
+        "fee": 254639,
+        "size": 1888,
+        "scriptSize": 1439
+      },
+      "clawbackBetween": {
+        "mem": 136159,
+        "cpu": 50837110,
+        "fee": 254903,
+        "size": 1894,
+        "scriptSize": 1439
+      }
+    },
+    "scheduled": {
+      "claimFrom": {
+        "mem": 162571,
+        "cpu": 61597000,
+        "fee": 283999,
+        "size": 2503,
+        "scriptSize": 1958
+      },
+      "claimBetween": {
+        "mem": 169261,
+        "cpu": 63811940,
+        "fee": 284809,
+        "size": 2509,
+        "scriptSize": 1958
+      },
+      "clawbackUntil": {
+        "mem": 174135,
+        "cpu": 62278948,
+        "fee": 280491,
+        "size": 2407,
+        "scriptSize": 1958
+      },
+      "clawbackBetween": {
+        "mem": 180655,
+        "cpu": 64442343,
+        "fee": 281288,
+        "size": 2413,
+        "scriptSize": 1958
+      }
+    }
+  }
+}

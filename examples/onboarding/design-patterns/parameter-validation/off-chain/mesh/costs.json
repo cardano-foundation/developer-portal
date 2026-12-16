@@ -1,0 +1,200 @@
+{
+  "limits": {
+    "mem": 16500000,
+    "cpu": 10000000000,
+    "size": 16384
+  },
+  "policies": {
+    "naive": {
+      "mints": {
+        "1": {
+          "mem": 80054,
+          "cpu": 23685336,
+          "fee": 213804,
+          "size": 1184,
+          "scriptSize": 618,
+          "fits": true
+        },
+        "5": {
+          "mem": 233750,
+          "cpu": 69184402,
+          "fee": 246941,
+          "size": 1661,
+          "scriptSize": 738,
+          "fits": true
+        },
+        "10": {
+          "mem": 496295,
+          "cpu": 146376927,
+          "fee": 293879,
+          "size": 2257,
+          "scriptSize": 889,
+          "fits": true
+        },
+        "20": {
+          "mem": 1256135,
+          "cpu": 368490952,
+          "fee": 406141,
+          "size": 3448,
+          "scriptSize": 1190,
+          "fits": true
+        }
+      },
+      "largestMint": 93,
+      "limitedBy": "mem"
+    },
+    "byHand": {
+      "mints": {
+        "1": {
+          "mem": 82078,
+          "cpu": 25644358,
+          "fee": 230474,
+          "size": 1557,
+          "scriptSize": 962,
+          "fits": true
+        },
+        "5": {
+          "mem": 204314,
+          "cpu": 68056438,
+          "fee": 261573,
+          "size": 2034,
+          "scriptSize": 962,
+          "fits": true
+        },
+        "10": {
+          "mem": 357109,
+          "cpu": 121071538,
+          "fee": 300392,
+          "size": 2629,
+          "scriptSize": 962,
+          "fits": true
+        },
+        "20": {
+          "mem": 662699,
+          "cpu": 227101738,
+          "fee": 378029,
+          "size": 3819,
+          "scriptSize": 962,
+          "fits": true
+        }
+      },
+      "largestMint": 125,
+      "limitedBy": "size"
+    },
+    "withLibrary": {
+      "mints": {
+        "1": {
+          "mem": 82579,
+          "cpu": 27046965,
+          "fee": 230824,
+          "size": 1562,
+          "scriptSize": 967,
+          "fits": true
+        },
+        "5": {
+          "mem": 206819,
+          "cpu": 75069473,
+          "fee": 262443,
+          "size": 2039,
+          "scriptSize": 967,
+          "fits": true
+        },
+        "10": {
+          "mem": 362119,
+          "cpu": 135097608,
+          "fee": 301912,
+          "size": 2634,
+          "scriptSize": 967,
+          "fits": true
+        },
+        "20": {
+          "mem": 672719,
+          "cpu": 255153878,
+          "fee": 380850,
+          "size": 3824,
+          "scriptSize": 967,
+          "fits": true
+        }
+      },
+      "largestMint": 125,
+      "limitedBy": "size"
+    },
+    "hashedTerms": {
+      "mints": {
+        "1": {
+          "mem": 92445,
+          "cpu": 34923947,
+          "fee": 241950,
+          "size": 1789,
+          "scriptSize": 1181,
+          "fits": true
+        },
+        "5": {
+          "mem": 250821,
+          "cpu": 113539407,
+          "fee": 280032,
+          "size": 2318,
+          "scriptSize": 1181,
+          "fits": true
+        },
+        "10": {
+          "mem": 448791,
+          "cpu": 211808732,
+          "fee": 327580,
+          "size": 2978,
+          "scriptSize": 1181,
+          "fits": true
+        },
+        "20": {
+          "mem": 844731,
+          "cpu": 408347382,
+          "fee": 422676,
+          "size": 4298,
+          "scriptSize": 1181,
+          "fits": true
+        }
+      },
+      "largestMint": 111,
+      "limitedBy": "size"
+    },
+    "rawTerms": {
+      "mints": {
+        "1": {
+          "mem": 102862,
+          "cpu": 39526237,
+          "fee": 247854,
+          "size": 1902,
+          "scriptSize": 1294,
+          "fits": true
+        },
+        "5": {
+          "mem": 302106,
+          "cpu": 136422857,
+          "fee": 289613,
+          "size": 2431,
+          "scriptSize": 1294,
+          "fits": true
+        },
+        "10": {
+          "mem": 551161,
+          "cpu": 257543632,
+          "fee": 341756,
+          "size": 3091,
+          "scriptSize": 1294,
+          "fits": true
+        },
+        "20": {
+          "mem": 1049271,
+          "cpu": 499785182,
+          "fee": 446043,
+          "size": 4411,
+          "scriptSize": 1294,
+          "fits": true
+        }
+      },
+      "largestMint": 110,
+      "limitedBy": "size"
+    }
+  },
+  "largestNaiveList": 505
+}
