@@ -1306,6 +1306,16 @@ export const BuilderTools = [
     category: "sdk",
     properties: ["typescript"],
   },
+  {
+    title: "VeerSwap Address Validator",
+    icon: null,
+    description: "Zero-dependency offline multi-chain address and destination-tag/memo validator supporting Cardano (ADA) alongside 25+ networks across TypeScript, Python, and Rust.",
+    website: "https://veerswap.com/",
+    docs: "https://veerswap.com/openapi.json",
+    repository: "https://github.com/naonao7k7k-cloud/multichain-memo-address-validator",
+    category: "library",
+    properties: ["typescript", "python", "rust"],
+  },
   // ============================================================================
   // ADD YOUR BUILDER TOOL ABOVE THIS LINE
   // Copy the template from the top of this file
