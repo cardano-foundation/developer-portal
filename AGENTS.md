@@ -60,7 +60,7 @@ See `package.json` > `scripts` for the rest.
 ## Quality gates (before every PR)
 `yarn build` must pass. It is not just a build, it is the gate:
 - **Builder tools are validated.** `src/data/builder-tools.js` runs `ensureBuilderToolValid` on every entry, so a malformed tool (bad category or property, missing field) fails the build.
-- **Broken internal links throw.** `onBrokenLinks: "throw"` and `onBrokenMarkdownLinks: "throw"` in `docusaurus.config.js` mean a broken internal link fails the build.
+- **Broken internal links throw.** `onBrokenLinks: "throw"`, `onBrokenAnchors: "throw"` and `onBrokenMarkdownLinks: "throw"` in `docusaurus.config.js` mean a broken internal link, or a link to a heading that does not exist, fails the build.
 - Do not commit incidental `yarn.lock` changes (it is a pinned baseline; see the CONTRIBUTING FAQ).
 - CI runs the same `yarn build` on every PR.
 
