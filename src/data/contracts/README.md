@@ -16,7 +16,7 @@ Every entry carries up to two provenance facts:
   listed source omits it and is credited by its own repo owner instead, staying out of the strip.
 - **`repoUrl`** (required) links to the contract's OWN code, which we never re-host.
 
-For self-hosting catalogs (monitoring, MeshJS, Anastasia) `source` and `repoUrl` point at the same place.
+For self-hosting catalogs (cardano-templates, MeshJS, Anastasia) `source` and `repoUrl` point at the same place.
 For a list like awesome-aiken they diverge: the source is the list, but the `repoUrl` is the project's own
 repo (Minswap, SundaeSwap, Jpg Store...). That divergence, plus the standalone case, is why they are
 separate fields. We point at the established repository.
@@ -51,7 +51,7 @@ from the awesome-aiken list reference the on-chain Aiken side, so they carry no 
 2. **Set its `repoUrl`.** The single canonical GitHub link to where this codebase lives. A different
    codebase of the same use case is its own entry, not a second link.
 3. **Set its `source`, or omit it.** If the contract comes from a listed collection, set `source` to a
-   `SOURCES` id from `sources.js` (`monitoring`, `anastasia`, `awesomeAiken`, `meshjs`); it then shows
+   `SOURCES` id from `sources.js` (`cardanoTemplates`, `anastasia`, `awesomeAiken`, `meshjs`); it then shows
    "via &lt;source&gt;" and counts toward the strip. For a standalone contract not from a listed source, leave
    `source` off; it shows "via &lt;its repo owner&gt;" and stays out of the strip. The build fails only if
    `source` is set to an unknown id.
@@ -62,7 +62,7 @@ from the awesome-aiken list reference the on-chain Aiken side, so they carry no 
 
 Each card is identified by its `repoUrl` (every entry links to a distinct repo), so there is no id to
 manage. To list the same use case from two sources, add two entries with the same `title` and different
-repos (e.g. the CF monitoring escrow and the MeshJS escrow); the "via &lt;source&gt;" label keeps the cards
+repos (e.g. the cardano-templates escrow and the MeshJS escrow); the "via &lt;source&gt;" label keeps the cards
 apart.
 
 ## Adding a source

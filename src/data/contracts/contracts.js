@@ -2,14 +2,14 @@
 // Reference smart contracts surfaced at /templates/contracts
 // ============================================================================
 // Each entry is one codebase for a use case. When a use case has independent
-// codebases (e.g. the CF monitoring escrow and MeshJS's escrow), each is its own
+// codebases (e.g. the cardano-templates escrow and MeshJS's escrow), each is its own
 // entry; the card tells them apart with a "via <source>" label naming the
 // source it was aggregated from (see SOURCES in sources.js). Append an entry to
 // add a contract. Validation runs at build (this file -> validation.js) and
 // fail-fasts on bad fields.
 // Full contributor guide + provenance: src/data/contracts/README.md.
 //
-// Most entries mirror the Cardano Foundation monitoring repo (MONITORING_BASE
+// Most entries mirror the Cardano Foundation cardano-templates repo (CARDANO_TEMPLATES_BASE
 // below); a chip means that implementation exists at the entry's repoUrl, not
 // that it currently passes CI.
 //
@@ -21,7 +21,7 @@
 //   offchain     array of ids from OffchainLangs (tags.js); may be empty
 //   repoUrl      (required) the single canonical link for this codebase
 //   source       (optional) which listed collection we aggregated this from: an
-//                  id from SOURCES in ./sources.js (monitoring, anastasia,
+//                  id from SOURCES in ./sources.js (cardanoTemplates, anastasia,
 //                  awesomeAiken, meshjs). Omit for a standalone contract not from a
 //                  listed source; it is then credited by its repo owner. Distinct
 //                  from repoUrl: source = where we found it, repoUrl = its own code.
@@ -29,11 +29,11 @@
 // ============================================================================
 
 // Repo roots for the two sources we mirror in bulk. Each entry below appends its
-// own folder (e.g. `${MONITORING_BASE}/escrow`), so the long URL lives in one
-// place and only the folder varies. Same repos as the monitoring/meshjs urls in
+// own folder (e.g. `${CARDANO_TEMPLATES_BASE}/escrow`), so the long URL lives in one
+// place and only the folder varies. Same repos as the cardanoTemplates/meshjs urls in
 // sources.js, just pointed at the per-contract level.
-const MONITORING_BASE =
-  "https://github.com/cardano-foundation/cardano-template-and-ecosystem-monitoring/tree/main";
+const CARDANO_TEMPLATES_BASE =
+  "https://github.com/cardano-foundation/cardano-templates/tree/main";
 const MESH_CONTRACT_BASE =
   "https://github.com/MeshJS/mesh/tree/main/packages/mesh-contract/src";
 
@@ -45,8 +45,8 @@ export const Contracts = [
     category: "data",
     onchain: ["aiken"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/anonymous-data`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/anonymous-data`,
   },
   {
     title: "Atomic transaction",
@@ -55,8 +55,8 @@ export const Contracts = [
     category: "payments",
     onchain: ["aiken"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/atomic-transaction`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/atomic-transaction`,
   },
   {
     title: "Auction",
@@ -65,8 +65,8 @@ export const Contracts = [
     category: "defi",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/auction`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/auction`,
   },
   {
     title: "Bet",
@@ -75,8 +75,8 @@ export const Contracts = [
     category: "defi",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/bet`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/bet`,
   },
   {
     title: "Constant product AMM",
@@ -85,8 +85,8 @@ export const Contracts = [
     category: "defi",
     onchain: ["scalus"],
     offchain: ["scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/constant-product-amm`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/constant-product-amm`,
   },
   {
     title: "Crowdfund",
@@ -95,8 +95,8 @@ export const Contracts = [
     category: "defi",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/crowdfund`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/crowdfund`,
   },
   {
     title: "Decentralized identity",
@@ -105,8 +105,8 @@ export const Contracts = [
     category: "identity",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/decentralized-identity`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/decentralized-identity`,
   },
   {
     title: "Editable NFT",
@@ -115,8 +115,8 @@ export const Contracts = [
     category: "tokens",
     onchain: ["scalus"],
     offchain: ["scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/editable-nft`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/editable-nft`,
   },
   {
     title: "Escrow",
@@ -125,8 +125,8 @@ export const Contracts = [
     category: "payments",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/escrow`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/escrow`,
   },
   {
     title: "Factory",
@@ -135,8 +135,8 @@ export const Contracts = [
     category: "access",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/factory`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/factory`,
   },
   {
     title: "HTLC",
@@ -145,8 +145,8 @@ export const Contracts = [
     category: "payments",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/htlc`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/htlc`,
   },
   {
     title: "Lottery",
@@ -155,8 +155,8 @@ export const Contracts = [
     category: "defi",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/lottery`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/lottery`,
   },
   {
     title: "Payment splitter",
@@ -165,8 +165,8 @@ export const Contracts = [
     category: "payments",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/payment-splitter`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/payment-splitter`,
   },
   {
     title: "Price bet",
@@ -175,8 +175,8 @@ export const Contracts = [
     category: "defi",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/pricebet`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/pricebet`,
   },
   {
     title: "Simple transfer",
@@ -185,8 +185,8 @@ export const Contracts = [
     category: "basics",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/simple-transfer`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/simple-transfer`,
   },
   {
     title: "Simple wallet",
@@ -195,8 +195,8 @@ export const Contracts = [
     category: "basics",
     onchain: ["aiken"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/simple-wallet`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/simple-wallet`,
   },
   {
     title: "Storage",
@@ -205,8 +205,8 @@ export const Contracts = [
     category: "data",
     onchain: ["aiken", "scalus"],
     offchain: ["blaze", "ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/storage`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/storage`,
   },
   {
     title: "Token transfer",
@@ -215,8 +215,8 @@ export const Contracts = [
     category: "payments",
     onchain: ["aiken"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/token-transfer`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/token-transfer`,
   },
   {
     title: "Upgradable proxy",
@@ -225,8 +225,8 @@ export const Contracts = [
     category: "access",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/upgradable-proxy`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/upgradable-proxy`,
   },
   {
     title: "Vault",
@@ -235,8 +235,8 @@ export const Contracts = [
     category: "access",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/vault`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/vault`,
   },
   {
     title: "Vesting",
@@ -245,8 +245,8 @@ export const Contracts = [
     category: "payments",
     onchain: ["aiken", "scalus"],
     offchain: ["ccl", "evolution", "meshjs", "pycardano", "scalus"],
-    source: "monitoring",
-    repoUrl: `${MONITORING_BASE}/vesting`,
+    source: "cardanoTemplates",
+    repoUrl: `${CARDANO_TEMPLATES_BASE}/vesting`,
   },
   // MeshJS smart-contract library
   {

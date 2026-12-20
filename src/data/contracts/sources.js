@@ -3,7 +3,7 @@
 // ============================================================================
 // This page aims to be an aggregator, not a new canonical directory. Most entries
 // are pulled from a few open Cardano sources that are themselves collections (the
-// Cardano Foundation monitoring repo, the MeshJS contract library, the
+// Cardano Foundation cardano-templates repo, the MeshJS contract library, the
 // aiken-lang/awesome-aiken list). It is also open to indexing standalone contracts
 // not captured by any of them.
 //
@@ -13,7 +13,7 @@
 //               "Aggregated from" strip. A standalone contract omits it and is
 //               credited by its repo owner instead.
 //   - `repoUrl` links straight to the contract's OWN code, which we never re-host.
-// They coincide for catalogs that host their own code (monitoring, MeshJS,
+// They coincide for catalogs that host their own code (cardano-templates, MeshJS,
 // Anastasia) and diverge for a list like awesome-aiken (source = the list,
 // repoUrl = the project's own repo, e.g. Minswap). Add or propose a source here.
 //
@@ -27,9 +27,9 @@
 // ============================================================================
 
 export const SOURCES = {
-  monitoring: {
-    label: "CF monitoring",
-    url: "https://github.com/cardano-foundation/cardano-template-and-ecosystem-monitoring",
+  cardanoTemplates: {
+    label: "cardano-templates",
+    url: "https://github.com/cardano-foundation/cardano-templates",
     icon: "/img/tools/cardano-foundation.png",
   },
   awesomeAiken: {
