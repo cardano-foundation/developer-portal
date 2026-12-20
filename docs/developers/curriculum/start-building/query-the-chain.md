@@ -7,6 +7,23 @@ description: Read Cardano on-chain data (UTXOs, balances, datums, protocol param
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import CodeBlock from '@theme/CodeBlock';
+import extractRegion from '@site/src/utils/extractRegion';
+import EvolutionProviders from '!!raw-loader!@site/examples/curriculum/evolution/src/query-the-chain/providers.ts';
+import MeshProviders from '!!raw-loader!@site/examples/curriculum/mesh/src/query-the-chain/providers.ts';
+import EvolutionHostedKupmios from '!!raw-loader!@site/examples/curriculum/evolution/src/query-the-chain/hosted-kupmios.ts';
+import MeshHelpers from '!!raw-loader!@site/examples/curriculum/mesh/src/query-the-chain/helpers.ts';
+import EvolutionUtxos from '!!raw-loader!@site/examples/curriculum/evolution/src/query-the-chain/utxos.ts';
+import EvolutionDatums from '!!raw-loader!@site/examples/curriculum/evolution/src/query-the-chain/datums.ts';
+import MeshDatums from '!!raw-loader!@site/examples/curriculum/mesh/src/query-the-chain/datums.ts';
+import EvolutionProtocolParameters from '!!raw-loader!@site/examples/curriculum/evolution/src/query-the-chain/protocol-parameters.ts';
+import MeshProtocolParameters from '!!raw-loader!@site/examples/curriculum/mesh/src/query-the-chain/protocol-parameters.ts';
+import EvolutionDelegation from '!!raw-loader!@site/examples/curriculum/evolution/src/query-the-chain/delegation.ts';
+import MeshDelegation from '!!raw-loader!@site/examples/curriculum/mesh/src/query-the-chain/delegation.ts';
+import EvolutionSubmit from '!!raw-loader!@site/examples/curriculum/evolution/src/query-the-chain/submit.ts';
+import MeshSubmit from '!!raw-loader!@site/examples/curriculum/mesh/src/query-the-chain/submit.ts';
+import EvolutionInspect from '!!raw-loader!@site/examples/curriculum/evolution/src/query-the-chain/inspect.ts';
+import MeshInspect from '!!raw-loader!@site/examples/curriculum/mesh/src/query-the-chain/inspect.ts';
 
 Reading is the other half of building. Before you build a transaction you need UTXOs and protocol parameters; after you submit one you wait for confirmation; a dApp UI shows balances, datums, and delegation. All of it comes from **querying the chain** through a **provider**, so you don't have to run and index a node yourself.
 
@@ -29,43 +46,16 @@ Configure one when you make the client:
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
 
-```typescript
-import { preprod, Client } from "@evolution-sdk/evolution"
-
-// Demeter (hosted, Blockfrost-compatible API)
-const bf = Client.make(preprod).withBlockfrost({
-  baseUrl: "https://cardano-preprod.blockfrost-m1.dmtr.host",
-  projectId: process.env.BLOCKFROST_API_KEY!
-})
-
-// Kupmios (self-hosted Ogmios + Kupo)
-const kupmios = Client.make(preprod).withKupmios({
-  ogmiosUrl: "http://localhost:1337",
-  kupoUrl: "http://localhost:1442"
-})
-
-// Koios (community)
-const koios = Client.make(preprod).withKoios({ baseUrl: "https://preprod.koios.rest/api/v1" })
-```
+<CodeBlock language="typescript">
+  {extractRegion(EvolutionProviders, "providers")}
+</CodeBlock>
 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
 
-```typescript
-import { BlockfrostProvider, KoiosProvider, OgmiosProvider } from "@meshsdk/core"
-
-// Demeter (hosted, Blockfrost-compatible API), key in the host name
-const apiKey = process.env.BLOCKFROST_API_KEY
-const bf = new BlockfrostProvider(
-  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
-)
-
-// Koios (community), pass the network
-const koios = new KoiosProvider("preprod")
-
-// Ogmios (self-hosted; Mesh has no single "Kupmios", pair it with Kupo for indexed reads)
-const ogmios = new OgmiosProvider("ws://localhost:1337")
-```
+<CodeBlock language="typescript">
+  {extractRegion(MeshProviders, "providers")}
+</CodeBlock>
 
 In Mesh the read methods live on the **provider** (an `IFetcher`/`ISubmitter`), not on a unified client. You pass the provider to `MeshTxBuilder` and the wallet, and call its `fetch*` methods directly.
 
@@ -77,16 +67,9 @@ In Mesh the read methods live on the **provider** (an `IFetcher`/`ISubmitter`), 
 <Tabs>
 <TabItem value="evolution" label="Evolution" default>
 
-```typescript
-const client = Client.make(mainnet).withKupmios({
-  ogmiosUrl: "https://ogmios.demeter.run",
-  kupoUrl: "https://kupo.demeter.run",
-  headers: {
-    ogmiosHeader: { "dmtr-api-key": process.env.DEMETER_API_KEY! },
-    kupoHeader: { "dmtr-api-key": process.env.DEMETER_API_KEY! }
-  }
-})
-```
+<CodeBlock language="typescript">
+  {extractRegion(EvolutionHostedKupmios, "hosted-kupmios")}
+</CodeBlock>
 
 </TabItem>
 </Tabs>
@@ -141,23 +124,9 @@ const slot = Time.unixTimeToSlot(Date.now(), slotConfig)
 </TabItem>
 <TabItem value="mesh" label="Mesh">
 
-```typescript
-import { deserializeAddress, resolvePaymentKeyHash, resolveSlotNo, resolveFingerprint } from "@meshsdk/core"
-
-// Address -> credentials
-const { pubKeyHash, scriptHash, stakeCredentialHash } = deserializeAddress("addr_test1...")
-const paymentKeyHash = resolvePaymentKeyHash("addr_test1...")     // payment key hash only
-
-// Unit -> policy id + asset name (slice; unit = policyId + assetNameHex)
-const policyId = unit.slice(0, 56)
-const assetNameHex = unit.slice(56)
-
-// Time -> slot for a network
-const slot = resolveSlotNo("preprod")
-
-// CIP-14 fingerprint
-const fingerprint = resolveFingerprint(policyId, assetNameHex)
-```
+<CodeBlock language="typescript">
+  {extractRegion(MeshHelpers, "helpers")}
+</CodeBlock>
 
 </TabItem>
 </Tabs>
@@ -169,20 +138,9 @@ Mesh additionally ships one-call helpers like `resolveDataHash` (datum hash), `s
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
 
-```typescript
-import { Address } from "@evolution-sdk/evolution"
-
-// Any address
-const utxos = await client.getUtxos(Address.fromBech32("addr_test1..."))
-
-// Your wallet, and its total ADA
-const mine = await client.getWalletUtxos()
-const balance = mine.reduce((sum, u) => sum + u.assets.lovelace, 0n)
-
-// Find UTXOs holding a specific asset, or the single UTXO holding an NFT
-const withToken = await client.getUtxosWithUnit(Address.fromBech32("addr_test1..."), unit)
-const nftUtxo = await client.getUtxoByUnit(unit)   // unit = policyId + assetNameHex
-```
+<CodeBlock language="typescript">
+  {extractRegion(EvolutionUtxos, "utxos")}
+</CodeBlock>
 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
@@ -210,23 +168,16 @@ A UTXO with an **inline datum** carries it directly, on the UTXO you already fet
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
 
-```typescript
-// Inline datum: already attached to the fetched UTXO
-const utxos = await client.getUtxos(scriptAddress)
-const inline = utxos[0].datumOption          // present when the output carries an inline datum
-
-// Datum hash: resolve the datum behind it through the provider
-const datum = await client.getDatum(datumHash)
-```
+<CodeBlock language="typescript">
+  {extractRegion(EvolutionDatums, "datums")}
+</CodeBlock>
 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
 
-```typescript
-// Inline datum: Mesh returns it directly on each fetched UTXO
-const utxos = await provider.fetchAddressUTxOs(scriptAddress)
-const inline = utxos[0].output.plutusData    // the inline datum (CBOR hex), when present
-```
+<CodeBlock language="typescript">
+  {extractRegion(MeshDatums, "datums")}
+</CodeBlock>
 
 </TabItem>
 </Tabs>
@@ -240,17 +191,16 @@ The builder fetches these automatically, but you can read them, fees, size limit
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
 
-```typescript
-const params = await client.getProtocolParameters()
-console.log(params.minFeeA, params.maxTxSize, params.keyDeposit, params.coinsPerUtxoByte)
-```
+<CodeBlock language="typescript">
+  {extractRegion(EvolutionProtocolParameters, "protocol-parameters")}
+</CodeBlock>
 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
 
-```typescript
-const params = await provider.fetchProtocolParameters()
-```
+<CodeBlock language="typescript">
+  {extractRegion(MeshProtocolParameters, "protocol-parameters")}
+</CodeBlock>
 
 </TabItem>
 </Tabs>
@@ -260,24 +210,16 @@ const params = await provider.fetchProtocolParameters()
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
 
-```typescript
-// Which pool a reward address delegates to, and its reward balance
-const delegation = await client.getDelegation(rewardAddress)   // { poolId, rewards }
-
-// Wait for a submitted transaction to appear on-chain (poll every 3s)
-const confirmed = await client.awaitTx(txHash, 3000)
-```
+<CodeBlock language="typescript">
+  {extractRegion(EvolutionDelegation, "delegation")}
+</CodeBlock>
 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
 
-```typescript
-// Delegation and reward balance for a stake address
-const info = await provider.fetchAccountInfo(rewardAddress)   // { active, poolId, balance, rewards, ... }
-
-// Call back once a submitted transaction is on-chain
-provider.onTxConfirmed(txHash, () => console.log("confirmed"))
-```
+<CodeBlock language="typescript">
+  {extractRegion(MeshDelegation, "delegation")}
+</CodeBlock>
 
 </TabItem>
 </Tabs>
@@ -291,29 +233,16 @@ A provider also broadcasts signed transactions and can evaluate script costs bef
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
 
-```typescript
-import { Transaction } from "@evolution-sdk/evolution"
-
-// Submit signed CBOR (e.g. returned from a frontend wallet)
-const signedTx = Transaction.fromCBORHex(signedTxCbor)
-const txHash = await client.submitTx(signedTx)
-const confirmed = await client.awaitTx(txHash)
-
-// Estimate script execution units before submitting
-const redeemers = await client.evaluateTx(Transaction.fromCBORHex(unsignedTxCbor))
-```
+<CodeBlock language="typescript">
+  {extractRegion(EvolutionSubmit, "submit")}
+</CodeBlock>
 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
 
-```typescript
-// Submit signed CBOR (e.g. returned from a frontend wallet)
-const txHash = await provider.submitTx(signedTxCbor)
-provider.onTxConfirmed(txHash, () => console.log("confirmed"))
-
-// Estimate script execution units before submitting
-const redeemers = await provider.evaluateTx(unsignedTxCbor)
-```
+<CodeBlock language="typescript">
+  {extractRegion(MeshSubmit, "submit")}
+</CodeBlock>
 
 </TabItem>
 </Tabs>
@@ -339,35 +268,18 @@ Sometimes you have a transaction in hand (one you built, or one you pulled from 
 
 Evolution decodes CBOR straight into typed transaction objects:
 
-```typescript
-import { Transaction, TransactionBody } from "@evolution-sdk/evolution"
-
-const tx = Transaction.fromCBORHex(txHex)          // the whole transaction
-const body = TransactionBody.fromCBORHex(bodyHex)  // or just the body
-// read inputs, outputs, fee, mint, and the validity interval off the decoded body
-```
+<CodeBlock language="typescript">
+  {extractRegion(EvolutionInspect, "inspect")}
+</CodeBlock>
 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
 
 Mesh's `TxParser` turns CBOR into a `MeshTxBuilderBody`. It needs a serializer (`CSLSerializer` from `@meshsdk/core-csl`) and, optionally, a fetcher so it can pull the input UTXO data the CBOR only references by hash:
 
-```typescript
-import { BlockfrostProvider, TxParser } from "@meshsdk/core"
-import { CSLSerializer } from "@meshsdk/core-csl"
-
-const apiKey = process.env.BLOCKFROST_API_KEY
-const fetcher = new BlockfrostProvider(
-  `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
-)
-const txParser = new TxParser(new CSLSerializer(), fetcher)
-
-// txHex from building, or fetcher.fetchTxInfo(txHash).tx.cborHex from chain
-const body = await txParser.parse(txHex)   // pass providedUtxos as 2nd arg if no fetcher
-
-console.log("inputs:", body.inputs.length, "outputs:", body.outputs.length)
-console.log("fee:", body.fee, "mints:", body.mints?.length ?? 0)
-```
+<CodeBlock language="typescript">
+  {extractRegion(MeshInspect, "inspect")}
+</CodeBlock>
 
 Beyond reading, the parsed body can be rebuilt with `MeshTxBuilder`, or turned into a unit tester via `txParser.toTester()`.
 

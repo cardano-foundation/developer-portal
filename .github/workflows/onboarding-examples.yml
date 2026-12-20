@@ -1,12 +1,14 @@
-name: "Onboarding examples"
+name: "Onboarding and curriculum examples"
 
-# Discovers every Aiken and Node project under examples/onboarding, so new
-# examples automatically get tests, type-checks, builds and blueprint checks.
+# Discovers every Aiken project under examples/onboarding and every Node
+# project under examples/onboarding and examples/curriculum, so new examples
+# automatically get tests, type-checks, builds and blueprint checks.
 
 on:
   pull_request:
     paths:
       - "examples/onboarding/**"
+      - "examples/curriculum/**"
       - ".github/workflows/onboarding-examples.yml"
   schedule:
     - cron: "0 6 * * 1"
@@ -17,7 +19,7 @@ permissions:
 
 jobs:
   discover:
-    name: Discover onboarding projects
+    name: Discover projects
     runs-on: ubuntu-latest
     outputs:
       on-chain: ${{ steps.discover.outputs.on-chain }}
@@ -30,8 +32,8 @@ jobs:
         run: |
           on_chain=$(git ls-files 'examples/onboarding/**/aiken.toml' | jq -Rsc '
             split("\n") | map(select(. != "") | ltrimstr("examples/onboarding/") | rtrimstr("/aiken.toml"))')
-          off_chain=$(git ls-files 'examples/onboarding/**/package.json' | jq -Rsc '
-            split("\n") | map(select(. != "") | ltrimstr("examples/onboarding/") | rtrimstr("/package.json"))')
+          off_chain=$(git ls-files 'examples/onboarding/**/package.json' 'examples/curriculum/**/package.json' | jq -Rsc '
+            split("\n") | map(select(. != "") | ltrimstr("examples/") | rtrimstr("/package.json"))')
           echo "on-chain=$on_chain" >> "$GITHUB_OUTPUT"
           echo "off-chain=$off_chain" >> "$GITHUB_OUTPUT"
 
@@ -87,7 +89,7 @@ jobs:
         project: ${{ fromJson(needs.discover.outputs.off-chain) }}
     defaults:
       run:
-        working-directory: examples/onboarding/${{ matrix.project }}
+        working-directory: examples/${{ matrix.project }}
     steps:
       - uses: actions/checkout@v7
 
