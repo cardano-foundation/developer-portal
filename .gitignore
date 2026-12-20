@@ -9,6 +9,9 @@
 .cache-loader
 /static/stats.json
 
+# Page smoke check output
+/test-results
+
 # Misc
 .DS_Store
 .env.local
