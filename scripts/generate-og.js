@@ -10,7 +10,7 @@
 // frontmatter:
 //   docs  -> src/theme/DocItem/Metadata/index.js
 //   blog  -> src/theme/BlogPostPage/Metadata/index.js
-//   pages -> src/pages/{tools,talent,templates,programmable-tokens}, src/components/{Tool,Template}Detail,
+//   pages -> src/pages/{tools,talent,templates,contracts,programmable-tokens}, src/components/{Tool,Template}Detail,
 //            src/theme/BlogListPage, each looking up its key in pages/manifest.json.
 //            docusaurus.config.js points the site-wide fallback (themeConfig.image)
 //            at pages/home.jpg, so the landing page and anything without a card of

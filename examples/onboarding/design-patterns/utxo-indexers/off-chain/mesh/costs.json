@@ -1,0 +1,204 @@
+{
+  "limits": {
+    "mem": 16500000,
+    "cpu": 10000000000,
+    "size": 16384
+  },
+  "books": {
+    "naive": {
+      "fills": {
+        "1": {
+          "mem": 72725,
+          "cpu": 27173301,
+          "fee": 251781,
+          "size": 1945,
+          "fits": true
+        },
+        "5": {
+          "mem": 498395,
+          "cpu": 223757295,
+          "fee": 327124,
+          "size": 2777,
+          "fits": true
+        },
+        "10": {
+          "mem": 1333715,
+          "cpu": 667241565,
+          "fee": 453057,
+          "size": 3817,
+          "fits": true
+        },
+        "20": {
+          "mem": 4015130,
+          "cpu": 2213391030,
+          "fee": 810772,
+          "size": 5897,
+          "fits": true
+        }
+      },
+      "largestFill": 44,
+      "limitedBy": "mem",
+      "partialFills": {
+        "1": {
+          "mem": 144690,
+          "cpu": 59880207,
+          "fee": 265683,
+          "size": 2113,
+          "fits": true
+        },
+        "5": {
+          "mem": 906110,
+          "cpu": 399497565,
+          "fee": 400280,
+          "size": 3617,
+          "fits": true
+        },
+        "10": {
+          "mem": 2268870,
+          "cpu": 1049236455,
+          "fee": 608477,
+          "size": 5497,
+          "fits": true
+        },
+        "20": {
+          "mem": 6364340,
+          "cpu": 3099438210,
+          "fee": 1158089,
+          "size": 9258,
+          "fits": true
+        }
+      },
+      "largestPartialFill": 35
+    },
+    "byHand": {
+      "fills": {
+        "1": {
+          "mem": 80578,
+          "cpu": 29626112,
+          "fee": 258219,
+          "size": 2077,
+          "fits": true
+        },
+        "5": {
+          "mem": 433570,
+          "cpu": 157373030,
+          "fee": 324757,
+          "size": 2917,
+          "fits": true
+        },
+        "10": {
+          "mem": 943840,
+          "cpu": 337852235,
+          "fee": 413412,
+          "size": 3967,
+          "fits": true
+        },
+        "20": {
+          "mem": 2194480,
+          "cpu": 768129170,
+          "fee": 608997,
+          "size": 6067,
+          "fits": true
+        }
+      },
+      "largestFill": 68,
+      "limitedBy": "size",
+      "partialFills": {
+        "1": {
+          "mem": 152950,
+          "cpu": 59621092,
+          "fee": 272169,
+          "size": 2250,
+          "fits": true
+        },
+        "5": {
+          "mem": 860790,
+          "cpu": 326302950,
+          "fee": 399648,
+          "size": 3782,
+          "fits": true
+        },
+        "10": {
+          "mem": 1961680,
+          "cpu": 723099625,
+          "fee": 576038,
+          "size": 5697,
+          "fits": true
+        },
+        "20": {
+          "mem": 4883760,
+          "cpu": 1728174150,
+          "fee": 986024,
+          "size": 9536,
+          "fits": true
+        }
+      },
+      "largestPartialFill": 37
+    },
+    "withLibrary": {
+      "fills": {
+        "1": {
+          "mem": 100881,
+          "cpu": 37666810,
+          "fee": 271102,
+          "size": 2330,
+          "fits": true
+        },
+        "5": {
+          "mem": 565765,
+          "cpu": 206818990,
+          "fee": 347962,
+          "size": 3190,
+          "fits": true
+        },
+        "10": {
+          "mem": 1284930,
+          "cpu": 459850330,
+          "fee": 455001,
+          "size": 4265,
+          "fits": true
+        },
+        "20": {
+          "mem": 3183460,
+          "cpu": 1104550060,
+          "fee": 705629,
+          "size": 6415,
+          "fits": true
+        }
+      },
+      "largestFill": 59,
+      "limitedBy": "mem",
+      "partialFills": {
+        "1": {
+          "mem": 192911,
+          "cpu": 71280879,
+          "fee": 286360,
+          "size": 2501,
+          "fits": true
+        },
+        "5": {
+          "mem": 1117955,
+          "cpu": 402616745,
+          "fee": 431560,
+          "size": 4045,
+          "fits": true
+        },
+        "10": {
+          "mem": 2619410,
+          "cpu": 920764365,
+          "fee": 640473,
+          "size": 5975,
+          "fits": true
+        },
+        "20": {
+          "mem": 6772820,
+          "cpu": 2303652230,
+          "fee": 1150419,
+          "size": 9852,
+          "fits": true
+        }
+      },
+      "largestPartialFill": 35
+    }
+  }
+}

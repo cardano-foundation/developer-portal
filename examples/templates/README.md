@@ -46,8 +46,8 @@ You never hardcode the slug, the scaffold command, or the GitHub link. All three
 }
 ```
 
-- `framework`, `sdk`, and `wallet` must use ids that exist in `tags.js`. The gallery's
-  filters are built from that taxonomy.
+- `framework`, `sdk`, and `wallet` must use ids that exist in `tags.js`. The gallery shows
+  their labels on each card.
 - `maintainerPick` marks a curated, featured template. Leave it off for community submissions unless a
   maintainer is featuring it.
 

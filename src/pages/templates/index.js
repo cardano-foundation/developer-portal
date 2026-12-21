@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React from "react";
 import Head from "@docusaurus/Head";
 import { PageMetadata } from "@docusaurus/theme-common";
 import ogCards from "@site/static/img/og/pages/manifest.json";
@@ -6,73 +6,60 @@ import Layout from "@theme/Layout";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
-import ExternalArrow from "@site/src/components/ExternalArrow";
+import PageCTA from "@site/src/components/PageCTA";
 import TemplatesHero from "@site/src/components/TemplatesHero";
-import FilterSection from "@site/src/components/browse/FilterSection";
-import ChipRow from "@site/src/components/browse/ChipRow";
-import useFacetSelection from "@site/src/components/browse/useFacetSelection";
 import {
   SortedTemplates,
   Frameworks,
   Sdks,
   Wallets,
-  FrameworkList,
-  SdkList,
-  WalletList,
 } from "@site/src/data/templates/catalog";
 
-import styles from "@site/src/components/browse/browser.module.css";
+import browse from "@site/src/components/browse/browser.module.css";
+import directory from "@site/src/components/browse/directory.module.css";
 import heroStyles from "@site/src/components/TemplatesHero/styles.module.css";
-import { EXTERNAL_LINK_PROPS } from "@site/src/utils/externalLink";
+import styles from "./starters.module.css";
 
 const TITLE = "Cardano dApp Templates";
 const DESCRIPTION = "Runnable dApp starters you can scaffold in one command";
 // The hero carries the fuller line; DESCRIPTION stays the terse meta version.
 const HERO_DESCRIPTION =
   "Scaffold a wallet-connected dApp and start building.";
+const CONTRIBUTE_DOC =
+  "https://github.com/cardano-foundation/developer-portal/blob/staging/examples/templates/README.md";
 
-function filterTemplates(templates, selected, search) {
-  const term = search.trim().toLowerCase();
-  return templates.filter((t) => {
-    if (term && !`${t.title} ${t.description}`.toLowerCase().includes(term)) {
-      return false;
-    }
-    if (selected.frameworks.length && !selected.frameworks.includes(t.framework)) return false;
-    if (selected.sdks.length && !selected.sdks.includes(t.sdk)) return false;
-    if (selected.wallets.length && !selected.wallets.includes(t.wallet)) return false;
-    return true;
-  });
+// One fact about a template, as a badge. The label is for screen readers.
+function Fact({ label, value }) {
+  return (
+    <span className="badge badge--secondary">
+      <span className={directory.srOnly}>{label}: </span>
+      {value}
+    </span>
+  );
 }
 
+// One template. The title is the link and is stretched over the card, so the
+// link's name is the template's name alone. The scaffold command is on the
+// template's own page, next to what it needs before it runs.
 function TemplateCard({ template }) {
   return (
-    <div className={styles.card}>
-      <h2 className={styles.cardTitle}>
-        <Link className={styles.cardTitleLink} to={`/templates/${template.slug}`}>
+    <article className={clsx(browse.card, styles.card)}>
+      <h2 className={styles.title}>
+        <Link to={`/templates/${template.slug}/`} className={styles.link}>
           {template.title}
         </Link>
       </h2>
-      <p className={styles.cardDescription}>{template.description}</p>
-      <ChipRow label="Framework" ids={[template.framework]} taxonomy={Frameworks} />
-      <ChipRow label="SDK" ids={[template.sdk]} taxonomy={Sdks} />
-      <ChipRow label="Wallet" ids={[template.wallet]} taxonomy={Wallets} />
-    </div>
+      <p className={styles.description}>{template.description}</p>
+      <div className={styles.facts}>
+        <Fact label="Framework" value={Frameworks[template.framework].label} />
+        <Fact label="SDK" value={Sdks[template.sdk].label} />
+        <Fact label="Wallet" value={Wallets[template.wallet].label} />
+      </div>
+    </article>
   );
 }
 
 export default function Templates() {
-  const [search, setSearch] = useState("");
-  const { selected, toggle, activeCount, clearAll } = useFacetSelection([
-    "frameworks",
-    "sdks",
-    "wallets",
-  ]);
-
-  const filtered = useMemo(
-    () => filterTemplates(SortedTemplates, selected, search),
-    [selected, search]
-  );
-
   return (
     <Layout title={TITLE} description={DESCRIPTION}>
       <Head>
@@ -80,104 +67,39 @@ export default function Templates() {
         <meta property="og:description" content={DESCRIPTION} />
       </Head>
       <PageMetadata image={ogCards.templates} />
-      <TemplatesHero
-        title={TITLE}
-        description={HERO_DESCRIPTION}
-        meta={
-          <span className={heroStyles.metaText}>
-            {SortedTemplates.length}{" "}
-            {SortedTemplates.length === 1 ? "template" : "templates"}
-          </span>
-        }
-      />
-      <main className={clsx("container", styles.page)}>
-        <div className={styles.layout}>
-          <aside className={styles.sidebar} aria-label="Filter templates">
-            <div className={styles.sidebarHeader}>
-              <h2 className={styles.sidebarTitle}>Filter templates</h2>
-              {activeCount > 0 && (
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className={styles.clearButton}
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-            <input
-              className={styles.searchInput}
-              placeholder="Search templates..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              aria-label="Search templates"
-            />
-            <a
-              className={clsx("button button--primary button--block", styles.contributeButton)}
-              href="https://github.com/cardano-foundation/developer-portal/blob/staging/examples/templates/README.md"
-              {...EXTERNAL_LINK_PROPS}
-            >
-              Contribute a template
-              <ExternalArrow />
-            </a>
-            <FilterSection
-              heading="Frameworks"
-              list={FrameworkList}
-              taxonomy={Frameworks}
-              selected={selected.frameworks}
-              onToggle={toggle("frameworks")}
-            />
-            <FilterSection
-              heading="SDKs"
-              list={SdkList}
-              taxonomy={Sdks}
-              selected={selected.sdks}
-              onToggle={toggle("sdks")}
-            />
-            <FilterSection
-              heading="Wallet connection"
-              list={WalletList}
-              taxonomy={Wallets}
-              selected={selected.wallets}
-              onToggle={toggle("wallets")}
-            />
-          </aside>
-
-          <section className={styles.results}>
-            {/* The band already carries the total, so this only earns its
-                place once it differs from it. Same rule as the contracts
-                page. */}
-            {(activeCount > 0 || search.trim().length > 0) && (
-              <div className={styles.resultsHeader}>
-                <span className={styles.resultsCount}>
-                  {filtered.length}{" "}
-                  {filtered.length === 1 ? "template" : "templates"}
-                </span>
-              </div>
-            )}
-            {filtered.length === 0 ? (
-              <div className={styles.empty}>
-                <p>No templates match these filters.</p>
-                {activeCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={clearAll}
-                    className="button button--outline button--primary"
-                  >
-                    Clear filters
-                  </button>
-                )}
-              </div>
-            ) : (
-              <ul className={styles.grid}>
-                {filtered.map((template) => (
-                  <li key={template.slug}>
-                    <TemplateCard template={template} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+      {/* The hero carries the page's h1, so it sits inside the main landmark
+          with everything else. It keeps its own width: the band is shared
+          with the Contracts tab and must not move across the switch. */}
+      <main>
+        <TemplatesHero
+          title={TITLE}
+          description={HERO_DESCRIPTION}
+          meta={
+            <span className={heroStyles.metaText}>
+              {SortedTemplates.length}{" "}
+              {SortedTemplates.length === 1 ? "template" : "templates"}
+            </span>
+          }
+        />
+        <div className={directory.page}>
+          <div className={clsx("container", styles.templates)}>
+            <p className={styles.note}>
+              Each template lives in the portal repository, where CI builds it on every change to it
+              and once a week.
+            </p>
+            <ul className={styles.grid}>
+              {SortedTemplates.map((template) => (
+                <li key={template.slug}>
+                  <TemplateCard template={template} />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <PageCTA
+            title="Built a template others can scaffold?"
+            description="Add it to the portal repository. The guide lists what a template needs."
+            buttons={[{ href: CONTRIBUTE_DOC, label: "Contribute a template" }]}
+          />
         </div>
       </main>
     </Layout>

@@ -11,9 +11,12 @@ import {
   OnchainLangs,
   OffchainLangs,
   Categories,
+  Kinds,
   OnchainList,
   OffchainList,
   CategoryList,
+  KindList,
+  DEFAULT_KIND,
 } from "./contracts/tags";
 import { ensureContractValid } from "./contracts/validation";
 
@@ -25,7 +28,7 @@ function sortContracts() {
 // Validate all contracts at build time.
 Contracts.forEach(ensureContractValid);
 
-// repoUrl is each card's React key; enforce uniqueness at build so a duplicate
+// repoUrl is each contract's React key; enforce uniqueness at build so a duplicate
 // (the same codebase listed twice) fails loudly instead of silently.
 const repoUrls = Contracts.map((c) => c.repoUrl);
 const duplicateRepoUrl = repoUrls.find((url, i) => repoUrls.indexOf(url) !== i);
@@ -37,11 +40,13 @@ if (duplicateRepoUrl) {
 
 export const SortedContracts = sortContracts();
 export {
-  Contracts,
   OnchainLangs,
   OffchainLangs,
   Categories,
+  Kinds,
   OnchainList,
   OffchainList,
   CategoryList,
+  KindList,
+  DEFAULT_KIND,
 };

@@ -1,0 +1,249 @@
+{
+  "limits": {
+    "mem": 16500000,
+    "cpu": 10000000000,
+    "size": 16384
+  },
+  "versions": {
+    "naive": {
+      "scriptSize": 225,
+      "sizes": {
+        "1": {
+          "claim": {
+            "mem": 25966,
+            "cpu": 7963591,
+            "size": 723,
+            "fee": 189266,
+            "fits": true
+          },
+          "lock": {
+            "size": 311,
+            "fee": 169065,
+            "minimumAda": 1043020
+          },
+          "datumSize": 36,
+          "proofSteps": 0,
+          "proofSize": 0
+        },
+        "5": {
+          "claim": {
+            "mem": 38486,
+            "cpu": 11575803,
+            "size": 723,
+            "fee": 190249,
+            "fits": true
+          },
+          "lock": {
+            "size": 431,
+            "fee": 174345,
+            "minimumAda": 1560220
+          },
+          "datumSize": 156,
+          "proofSteps": 0,
+          "proofSize": 0
+        },
+        "10": {
+          "claim": {
+            "mem": 54136,
+            "cpu": 16091068,
+            "size": 723,
+            "fee": 191477,
+            "fits": true
+          },
+          "lock": {
+            "size": 582,
+            "fee": 180989,
+            "minimumAda": 2211030
+          },
+          "datumSize": 306,
+          "proofSteps": 0,
+          "proofSize": 0
+        },
+        "20": {
+          "claim": {
+            "mem": 85436,
+            "cpu": 25121598,
+            "size": 725,
+            "fee": 194022,
+            "fits": true
+          },
+          "lock": {
+            "size": 882,
+            "fee": 194189,
+            "minimumAda": 3504030
+          },
+          "datumSize": 606,
+          "proofSteps": 0,
+          "proofSize": 0
+        },
+        "100": {
+          "claim": {
+            "mem": 335836,
+            "cpu": 97365838,
+            "size": 725,
+            "fee": 213679,
+            "fits": true
+          },
+          "lock": {
+            "size": 3282,
+            "fee": 299789,
+            "minimumAda": 13848030
+          },
+          "datumSize": 3006,
+          "proofSteps": 0,
+          "proofSize": 0
+        },
+        "256": {
+          "claim": {
+            "mem": 824116,
+            "cpu": 238242106,
+            "size": 725,
+            "fee": 252010,
+            "fits": true
+          },
+          "lock": {
+            "size": 7962,
+            "fee": 505709,
+            "minimumAda": 34018830
+          },
+          "datumSize": 7686,
+          "proofSteps": 0,
+          "proofSize": 0
+        }
+      }
+    },
+    "byHand": {
+      "scriptSize": 573,
+      "sizes": {
+        "1": {
+          "claim": {
+            "mem": 38204,
+            "cpu": 12262354,
+            "size": 1076,
+            "fee": 205814,
+            "fits": true
+          },
+          "lock": {
+            "size": 313,
+            "fee": 169153,
+            "minimumAda": 1051640
+          },
+          "datumSize": 38,
+          "proofSteps": 0,
+          "proofSize": 1
+        },
+        "5": {
+          "claim": {
+            "mem": 88418,
+            "cpu": 29126491,
+            "size": 1193,
+            "fee": 215075,
+            "fits": true
+          },
+          "lock": {
+            "size": 313,
+            "fee": 169153,
+            "minimumAda": 1051640
+          },
+          "datumSize": 38,
+          "proofSteps": 3,
+          "proofSize": 116
+        },
+        "10": {
+          "claim": {
+            "mem": 105156,
+            "cpu": 34747870,
+            "size": 1231,
+            "fee": 218118,
+            "fits": true
+          },
+          "lock": {
+            "size": 313,
+            "fee": 169153,
+            "minimumAda": 1051640
+          },
+          "datumSize": 38,
+          "proofSteps": 4,
+          "proofSize": 154
+        },
+        "20": {
+          "claim": {
+            "mem": 121894,
+            "cpu": 40369249,
+            "size": 1269,
+            "fee": 221161,
+            "fits": true
+          },
+          "lock": {
+            "size": 313,
+            "fee": 169153,
+            "minimumAda": 1051640
+          },
+          "datumSize": 38,
+          "proofSteps": 5,
+          "proofSize": 192
+        },
+        "100": {
+          "claim": {
+            "mem": 155370,
+            "cpu": 51612007,
+            "size": 1345,
+            "fee": 227248,
+            "fits": true
+          },
+          "lock": {
+            "size": 313,
+            "fee": 169153,
+            "minimumAda": 1051640
+          },
+          "datumSize": 38,
+          "proofSteps": 7,
+          "proofSize": 268
+        },
+        "256": {
+          "claim": {
+            "mem": 172108,
+            "cpu": 57233386,
+            "size": 1383,
+            "fee": 230291,
+            "fits": true
+          },
+          "lock": {
+            "size": 313,
+            "fee": 169153,
+            "minimumAda": 1051640
+          },
+          "datumSize": 38,
+          "proofSteps": 8,
+          "proofSize": 306
+        }
+      }
+    }
+  },
+  "listPublicationLimit": {
+    "members": 536,
+    "limitedBy": "size",
+    "lastSize": 16362,
+    "nextSize": 16392
+  },
+  "largeTree": {
+    "members": 65536,
+    "byHand": {
+      "claim": {
+        "mem": 306012,
+        "cpu": 102204418,
+        "size": 1687,
+        "fee": 254635,
+        "fits": true
+      },
+      "lock": {
+        "size": 313,
+        "fee": 169153,
+        "minimumAda": 1051640
+      },
+      "datumSize": 38,
+      "proofSteps": 16,
+      "proofSize": 610
+    }
+  }
+}

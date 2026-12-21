@@ -1,9 +1,9 @@
 // ============================================================================
 // Templates taxonomy
 // ============================================================================
-// A template is filtered by three facets: the Framework, the SDK, and the
-// Wallet integration. Mirrors the filter groups on comparable template
-// galleries, written in plain developer terms.
+// A template is described by three facts: the Framework, the SDK, and the
+// Wallet integration, written in plain developer terms. The gallery shows
+// them on each card and the detail page.
 // ============================================================================
 
 // Frontend framework the template is built on (exactly one).

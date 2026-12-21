@@ -327,5 +327,5 @@ For production-grade, open-source references of these patterns, see [Anastasia L
 - [Connect a wallet](/docs/developers/curriculum/dapps/connect-a-wallet): let users interact with your protocol from the browser
 - [Oracles](/docs/developers/curriculum/dapps/oracles/overview): the price-feed infrastructure DeFi depends on
 - [Smart contract security](/docs/developers/curriculum/smart-contracts/security): the attack classes (double satisfaction, contention) that hit DeFi hardest
-- [Contract library](/templates/contracts): escrow, swap, and production-grade dApp implementations
+- [Contract library](/contracts): escrow, swap, and production-grade dApp implementations
 - [Ship to Production](/docs/developers/curriculum/production/overview): infrastructure, reliability, and the scaling patterns a live protocol needs

@@ -1,7 +1,7 @@
 import React, { useCallback } from "react";
 import { useHistory, useLocation } from "@docusaurus/router";
 
-import styles from "./styles.module.css";
+import SortSelect from "@site/src/components/browse/SortSelect";
 
 export const SortQueryStringKey = "sort";
 
@@ -36,32 +36,17 @@ export default function ToolSort() {
   const current = readSortOption(location.search);
 
   const handleChange = useCallback(
-    (e) => {
+    (value) => {
       const next = new URLSearchParams(location.search);
-      if (e.target.value === DEFAULT_SORT) {
+      if (value === DEFAULT_SORT) {
         next.delete(SortQueryStringKey);
       } else {
-        next.set(SortQueryStringKey, e.target.value);
+        next.set(SortQueryStringKey, value);
       }
       history.replace({ ...location, search: next.toString() });
     },
     [location, history]
   );
 
-  return (
-    <label className={styles.sortLabel}>
-      <span className={styles.sortLabelText}>Sort</span>
-      <select
-        className={styles.sortSelect}
-        value={current}
-        onChange={handleChange}
-      >
-        {SORT_OPTIONS.map((opt) => (
-          <option key={opt.id} value={opt.id}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  return <SortSelect options={SORT_OPTIONS} value={current} onChange={handleChange} />;
 }

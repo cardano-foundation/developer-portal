@@ -1,0 +1,92 @@
+/* The App starters list: one card per template, in the form of the Builder
+   Tools card. There is no filter sidebar, because the list is a handful of
+   entries. */
+
+.templates {
+  container-type: inline-size;
+  padding-top: 2.5rem;
+  padding-bottom: 4rem;
+}
+
+.note {
+  margin: 0 0 1.5rem;
+  max-width: 44rem;
+  color: var(--site-color-text-muted);
+}
+
+/* Four across when there is room for it, so today's four sit on one row. */
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container (min-width: 35rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 80rem) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.card.card {
+  position: relative;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: var(--ifm-font-weight-semibold);
+  line-height: 1.3;
+}
+
+.link,
+.link:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole card is the target. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--site-radius-lg);
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--site-color-navy);
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] .link:focus-visible::after {
+  outline-color: var(--site-color-amber);
+}
+
+.description {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--site-color-text-muted);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+}

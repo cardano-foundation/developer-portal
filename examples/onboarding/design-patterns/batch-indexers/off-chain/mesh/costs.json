@@ -1,0 +1,249 @@
+{
+  "limits": {
+    "mem": 16500000,
+    "cpu": 10000000000,
+    "size": 16384
+  },
+  "whole": {
+    "perOrder": {
+      "batches": {
+        "1": {
+          "mem": 149564,
+          "cpu": 58682016,
+          "fee": 260466,
+          "size": 1990,
+          "fits": true
+        },
+        "5": {
+          "mem": 1000940,
+          "cpu": 400528220,
+          "fee": 371550,
+          "size": 2838,
+          "fits": true
+        },
+        "10": {
+          "mem": 2634680,
+          "cpu": 1068851790,
+          "fee": 560643,
+          "size": 3898,
+          "fits": true
+        },
+        "20": {
+          "mem": 7800560,
+          "cpu": 3208884980,
+          "fee": 1106290,
+          "size": 6018,
+          "fits": true
+        }
+      },
+      "largestBatch": 31,
+      "limitedBy": "mem"
+    },
+    "byHand": {
+      "batches": {
+        "1": {
+          "mem": 212853,
+          "cpu": 80441277,
+          "fee": 303923,
+          "size": 2859,
+          "fits": true
+        },
+        "5": {
+          "mem": 821369,
+          "cpu": 309437923,
+          "fee": 392329,
+          "size": 3695,
+          "fits": true
+        },
+        "10": {
+          "mem": 1651044,
+          "cpu": 616479288,
+          "fee": 508495,
+          "size": 4744,
+          "fits": true
+        },
+        "20": {
+          "mem": 3540494,
+          "cpu": 1299880543,
+          "fee": 759629,
+          "size": 6854,
+          "fits": true
+        }
+      },
+      "largestBatch": 64,
+      "limitedBy": "size"
+    },
+    "withLibrary": {
+      "batches": {
+        "1": {
+          "mem": 245561,
+          "cpu": 90636736,
+          "fee": 318997,
+          "size": 3142,
+          "fits": true
+        },
+        "5": {
+          "mem": 989897,
+          "cpu": 362740092,
+          "fee": 418876,
+          "size": 3990,
+          "fits": true
+        },
+        "10": {
+          "mem": 2058377,
+          "cpu": 744460402,
+          "fee": 554909,
+          "size": 5055,
+          "fits": true
+        },
+        "20": {
+          "mem": 4655537,
+          "cpu": 1646538072,
+          "fee": 863525,
+          "size": 7185,
+          "fits": true
+        }
+      },
+      "largestBatch": 50,
+      "limitedBy": "mem"
+    },
+    "mixedByHand": {
+      "batches": {
+        "1": {
+          "mem": 235107,
+          "cpu": 88711013,
+          "fee": 333083,
+          "size": 3479,
+          "fits": true
+        },
+        "5": {
+          "mem": 912175,
+          "cpu": 343741323,
+          "fee": 427322,
+          "size": 4315,
+          "fits": true
+        },
+        "10": {
+          "mem": 1827540,
+          "cpu": 683324768,
+          "fee": 550866,
+          "size": 5366,
+          "fits": true
+        },
+        "20": {
+          "mem": 3888370,
+          "cpu": 1431810183,
+          "fee": 816582,
+          "size": 7476,
+          "fits": true
+        }
+      },
+      "largestBatch": 61,
+      "limitedBy": "size"
+    },
+    "mixedLibrary": {
+      "batches": {
+        "1": {
+          "mem": 306829,
+          "cpu": 111132838,
+          "fee": 366074,
+          "size": 4098,
+          "fits": true
+        },
+        "5": {
+          "mem": 1315645,
+          "cpu": 475195992,
+          "fee": 494532,
+          "size": 5098,
+          "fits": true
+        },
+        "10": {
+          "mem": 2783755,
+          "cpu": 992661607,
+          "fee": 671551,
+          "size": 6348,
+          "fits": true
+        },
+        "20": {
+          "mem": 6410275,
+          "cpu": 2235548412,
+          "fee": 1080413,
+          "size": 8848,
+          "fits": true
+        }
+      },
+      "largestBatch": 40,
+      "limitedBy": "mem"
+    }
+  },
+  "mixed": {
+    "mixedByHand": {
+      "batches": {
+        "1": {
+          "mem": 235107,
+          "cpu": 88711013,
+          "fee": 333083,
+          "size": 3479,
+          "fits": true
+        },
+        "5": {
+          "mem": 1034719,
+          "cpu": 393846657,
+          "fee": 452789,
+          "size": 4651,
+          "fits": true
+        },
+        "10": {
+          "mem": 2133900,
+          "cpu": 808588103,
+          "fee": 614535,
+          "size": 6206,
+          "fits": true
+        },
+        "20": {
+          "mem": 4501090,
+          "cpu": 1682336853,
+          "fee": 944183,
+          "size": 9162,
+          "fits": true
+        }
+      },
+      "largestBatch": 44,
+      "limitedBy": "size"
+    },
+    "mixedLibrary": {
+      "batches": {
+        "1": {
+          "mem": 306829,
+          "cpu": 111132838,
+          "fee": 366074,
+          "size": 4098,
+          "fits": true
+        },
+        "5": {
+          "mem": 1481569,
+          "cpu": 538809701,
+          "fee": 523476,
+          "size": 5434,
+          "fits": true
+        },
+        "10": {
+          "mem": 3298275,
+          "cpu": 1181733907,
+          "fee": 751831,
+          "size": 7188,
+          "fits": true
+        },
+        "20": {
+          "mem": 7822815,
+          "cpu": 2729223887,
+          "fee": 1271695,
+          "size": 10534,
+          "fits": true
+        }
+      },
+      "largestBatch": 34,
+      "limitedBy": "mem"
+    }
+  }
+}

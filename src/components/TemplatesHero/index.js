@@ -6,7 +6,7 @@ import TemplatesTabs from "@site/src/components/TemplatesTabs";
 
 import styles from "./styles.module.css";
 
-// The band shared by /templates and /templates/contracts.
+// The band shared by /templates and /contracts.
 //
 // The two routes are one tabbed surface, so the band has to keep the same
 // height across the switch or it grows and shrinks under the tabs. Reserving

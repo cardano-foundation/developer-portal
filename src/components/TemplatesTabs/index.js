@@ -6,8 +6,8 @@ import clsx from "clsx";
 import styles from "./styles.module.css";
 
 const TABS = [
+  { label: "Contracts", to: "/contracts" },
   { label: "App starters", to: "/templates" },
-  { label: "Contracts", to: "/templates/contracts" },
 ];
 
 // Normalize a pathname to compare against a tab target, ignoring trailing
@@ -21,10 +21,8 @@ function pathEndsWith(pathname, target) {
 export default function TemplatesTabs() {
   const { pathname } = useLocation();
 
-  // Order matters: the contracts route is more specific, so check it first.
-  const activeTo = pathEndsWith(pathname, "/templates/contracts")
-    ? "/templates/contracts"
-    : "/templates";
+  // Every other page that shows these tabs is under /templates.
+  const activeTo = pathEndsWith(pathname, "/contracts") ? "/contracts" : "/templates";
 
   return (
     <nav className={styles.tabs} aria-label="Templates sections">

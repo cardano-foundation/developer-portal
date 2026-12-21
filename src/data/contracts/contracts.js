@@ -1,15 +1,15 @@
 // ============================================================================
-// Reference smart contracts surfaced at /templates/contracts
+// Reference smart contracts surfaced at /contracts
 // ============================================================================
 // Each entry is one codebase for a use case. When a use case has independent
-// codebases (e.g. the CF monitoring escrow and MeshJS's escrow), each is its own
-// entry; the card tells them apart with a "via <source>" label naming the
-// source it was aggregated from (see SOURCES in sources.js). Append an entry to
+// codebases (e.g. an escrow in the Cardano Foundation collection and one in
+// MeshJS), each is its own entry; the page shows them together under one use
+// case, each under its repository's name. Append an entry to
 // add a contract. Validation runs at build (this file -> validation.js) and
 // fail-fasts on bad fields.
 // Full contributor guide + provenance: src/data/contracts/README.md.
 //
-// Most entries mirror the Cardano Foundation monitoring repo (MONITORING_BASE
+// Most entries mirror the Cardano Foundation cardano-templates repo (MONITORING_BASE
 // below); a chip means that implementation exists at the entry's repoUrl, not
 // that it currently passes CI.
 //
@@ -21,11 +21,13 @@
 //   offchain     array of ids from OffchainLangs (tags.js); may be empty
 //   repoUrl      (required) the single canonical link for this codebase
 //   source       (optional) which listed collection we aggregated this from: an
-//                  id from SOURCES in ./sources.js (monitoring, anastasia,
-//                  awesomeAiken, meshjs). Omit for a standalone contract not from a
-//                  listed source; it is then credited by its repo owner. Distinct
+//                  id from SOURCES in ./sources.js (monitoring, meshjs,
+//                  anastasia, inputOutput, awesomeAiken). Omit for a standalone contract not from a
+//                  listed source; it then counts under "Other". Distinct
 //                  from repoUrl: source = where we found it, repoUrl = its own code.
-//   reference    (optional) boolean; a written reference with no published code
+//   kind         (optional) an id from Kinds (tags.js). Omit for an example
+//                  written to be read and copied. Set "dapp" for the published
+//                  contract code of a running application.
 // ============================================================================
 
 // Repo roots for the two sources we mirror in bulk. Each entry below appends its
@@ -33,9 +35,13 @@
 // place and only the folder varies. Same repos as the monitoring/meshjs urls in
 // sources.js, just pointed at the per-contract level.
 const MONITORING_BASE =
-  "https://github.com/cardano-foundation/cardano-template-and-ecosystem-monitoring/tree/main";
+  "https://github.com/cardano-foundation/cardano-templates/tree/main";
 const MESH_CONTRACT_BASE =
   "https://github.com/MeshJS/mesh/tree/main/packages/mesh-contract/src";
+// The Input Output library keeps validators, off-chain code and docs in
+// separate folders, so each entry links to the contract's usage guide, which
+// links to all of them.
+const IO_DOCS_BASE = "https://github.com/input-output-hk/contracts-library/blob/main/docs";
 
 export const Contracts = [
   {
@@ -334,6 +340,67 @@ export const Contracts = [
     source: "anastasia",
     repoUrl: "https://github.com/Anastasia-Labs/payment-subscription",
   },
+  // Input Output contracts library
+  {
+    title: "Linear vesting",
+    description:
+      "Lock assets for a beneficiary and release them continuously between a start and an end time. The locker can recover what is left unclaimed after a recovery time.",
+    category: "payments",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/vesting/usage.md`,
+  },
+  {
+    title: "DAO",
+    description:
+      "Token holders stake, propose and vote by stake weight, and the winning option's script runs if it meets the threshold.",
+    category: "governance",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/dao/usage.md`,
+  },
+  {
+    title: "Settings",
+    description:
+      "Keep another protocol's settings in one UTxO and change them through a proposal that waits out a delay before it is applied.",
+    category: "access",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/settings/usage.md`,
+  },
+  {
+    title: "Smart wallet",
+    description:
+      "Hold funds behind an M-of-N signature floor plus pluggable scripts for rules such as spending limits, time locks and recipient allow-lists.",
+    category: "access",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/smart-wallet/usage.md`,
+  },
+  {
+    title: "Event-triggered assets",
+    description:
+      "A tokenized bond on CIP-113. A deposit into a vault mints a certificate that claims one coupon token per scheduled step and the principal at maturity.",
+    category: "tokens",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/event-triggered-assets/usage.md`,
+  },
+  {
+    title: "Upgradeability",
+    description:
+      "Two ways to change a deployed protocol: users move their own UTxOs to new code, or a forwarding validator runs the logic a governed registry points to.",
+    category: "access",
+    onchain: ["aiken"],
+    offchain: ["meshjs", "tx3"],
+    source: "inputOutput",
+    repoUrl: `${IO_DOCS_BASE}/upgradeability/usage.md`,
+  },
   // awesome-aiken: production dApps from github.com/aiken-lang/awesome-aiken,
   // referenced on the on-chain Aiken side (no off-chain chip). source is set
   // explicitly because these repos are not one of the auto-detected catalogs.
@@ -344,6 +411,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/SundaeSwap-finance/sundae-contracts",
   },
   {
@@ -353,6 +421,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/minswap/minswap-dex-v2",
   },
   {
@@ -362,6 +431,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/minswap/minswap-stableswap",
   },
   {
@@ -371,6 +441,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/SundaeSwap-finance/sundae-yield-v2/tree/main/contracts/freezer",
   },
   {
@@ -380,6 +451,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/jpg-store/contracts-v3",
   },
   {
@@ -390,6 +462,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/spacebudz/nebula/tree/main/contract/src/nebula",
   },
   {
@@ -400,6 +473,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/PaimaStudios/projected-nft-whirlpool/tree/main/cardano",
   },
   {
@@ -409,6 +483,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/logical-mechanism/Seedelf-Wallet/tree/main/seedelf-contracts",
   },
   {
@@ -418,6 +493,7 @@ export const Contracts = [
     onchain: ["aiken"],
     offchain: [],
     source: "awesomeAiken",
+    kind: "dapp",
     repoUrl: "https://github.com/encryptedcoins/encoins-core-aiken",
   },
   {

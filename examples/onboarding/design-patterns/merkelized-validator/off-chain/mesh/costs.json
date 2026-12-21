@@ -1,0 +1,688 @@
+{
+  "limits": {
+    "mem": 16500000,
+    "cpu": 10000000000,
+    "size": 16384,
+    "referenceBytes": 204800
+  },
+  "policySize": 96,
+  "versions": {
+    "naive": {
+      "setup": {
+        "modules": {
+          "root": {
+            "scriptSize": 8618,
+            "txSize": 8925,
+            "fee": 548081,
+            "minimumAda": 38169360,
+            "fits": true
+          }
+        },
+        "totalScriptSize": 8618,
+        "totalPublicationFee": 548081,
+        "totalMinimumAda": 38169360,
+        "registrationFee": 0,
+        "stakeDeposits": 0
+      },
+      "sources": {
+        "inline": {
+          "purchase": {
+            "1": {
+              "mem": 811986,
+              "cpu": 261078859,
+              "size": 9211,
+              "fee": 626341,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "5": {
+              "mem": 4078278,
+              "cpu": 1310657261,
+              "size": 9895,
+              "fee": 920577,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "10": {
+              "mem": 8193410,
+              "cpu": 2632110205,
+              "size": 10750,
+              "fee": 1290916,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "20": {
+              "mem": 16525220,
+              "cpu": 5305041410,
+              "size": 12460,
+              "fee": 2039620,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": false
+            }
+          },
+          "cancel": {
+            "1": {
+              "mem": 29118,
+              "cpu": 8995338,
+              "size": 9092,
+              "fee": 557758,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "5": {
+              "mem": 145590,
+              "cpu": 44976690,
+              "size": 9300,
+              "fee": 576225,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "10": {
+              "mem": 291180,
+              "cpu": 89953380,
+              "size": 9560,
+              "fee": 599308,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "20": {
+              "mem": 582360,
+              "cpu": 179906760,
+              "size": 10080,
+              "fee": 645475,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            }
+          },
+          "largestPurchase": {
+            "count": 19,
+            "limitedBy": "mem"
+          }
+        },
+        "reference": {
+          "purchase": {
+            "1": {
+              "mem": 811986,
+              "cpu": 261078859,
+              "size": 626,
+              "fee": 377946,
+              "referenceBytes": 8618,
+              "referenceFee": 129270,
+              "fits": true
+            },
+            "5": {
+              "mem": 4078278,
+              "cpu": 1310657261,
+              "size": 1310,
+              "fee": 672182,
+              "referenceBytes": 8618,
+              "referenceFee": 129270,
+              "fits": true
+            },
+            "10": {
+              "mem": 8193410,
+              "cpu": 2632110205,
+              "size": 2165,
+              "fee": 1042521,
+              "referenceBytes": 8618,
+              "referenceFee": 129270,
+              "fits": true
+            },
+            "20": {
+              "mem": 16525220,
+              "cpu": 5305041410,
+              "size": 3875,
+              "fee": 1791225,
+              "referenceBytes": 8618,
+              "referenceFee": 129270,
+              "fits": false
+            }
+          },
+          "cancel": {
+            "1": {
+              "mem": 29118,
+              "cpu": 8995338,
+              "size": 507,
+              "fee": 309363,
+              "referenceBytes": 8618,
+              "referenceFee": 129270,
+              "fits": true
+            },
+            "5": {
+              "mem": 145590,
+              "cpu": 44976690,
+              "size": 715,
+              "fee": 327830,
+              "referenceBytes": 8618,
+              "referenceFee": 129270,
+              "fits": true
+            },
+            "10": {
+              "mem": 291180,
+              "cpu": 89953380,
+              "size": 975,
+              "fee": 350913,
+              "referenceBytes": 8618,
+              "referenceFee": 129270,
+              "fits": true
+            },
+            "20": {
+              "mem": 582360,
+              "cpu": 179906760,
+              "size": 1495,
+              "fee": 397080,
+              "referenceBytes": 8618,
+              "referenceFee": 129270,
+              "fits": true
+            }
+          },
+          "largestPurchase": {
+            "count": 19,
+            "limitedBy": "mem"
+          }
+        }
+      }
+    },
+    "byHand": {
+      "setup": {
+        "modules": {
+          "root": {
+            "scriptSize": 1433,
+            "txSize": 1740,
+            "fee": 231941,
+            "minimumAda": 7202010,
+            "fits": true
+          },
+          "quote": {
+            "scriptSize": 4667,
+            "txSize": 4974,
+            "fee": 374237,
+            "minimumAda": 21140550,
+            "fits": true
+          },
+          "code": {
+            "scriptSize": 3625,
+            "txSize": 3932,
+            "fee": 328389,
+            "minimumAda": 16649530,
+            "fits": true
+          }
+        },
+        "totalScriptSize": 9725,
+        "totalPublicationFee": 934567,
+        "totalMinimumAda": 44992090,
+        "registrationFee": 307177,
+        "stakeDeposits": 4000000
+      },
+      "sources": {
+        "inline": {
+          "purchase": {
+            "1": {
+              "mem": 921220,
+              "cpu": 305835573,
+              "size": 10506,
+              "fee": 692851,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "5": {
+              "mem": 1522980,
+              "cpu": 530162839,
+              "size": 11190,
+              "fee": 773842,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "10": {
+              "mem": 2432007,
+              "cpu": 856790763,
+              "size": 12045,
+              "fee": 887463,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "20": {
+              "mem": 4766807,
+              "cpu": 1662534928,
+              "size": 13755,
+              "fee": 1155515,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            }
+          },
+          "cancel": {
+            "1": {
+              "mem": 28818,
+              "cpu": 8935756,
+              "size": 1907,
+              "fee": 241597,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "5": {
+              "mem": 144090,
+              "cpu": 44678780,
+              "size": 2115,
+              "fee": 259977,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "10": {
+              "mem": 288180,
+              "cpu": 89357560,
+              "size": 2375,
+              "fee": 282952,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "20": {
+              "mem": 576360,
+              "cpu": 178715120,
+              "size": 2895,
+              "fee": 328903,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            }
+          },
+          "largestPurchase": {
+            "count": 34,
+            "limitedBy": "size"
+          }
+        },
+        "reference": {
+          "purchase": {
+            "1": {
+              "mem": 921220,
+              "cpu": 305835573,
+              "size": 880,
+              "fee": 415407,
+              "referenceBytes": 9725,
+              "referenceFee": 145875,
+              "fits": true
+            },
+            "5": {
+              "mem": 1522980,
+              "cpu": 530162839,
+              "size": 1564,
+              "fee": 496398,
+              "referenceBytes": 9725,
+              "referenceFee": 145875,
+              "fits": true
+            },
+            "10": {
+              "mem": 2432007,
+              "cpu": 856790763,
+              "size": 2419,
+              "fee": 610019,
+              "referenceBytes": 9725,
+              "referenceFee": 145875,
+              "fits": true
+            },
+            "20": {
+              "mem": 4766807,
+              "cpu": 1662534928,
+              "size": 4129,
+              "fee": 878071,
+              "referenceBytes": 9725,
+              "referenceFee": 145875,
+              "fits": true
+            }
+          },
+          "cancel": {
+            "1": {
+              "mem": 28818,
+              "cpu": 8935756,
+              "size": 507,
+              "fee": 201567,
+              "referenceBytes": 1433,
+              "referenceFee": 21495,
+              "fits": true
+            },
+            "5": {
+              "mem": 144090,
+              "cpu": 44678780,
+              "size": 715,
+              "fee": 219947,
+              "referenceBytes": 1433,
+              "referenceFee": 21495,
+              "fits": true
+            },
+            "10": {
+              "mem": 288180,
+              "cpu": 89357560,
+              "size": 975,
+              "fee": 242922,
+              "referenceBytes": 1433,
+              "referenceFee": 21495,
+              "fits": true
+            },
+            "20": {
+              "mem": 576360,
+              "cpu": 178715120,
+              "size": 1495,
+              "fee": 288873,
+              "referenceBytes": 1433,
+              "referenceFee": 21495,
+              "fits": true
+            }
+          },
+          "largestPurchase": {
+            "count": 51,
+            "limitedBy": "mem"
+          }
+        }
+      }
+    },
+    "withLibrary": {
+      "setup": {
+        "modules": {
+          "root": {
+            "scriptSize": 1461,
+            "txSize": 1768,
+            "fee": 233173,
+            "minimumAda": 7322690,
+            "fits": true
+          },
+          "quote": {
+            "scriptSize": 4668,
+            "txSize": 4975,
+            "fee": 374281,
+            "minimumAda": 21144860,
+            "fits": true
+          },
+          "code": {
+            "scriptSize": 3625,
+            "txSize": 3932,
+            "fee": 328389,
+            "minimumAda": 16649530,
+            "fits": true
+          }
+        },
+        "totalScriptSize": 9754,
+        "totalPublicationFee": 935843,
+        "totalMinimumAda": 45117080,
+        "registrationFee": 307192,
+        "stakeDeposits": 4000000
+      },
+      "sources": {
+        "inline": {
+          "purchase": {
+            "1": {
+              "mem": 934218,
+              "cpu": 310311530,
+              "size": 10535,
+              "fee": 695199,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "5": {
+              "mem": 1678466,
+              "cpu": 580632424,
+              "size": 11219,
+              "fee": 787729,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "10": {
+              "mem": 2965043,
+              "cpu": 1025879213,
+              "size": 12074,
+              "fee": 931686,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "20": {
+              "mem": 6719743,
+              "cpu": 2272617208,
+              "size": 13784,
+              "fee": 1313462,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            }
+          },
+          "cancel": {
+            "1": {
+              "mem": 28818,
+              "cpu": 8935756,
+              "size": 1935,
+              "fee": 242829,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "5": {
+              "mem": 144090,
+              "cpu": 44678780,
+              "size": 2143,
+              "fee": 261209,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "10": {
+              "mem": 288180,
+              "cpu": 89357560,
+              "size": 2403,
+              "fee": 284184,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            },
+            "20": {
+              "mem": 576360,
+              "cpu": 178715120,
+              "size": 2923,
+              "fee": 330135,
+              "referenceBytes": 0,
+              "referenceFee": 0,
+              "fits": true
+            }
+          },
+          "largestPurchase": {
+            "count": 34,
+            "limitedBy": "size"
+          }
+        },
+        "reference": {
+          "purchase": {
+            "1": {
+              "mem": 934218,
+              "cpu": 310311530,
+              "size": 880,
+              "fee": 416914,
+              "referenceBytes": 9754,
+              "referenceFee": 146310,
+              "fits": true
+            },
+            "5": {
+              "mem": 1678466,
+              "cpu": 580632424,
+              "size": 1564,
+              "fee": 509444,
+              "referenceBytes": 9754,
+              "referenceFee": 146310,
+              "fits": true
+            },
+            "10": {
+              "mem": 2965043,
+              "cpu": 1025879213,
+              "size": 2419,
+              "fee": 653401,
+              "referenceBytes": 9754,
+              "referenceFee": 146310,
+              "fits": true
+            },
+            "20": {
+              "mem": 6719743,
+              "cpu": 2272617208,
+              "size": 4129,
+              "fee": 1035177,
+              "referenceBytes": 9754,
+              "referenceFee": 146310,
+              "fits": true
+            }
+          },
+          "cancel": {
+            "1": {
+              "mem": 28818,
+              "cpu": 8935756,
+              "size": 507,
+              "fee": 201987,
+              "referenceBytes": 1461,
+              "referenceFee": 21915,
+              "fits": true
+            },
+            "5": {
+              "mem": 144090,
+              "cpu": 44678780,
+              "size": 715,
+              "fee": 220367,
+              "referenceBytes": 1461,
+              "referenceFee": 21915,
+              "fits": true
+            },
+            "10": {
+              "mem": 288180,
+              "cpu": 89357560,
+              "size": 975,
+              "fee": 243342,
+              "referenceBytes": 1461,
+              "referenceFee": 21915,
+              "fits": true
+            },
+            "20": {
+              "mem": 576360,
+              "cpu": 178715120,
+              "size": 1495,
+              "fee": 289293,
+              "referenceBytes": 1461,
+              "referenceFee": 21915,
+              "fits": true
+            }
+          },
+          "largestPurchase": {
+            "count": 36,
+            "limitedBy": "mem"
+          }
+        }
+      }
+    }
+  },
+  "wide": {
+    "policySize": 256,
+    "naive": {
+      "modules": {
+        "root": {
+          "scriptSize": 20987,
+          "txSize": null,
+          "fee": null,
+          "minimumAda": 91479750,
+          "fits": false
+        }
+      },
+      "totalScriptSize": 20987,
+      "totalPublicationFee": 0,
+      "totalMinimumAda": 91479750,
+      "registrationFee": 0,
+      "stakeDeposits": 0
+    },
+    "byHand": {
+      "modules": {
+        "root": {
+          "scriptSize": 1433,
+          "txSize": 1740,
+          "fee": 231941,
+          "minimumAda": 7202010,
+          "fits": true
+        },
+        "quote": {
+          "scriptSize": 11574,
+          "txSize": 11881,
+          "fee": 678145,
+          "minimumAda": 50909720,
+          "fits": true
+        },
+        "code": {
+          "scriptSize": 9087,
+          "txSize": 9394,
+          "fee": 568717,
+          "minimumAda": 40190750,
+          "fits": true
+        }
+      },
+      "totalScriptSize": 22094,
+      "totalPublicationFee": 1478803,
+      "totalMinimumAda": 98302480,
+      "registrationFee": 492712,
+      "stakeDeposits": 4000000
+    },
+    "withLibrary": {
+      "modules": {
+        "root": {
+          "scriptSize": 1461,
+          "txSize": 1768,
+          "fee": 233173,
+          "minimumAda": 7322690,
+          "fits": true
+        },
+        "quote": {
+          "scriptSize": 11575,
+          "txSize": 11882,
+          "fee": 678189,
+          "minimumAda": 50914030,
+          "fits": true
+        },
+        "code": {
+          "scriptSize": 9087,
+          "txSize": 9394,
+          "fee": 568717,
+          "minimumAda": 40190750,
+          "fits": true
+        }
+      },
+      "totalScriptSize": 22123,
+      "totalPublicationFee": 1480079,
+      "totalMinimumAda": 98427470,
+      "registrationFee": 492727,
+      "stakeDeposits": 4000000
+    },
+    "purchaseByHand": {
+      "mem": 2113540,
+      "cpu": 682269813,
+      "size": 880,
+      "fee": 696879,
+      "referenceBytes": 22094,
+      "referenceFee": 331410,
+      "fits": true
+    },
+    "purchaseWithLibrary": {
+      "mem": 2126538,
+      "cpu": 686745770,
+      "size": 880,
+      "fee": 698387,
+      "referenceBytes": 22123,
+      "referenceFee": 331845,
+      "fits": true
+    }
+  }
+}
