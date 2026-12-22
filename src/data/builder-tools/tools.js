@@ -1306,6 +1306,15 @@ export const BuilderTools = [
     category: "sdk",
     properties: ["typescript"],
   },
+  {
+    title: "node101",
+    description: "Hosted Cardano mainnet API that follows the Rosetta (Mesh) standard for reading blocks and balances and for constructing and submitting transactions. It is a paid service with keys enabled on request, and signing stays on the client.",
+    website: "https://node101.io/en/rpc/cardano",
+    docs: "https://node101.io/en/rpc/docs/network/cardano",
+    repository: null,
+    category: "api",
+    properties: ["rest"],
+  },
   // ============================================================================
   // ADD YOUR BUILDER TOOL ABOVE THIS LINE
   // Copy the template from the top of this file
