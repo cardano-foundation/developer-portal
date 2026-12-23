@@ -41,6 +41,7 @@ function adapt(tool) {
     website: tool.website,
     docs: tool.docs ?? null,
     repository: tool.repository ?? null,
+    openSource: tool.repository != null && tool.openSource !== false,
     slug: slugify(tool.title),
     category: tool.category,
     properties: tool.properties || [],

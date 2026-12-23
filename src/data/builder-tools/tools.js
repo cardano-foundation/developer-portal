@@ -30,6 +30,8 @@
  *    (cli/rest/graphql/sql/...). A service you only run or call carries no language.
  *  - Open source is encouraged: set `repository` to your public repo (it surfaces an
  *    "Open Source" badge + GitHub link). Hosted/closed services are welcome too, use null.
+ *  - openSource (optional): set it to false when the repository is public but has no open
+ *    source license. The page then links the repository without the badge.
  *  - Do NOT set maintainerPick (maintainers choose those).
  *  - screenshots (optional): up to 3 images of the tool in use, for tools with a UI or visual
  *    output. Put the files in static/img/tools/screenshots/ (.png, .jpg or .webp, max 500 KB) and
@@ -547,6 +549,7 @@ export const BuilderTools = [
     website: "https://github.com/Kirael12/cardano-node-audit",
     docs: "/docs/operators/deployment-scenarios/audit-your-node",
     repository: "https://github.com/Kirael12/cardano-node-audit",
+    openSource: false,
     category: "operations",
     properties: ["cli"],
   },
@@ -649,6 +652,7 @@ export const BuilderTools = [
     website: "https://sundae.fi/products/gastronomy",
     docs: "https://github.com/SundaeSwap-finance/gastronomy",
     repository: "https://github.com/SundaeSwap-finance/gastronomy",
+    openSource: false,
     category: "dev-env",
     properties: ["cli"],
     maintainerPick: true,
@@ -1263,6 +1267,7 @@ export const BuilderTools = [
     website: "https://github.com/HarmonicLabs/gerolamo",
     docs: "https://github.com/HarmonicLabs/gerolamo/blob/master/docs/RUNBOOK_PREPROD_NODE.md",
     repository: "https://github.com/HarmonicLabs/gerolamo",
+    openSource: false,
     category: "node",
     properties: ["blockfrost", "rest"],
   },

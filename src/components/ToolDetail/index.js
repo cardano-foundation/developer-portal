@@ -242,7 +242,7 @@ export default function ToolDetail({ slug, screenshotSizes = [] }) {
 
           <div className={styles.tagRow}>
             {tool.maintainerPick && <MaintainerPickBadge />}
-            {tool.repository && <span className="badge badge--secondary">Open Source</span>}
+            {tool.openSource && <span className="badge badge--secondary">Open Source</span>}
             <TagPill tag={tool.category} def={categoryDef} info />
             {tool.properties.map((p) => (
               <TagPill key={p} tag={p} def={Properties[p]} />
