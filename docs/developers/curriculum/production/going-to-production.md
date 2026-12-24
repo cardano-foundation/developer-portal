@@ -49,31 +49,46 @@ The most common production failure mode is a transaction rejected because an inp
 
 ### Harden your provider
 
-A single managed API is a single point of failure, and chatty code can hit its rate limits. Two patterns fix this, and both rest on the same idea: a **provider is a pluggable data source behind a common interface**, so you can stack or swap providers without touching transaction-building code.
+A single managed API is a single point of failure, and chatty code can hit its rate limits. Two patterns fix this, and both rest on the same idea: a **provider is a pluggable data source behind a common interface**, so you can swap providers without touching transaction-building code.
 
 - **Failover**: try the next provider when one errors, so a single outage doesn't take you down.
 - **Caching**: memoize slow-changing reads (protocol parameters, asset metadata) for a short window to cut redundant calls.
 
-How you get there differs by SDK: one ships failover as configuration, the other gives you a small interface to assemble it yourself.
+Neither SDK ships failover, so you write it once around your providers.
 
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
 
-Evolution has failover **built in**. Wrap your providers in a `MultiProvider` with a **priority** strategy (try them in order) or **round-robin** (spread load), and it switches automatically on a provider error, accumulating the failures for debugging:
+In Evolution, make one client per provider and move on to the next when a call throws:
 
 ```typescript
-// priority: try provider 1, fall through to 2 on error
-const strategy = {
-  type: "priority",
-  providers: [
-    { provider: blockfrost, priority: 1 },
-    { provider: koios, priority: 2 },
-  ],
+import { Client, mainnet } from "@evolution-sdk/evolution"
+
+const clients = [
+  Client.make(mainnet).withBlockfrost({
+    baseUrl: "https://cardano-mainnet.blockfrost-m1.dmtr.host",
+    projectId: process.env.BLOCKFROST_API_KEY!
+  }),
+  Client.make(mainnet).withKoios({
+    baseUrl: "https://api.koios.rest/api/v1"
+  })
+]
+
+// Failover: ask each provider in order, move on when one throws
+async function withFailover<T>(
+  call: (client: (typeof clients)[number]) => Promise<T>
+) {
+  const errors: unknown[] = []
+  for (const client of clients) {
+    try { return await call(client) } catch (error) { errors.push(error) }
+  }
+  throw new AggregateError(errors, "All providers failed")
 }
-// or spread requests evenly: { type: "round-robin", providers: [...] }
+
+const utxos = await withFailover((client) => client.getUtxos(address))
 ```
 
-See the [Evolution provider docs](https://intersectmbo.github.io/evolution-sdk/docs/providers/) for wiring `MultiProvider` into a client. Pointing at your own indexer or node beyond the four built-in providers is an advanced, internal path.
+Evolution's docs show the same idea as a [reusable class](https://intersectmbo.github.io/evolution-sdk/docs/providers/use-cases#multi-provider-fallback). Pointing at your own indexer or node beyond the four built-in providers is an advanced, internal path.
 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
