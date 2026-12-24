@@ -49,56 +49,83 @@ The most common production failure mode is a transaction rejected because an inp
 
 ### Harden your provider
 
-A single managed API is a single point of failure, and chatty code can hit its rate limits. Two patterns fix this, and both rest on the same idea: a **provider is a pluggable data source behind a common interface**, so you can stack or swap providers without touching transaction-building code.
+A single managed API is a single point of failure, and chatty code can hit its rate limits. Two patterns fix this, and both rest on the same idea: a **provider is a pluggable data source behind a common interface**, so you can swap providers without touching transaction-building code.
 
 - **Failover**: try the next provider when one errors, so a single outage doesn't take you down.
 - **Caching**: memoize slow-changing reads (protocol parameters, asset metadata) for a short window to cut redundant calls.
 
-How you get there differs by SDK: one ships failover as configuration, the other gives you a small interface to assemble it yourself.
+Neither SDK ships failover, so you write it once. This helper does the same work with each provider in turn until one succeeds:
+
+```typescript
+async function withFailover<P, T>(
+  providers: P[],
+  work: (provider: P) => Promise<T>,
+  timeoutMs = 15_000
+): Promise<T> {
+  const errors: unknown[] = []
+  for (const provider of providers) {
+    const timeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Provider timed out")), timeoutMs)
+    )
+    try { return await Promise.race([work(provider), timeout]) }
+    catch (error) { errors.push(error) }
+  }
+  throw new AggregateError(errors, "All providers failed")
+}
+```
+
+Wrap the whole build, not a single read, so everything in the transaction comes from the same provider:
 
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
 
-Evolution has failover **built in**. Wrap your providers in a `MultiProvider` with a **priority** strategy (try them in order) or **round-robin** (spread load), and it switches automatically on a provider error, accumulating the failures for debugging:
-
 ```typescript
-// priority: try provider 1, fall through to 2 on error
-const strategy = {
-  type: "priority",
-  providers: [
-    { provider: blockfrost, priority: 1 },
-    { provider: koios, priority: 2 },
-  ],
-}
-// or spread requests evenly: { type: "round-robin", providers: [...] }
+import { Assets, Client, mainnet } from "@evolution-sdk/evolution"
+
+const seed = { mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 }
+const clients = [
+  Client.make(mainnet).withBlockfrost({
+    baseUrl: "https://cardano-mainnet.blockfrost-m1.dmtr.host",
+    projectId: process.env.BLOCKFROST_API_KEY!
+  }).withSeed(seed),
+  Client.make(mainnet).withKoios({
+    baseUrl: "https://api.koios.rest/api/v1"
+  }).withSeed(seed)
+]
+
+const tx = await withFailover(clients, (client) =>
+  client
+    .newTx()
+    .payToAddress({ address: recipient, assets: Assets.fromLovelace(2_000_000n) })
+    .build()
+)
 ```
 
-See the [Evolution provider docs](https://intersectmbo.github.io/evolution-sdk/docs/providers/) for wiring `MultiProvider` into a client. Pointing at your own indexer or node beyond the four built-in providers is an advanced, internal path.
+Pointing at your own indexer or node beyond the four built-in providers is an advanced, internal path.
 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
 
-Mesh has no built-in multi-provider, but its providers are a public `IFetcher` / `ISubmitter` interface, so failover and a cache are a few lines you write once and reuse. The same interface lets you point at a private indexer, node, or GraphQL source:
-
 ```typescript
-import { IFetcher } from "@meshsdk/core";
+import { BlockfrostProvider, KoiosProvider, MeshTxBuilder } from "@meshsdk/core"
 
-// Failover: an IFetcher that falls through to the next provider on error
-class ResilientProvider implements IFetcher {
-  constructor(private providers: IFetcher[]) {}
-  async fetchAddressUTxOs(address: string, asset?: string) {
-    for (const p of this.providers) {
-      try { return await p.fetchAddressUTxOs(address, asset); } catch { /* next */ }
-    }
-    throw new Error("All providers failed");
-  }
-  // wrap the remaining IFetcher methods (and add a TTL cache) the same way
-}
+const providers = [
+  new BlockfrostProvider(
+    `https://${process.env.BLOCKFROST_API_KEY}.cardano-mainnet.blockfrost-m1.dmtr.host`
+  ),
+  new KoiosProvider("api") // "api" is Mainnet
+]
 
-const txBuilder = new MeshTxBuilder({ fetcher: new ResilientProvider([blockfrost, koios]) });
+const unsignedTx = await withFailover(providers, async (provider) =>
+  new MeshTxBuilder({ fetcher: provider })
+    .txOut(recipient, [{ unit: "lovelace", quantity: "2000000" }])
+    .changeAddress(address)
+    .selectUtxosFrom(await provider.fetchAddressUTxOs(address))
+    .complete()
+)
 ```
 
-For the full walkthrough, see Mesh's [custom provider](https://meshjs.dev/guides/custom-provider) and [production deployment](https://meshjs.dev/guides/production-deployment) guides.
+To read from a private indexer, node, or GraphQL source, write your own provider. See Mesh's [custom provider](https://meshjs.dev/guides/custom-provider) and [production deployment](https://meshjs.dev/guides/production-deployment) guides.
 
 </TabItem>
 </Tabs>
