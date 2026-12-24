@@ -28,6 +28,8 @@ Sign up at [console.demeter.run](https://console.demeter.run/) and create a **Bl
 
 Nothing to create for basic use: Koios is a community-run cluster and its **public tier needs no key**. For higher limits, generate a free auth token from your [Koios profile](https://koios.rest/) and send it as a `Authorization: Bearer <token>` header. The same token works across networks.
 
+Call the public tier from a server or a script. Browsers block it on web pages (CORS), because Koios allows browser requests only with a token, and a token belongs on your server.
+
 </TabItem>
 <TabItem value="nexus" label="Nexus">
 
