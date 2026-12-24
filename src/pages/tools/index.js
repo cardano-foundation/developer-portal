@@ -59,6 +59,7 @@ const INSERTION_RANK = new Map(Tools.map((tool, i) => [tool.slug, i]));
 const byNewest = (a, b) => INSERTION_RANK.get(b.slug) - INSERTION_RANK.get(a.slug);
 const byTitle = (a, b) => a.title.localeCompare(b.title);
 // Inside a category: maintainer picks lead, then the most recent additions.
+// A category marked `alphabetical` in tags.js runs A to Z instead.
 const byPickThenNewest = (a, b) =>
   Number(b.maintainerPick) - Number(a.maintainerPick) || byNewest(a, b);
 
@@ -154,7 +155,9 @@ function useDirectory() {
     let groups;
     if (sortOption === SORT_IDS.CATEGORY) {
       groups = CategoryList.map((id) => {
-        const tools = filtered.filter((t) => t.category === id).sort(byPickThenNewest);
+        const tools = filtered
+          .filter((t) => t.category === id)
+          .sort(Categories[id].alphabetical ? byTitle : byPickThenNewest);
         const capped = isUnfiltered && tools.length > GROUP_CAP;
         return {
           id,
