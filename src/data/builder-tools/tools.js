@@ -115,16 +115,6 @@ export const BuilderTools = [
     properties: ["haskell", "cli"],
   },
   {
-    title: "Blockfrost",
-    icon: "/img/tools/blockfrost.png",
-    description: "Hosted REST API for reading the Cardano chain and submitting transactions, with an IPFS gateway.",
-    website: "https://blockfrost.io",
-    docs: "https://blockfrost.dev/",
-    repository: null,
-    category: "api",
-    properties: ["rest"],
-  },
-  {
     title: "StakePool Operator Scripts",
     icon: "/img/tools/gitmachtl.png",
     description: "CLI scripts for stake pool and DRep operations, with offline and hardware-wallet support.",
