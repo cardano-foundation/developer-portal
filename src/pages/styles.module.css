@@ -455,13 +455,6 @@ html[data-theme="dark"] .devPanel {
   min-width: 0;
 }
 
-/* A button keeps its label on one line, so a long label in a narrow panel
-   pushed the page wider than a phone window. In a panel the label may wrap. */
-.devPanelCopy :global(.button) {
-  max-width: 100%;
-  white-space: normal;
-}
-
 .devPanelHeader h3 {
   font-size: clamp(1.75rem, 3.4vw, 3.25rem);
   line-height: 1.19;
