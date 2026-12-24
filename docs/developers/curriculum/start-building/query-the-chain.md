@@ -72,18 +72,18 @@ In Mesh the read methods live on the **provider** (an `IFetcher`/`ISubmitter`), 
 </TabItem>
 </Tabs>
 
-`BLOCKFROST_API_KEY` is the Preprod key from [Choose your tools](/docs/developers/curriculum/start-building/choose-your-tools). For Mainnet or Preview, change the network in the client and in the host name, and use the key of a port on that network. For a **hosted Kupmios** like [Demeter](https://demeter.run), pass the API keys through the connection with the `headers` option on `withKupmios`:
+`BLOCKFROST_API_KEY` is the Preprod key from [Choose your tools](/docs/developers/curriculum/start-building/choose-your-tools). For Mainnet or Preview, change the network in the client and in the host name, and use the key of a port on that network. For a **hosted Kupmios** on [Demeter](https://demeter.run), create an Ogmios port and a Kupo port. Each has its own host and its own key. Pass the keys with the `headers` option on `withKupmios`:
 
 <Tabs>
 <TabItem value="evolution" label="Evolution" default>
 
 ```typescript
 const client = Client.make(mainnet).withKupmios({
-  ogmiosUrl: "https://ogmios.demeter.run",
-  kupoUrl: "https://kupo.demeter.run",
+  ogmiosUrl: "https://cardano-mainnet-v6.ogmios-m1.dmtr.host",
+  kupoUrl: "https://cardano-mainnet-v2.kupo-m1.dmtr.host",
   headers: {
-    ogmiosHeader: { "dmtr-api-key": process.env.DEMETER_API_KEY! },
-    kupoHeader: { "dmtr-api-key": process.env.DEMETER_API_KEY! }
+    ogmiosHeader: { "dmtr-api-key": process.env.DEMETER_OGMIOS_API_KEY! },
+    kupoHeader: { "dmtr-api-key": process.env.DEMETER_KUPO_API_KEY! }
   }
 })
 ```
@@ -91,7 +91,7 @@ const client = Client.make(mainnet).withKupmios({
 </TabItem>
 </Tabs>
 
-Mesh has no single Kupmios provider; pair `OgmiosProvider` with Kupo and pass the Demeter keys through each provider's connection options.
+Mesh has no single Kupmios provider; pair `OgmiosProvider` with `KupoProvider`. Both take only a URL, so put each key in front of the host name: `wss://yourKey.cardano-mainnet-v6.ogmios-m1.dmtr.host` and `https://yourKey.cardano-mainnet-v2.kupo-m1.dmtr.host`. Treat the whole URL as a secret. `KupoProvider` does not return datums, so read those through Blockfrost or Koios. Demeter lists the hosts for [Ogmios](https://demeter.run/docs/ogmios) and [Kupo](https://demeter.run/docs/kupo).
 
 Because the interface is unified, switching provider (e.g. Demeter in dev, self-hosted Kupmios in prod) is a one-line change. The query calls stay the same. For setting up the provider infrastructure itself, see [Use a provider](/docs/developers/curriculum/production/use-a-provider) (Demeter, Koios, and Nexus) and [Self-hosting](/docs/developers/curriculum/production/self-hosting) (your own node + Kupo + Ogmios, a data node, Demeter).
 
