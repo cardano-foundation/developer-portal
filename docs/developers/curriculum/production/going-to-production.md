@@ -117,7 +117,11 @@ const providers = [
 ]
 
 const unsignedTx = await withFailover(providers, async (provider) =>
-  new MeshTxBuilder({ fetcher: provider })
+  new MeshTxBuilder({
+    fetcher: provider,
+    // Without this, Mesh falls back to built-in parameters when the provider cannot answer
+    params: await provider.fetchProtocolParameters()
+  })
     .txOut(recipient, [{ unit: "lovelace", quantity: "2000000" }])
     .changeAddress(address)
     .selectUtxosFrom(await provider.fetchAddressUTxOs(address))
