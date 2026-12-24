@@ -54,66 +54,78 @@ A single managed API is a single point of failure, and chatty code can hit its r
 - **Failover**: try the next provider when one errors, so a single outage doesn't take you down.
 - **Caching**: memoize slow-changing reads (protocol parameters, asset metadata) for a short window to cut redundant calls.
 
-Neither SDK ships failover, so you write it once around your providers.
+Neither SDK ships failover, so you write it once. This helper does the same work with each provider in turn until one succeeds:
+
+```typescript
+async function withFailover<P, T>(
+  providers: P[],
+  work: (provider: P) => Promise<T>,
+  timeoutMs = 15_000
+): Promise<T> {
+  const errors: unknown[] = []
+  for (const provider of providers) {
+    const timeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Provider timed out")), timeoutMs)
+    )
+    try { return await Promise.race([work(provider), timeout]) }
+    catch (error) { errors.push(error) }
+  }
+  throw new AggregateError(errors, "All providers failed")
+}
+```
+
+Wrap the whole build, not a single read, so everything in the transaction comes from the same provider:
 
 <Tabs groupId="sdk">
 <TabItem value="evolution" label="Evolution" default>
 
-In Evolution, make one client per provider and move on to the next when a call throws:
-
 ```typescript
-import { Client, mainnet } from "@evolution-sdk/evolution"
+import { Assets, Client, mainnet } from "@evolution-sdk/evolution"
 
+const seed = { mnemonic: process.env.WALLET_MNEMONIC!, accountIndex: 0 }
 const clients = [
   Client.make(mainnet).withBlockfrost({
     baseUrl: "https://cardano-mainnet.blockfrost-m1.dmtr.host",
     projectId: process.env.BLOCKFROST_API_KEY!
-  }),
+  }).withSeed(seed),
   Client.make(mainnet).withKoios({
     baseUrl: "https://api.koios.rest/api/v1"
-  })
+  }).withSeed(seed)
 ]
 
-// Failover: ask each provider in order, move on when one throws
-async function withFailover<T>(
-  call: (client: (typeof clients)[number]) => Promise<T>
-) {
-  const errors: unknown[] = []
-  for (const client of clients) {
-    try { return await call(client) } catch (error) { errors.push(error) }
-  }
-  throw new AggregateError(errors, "All providers failed")
-}
-
-const utxos = await withFailover((client) => client.getUtxos(address))
+const tx = await withFailover(clients, (client) =>
+  client
+    .newTx()
+    .payToAddress({ address: recipient, assets: Assets.fromLovelace(2_000_000n) })
+    .build()
+)
 ```
 
-Evolution's docs show the same idea as a [reusable class](https://intersectmbo.github.io/evolution-sdk/docs/providers/use-cases#multi-provider-fallback). Pointing at your own indexer or node beyond the four built-in providers is an advanced, internal path.
+Pointing at your own indexer or node beyond the four built-in providers is an advanced, internal path.
 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
 
-Mesh has no built-in multi-provider, but its providers are a public `IFetcher` / `ISubmitter` interface, so failover and a cache are a few lines you write once and reuse. The same interface lets you point at a private indexer, node, or GraphQL source:
-
 ```typescript
-import { IFetcher } from "@meshsdk/core";
+import { BlockfrostProvider, KoiosProvider, MeshTxBuilder } from "@meshsdk/core"
 
-// Failover: an IFetcher that falls through to the next provider on error
-class ResilientProvider implements IFetcher {
-  constructor(private providers: IFetcher[]) {}
-  async fetchAddressUTxOs(address: string, asset?: string) {
-    for (const p of this.providers) {
-      try { return await p.fetchAddressUTxOs(address, asset); } catch { /* next */ }
-    }
-    throw new Error("All providers failed");
-  }
-  // wrap the remaining IFetcher methods (and add a TTL cache) the same way
-}
+const providers = [
+  new BlockfrostProvider(
+    `https://${process.env.BLOCKFROST_API_KEY}.cardano-mainnet.blockfrost-m1.dmtr.host`
+  ),
+  new KoiosProvider("api") // "api" is Mainnet
+]
 
-const txBuilder = new MeshTxBuilder({ fetcher: new ResilientProvider([blockfrost, koios]) });
+const unsignedTx = await withFailover(providers, async (provider) =>
+  new MeshTxBuilder({ fetcher: provider })
+    .txOut(recipient, [{ unit: "lovelace", quantity: "2000000" }])
+    .changeAddress(address)
+    .selectUtxosFrom(await provider.fetchAddressUTxOs(address))
+    .complete()
+)
 ```
 
-For the full walkthrough, see Mesh's [custom provider](https://meshjs.dev/guides/custom-provider) and [production deployment](https://meshjs.dev/guides/production-deployment) guides.
+To read from a private indexer, node, or GraphQL source, write your own provider. See Mesh's [custom provider](https://meshjs.dev/guides/custom-provider) and [production deployment](https://meshjs.dev/guides/production-deployment) guides.
 
 </TabItem>
 </Tabs>
