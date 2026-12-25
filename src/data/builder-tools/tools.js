@@ -30,6 +30,8 @@
  *    (cli/rest/graphql/sql/...). A service you only run or call carries no language.
  *  - Open source is encouraged: set `repository` to your public repo (it surfaces an
  *    "Open Source" badge + GitHub link). Hosted/closed services are welcome too, use null.
+ *  - openSource (optional): set it to false when the repository is public but has no open
+ *    source license. The page then links the repository without the badge.
  *  - Do NOT set maintainerPick (maintainers choose those).
  *  - screenshots (optional): up to 3 images of the tool in use, for tools with a UI or visual
  *    output. Put the files in static/img/tools/screenshots/ (.png, .jpg or .webp, max 500 KB) and
@@ -49,7 +51,7 @@ export const BuilderTools = [
     website: "https://github.com/IntersectMBO/cardano-cli#overview-of-the-cardano-cli-repository",
     docs: null,
     repository: "https://github.com/IntersectMBO/cardano-cli",
-    category: "node",
+    category: "node-interface",
     properties: ["cli"],
   },
   {
@@ -113,16 +115,6 @@ export const BuilderTools = [
     properties: ["haskell", "cli"],
   },
   {
-    title: "Blockfrost",
-    icon: "/img/tools/blockfrost.png",
-    description: "Hosted REST API for reading the Cardano chain and submitting transactions, with an IPFS gateway.",
-    website: "https://blockfrost.io",
-    docs: "https://blockfrost.dev/",
-    repository: null,
-    category: "api",
-    properties: ["rest"],
-  },
-  {
     title: "StakePool Operator Scripts",
     icon: "/img/tools/gitmachtl.png",
     description: "CLI scripts for stake pool and DRep operations, with offline and hardware-wallet support.",
@@ -159,7 +151,7 @@ export const BuilderTools = [
     website: "https://ogmios.dev",
     docs: "https://ogmios.dev/",
     repository: "https://github.com/CardanoSolutions/ogmios",
-    category: "node",
+    category: "node-interface",
     properties: ["websocket"],
     maintainerPick: true,
   },
@@ -476,7 +468,7 @@ export const BuilderTools = [
     website: "https://hydra.family/head-protocol/",
     docs: "https://hydra.family/head-protocol/",
     repository: "https://github.com/cardano-scaling/hydra",
-    category: "node",
+    category: "node-interface",
     properties: ["websocket"],
   },
   {
@@ -527,7 +519,7 @@ export const BuilderTools = [
     website: "https://utxorpc.org/",
     docs: "https://utxorpc.org/introduction",
     repository: "https://github.com/utxorpc/spec",
-    category: "node",
+    category: "node-interface",
     properties: ["grpc"],
   },
   {
@@ -547,6 +539,7 @@ export const BuilderTools = [
     website: "https://github.com/Kirael12/cardano-node-audit",
     docs: "/docs/operators/deployment-scenarios/audit-your-node",
     repository: "https://github.com/Kirael12/cardano-node-audit",
+    openSource: false,
     category: "operations",
     properties: ["cli"],
   },
@@ -649,6 +642,7 @@ export const BuilderTools = [
     website: "https://sundae.fi/products/gastronomy",
     docs: "https://github.com/SundaeSwap-finance/gastronomy",
     repository: "https://github.com/SundaeSwap-finance/gastronomy",
+    openSource: false,
     category: "dev-env",
     properties: ["cli"],
     maintainerPick: true,
@@ -836,7 +830,7 @@ export const BuilderTools = [
     website: "https://github.com/IntersectMBO/mithril",
     docs: "https://mithril.network/doc/manual/welcome",
     repository: "https://github.com/IntersectMBO/mithril",
-    category: "node",
+    category: "node-interface",
     properties: ["cli", "rust", "typescript"],
     screenshots: [
       {
@@ -1040,7 +1034,7 @@ export const BuilderTools = [
     website: "https://github.com/IntersectMBO/cardano-api/tree/master/cardano-rpc",
     docs: "https://cardano-api.cardano.intersectmbo.org/cardano-rpc/Cardano-Rpc-Server.html",
     repository: "https://github.com/IntersectMBO/cardano-api",
-    category: "node",
+    category: "node-interface",
     properties: ["grpc"],
   },
   {
@@ -1249,11 +1243,11 @@ export const BuilderTools = [
   {
     title: "Acropolis",
     icon: "/img/tools/acropolis.png",
-    description: "Modular Cardano node in Rust from Input Output, built from message-passing modules you assemble into a node, service or API. It runs on Mainnet and Preview with a Blockfrost-compatible REST API and an MCP server; its README states the goal of parity with the Haskell node and block production on Mainnet.",
+    description: "Modular Cardano node in Rust from Input Output, built from message-passing modules you assemble into a node, service or API. It follows Mainnet and Preview and serves a Blockfrost-compatible REST API and an MCP server. Its default configuration does not validate blocks; its README states the goal of parity with the Haskell node and block production on Mainnet.",
     website: "https://github.com/input-output-hk/acropolis",
     docs: "https://github.com/input-output-hk/acropolis/blob/main/docs/getting-started.md",
     repository: "https://github.com/input-output-hk/acropolis",
-    category: "node",
+    category: "indexer",
     properties: ["agentic", "blockfrost", "rest"],
   },
   {
@@ -1263,6 +1257,7 @@ export const BuilderTools = [
     website: "https://github.com/HarmonicLabs/gerolamo",
     docs: "https://github.com/HarmonicLabs/gerolamo/blob/master/docs/RUNBOOK_PREPROD_NODE.md",
     repository: "https://github.com/HarmonicLabs/gerolamo",
+    openSource: false,
     category: "node",
     properties: ["blockfrost", "rest"],
   },
@@ -1307,14 +1302,14 @@ export const BuilderTools = [
     properties: ["typescript"],
   },
   {
-    title: "CoinStats API",
-    icon: "/img/tools/coinstats.png",
-    description: "Hosted, paid REST API with a free plan that returns Cardano wallet balances, including native tokens, and transaction history for a payment or stake address. The same key covers wallet data on 120+ blockchains and market data from 200+ exchanges, and an MCP server exposes it to AI agents.",
-    website: "https://coinstats.app/api",
-    docs: "https://coinstats.app/api-docs/wallet/other-chains",
-    repository: null,
-    category: "api",
-    properties: ["agentic", "rest"],
+    title: "Bean",
+    icon: "/img/tools/bean.svg",
+    description: "Cardano full node in Java from zw3rk. It validates every block, serves other nodes and local clients, and forges blocks as a stake pool; its README describes it as pre-release software and says a full Mainnet sync from genesis has not been verified.",
+    website: "https://bean.zw3rk.com",
+    docs: "https://github.com/zw3rk/bean#install",
+    repository: "https://github.com/zw3rk/bean",
+    category: "node",
+    properties: [],
   },
   // ============================================================================
   // ADD YOUR BUILDER TOOL ABOVE THIS LINE
