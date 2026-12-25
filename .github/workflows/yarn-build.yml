@@ -32,3 +32,11 @@ jobs:
 
       - name: Build
         run: yarn build
+
+      # Opens the built pages in Chromium and WebKit and fails on sideways
+      # scroll, browser console errors and navbar menus that do not show.
+      - name: Install browsers for the page smoke check
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Page smoke check
+        run: yarn test:smoke
