@@ -1311,6 +1311,16 @@ export const BuilderTools = [
     category: "node",
     properties: [],
   },
+  {
+    title: "CoinStats API",
+    icon: "/img/tools/coinstats.png",
+    description: "Hosted, paid REST API with a free plan that returns Cardano wallet balances, including native tokens, and transaction history for a payment or stake address. The same key covers wallet data on 120+ blockchains and market data from 200+ exchanges, and an MCP server exposes it to AI agents.",
+    website: "https://coinstats.app/api",
+    docs: "https://coinstats.app/api-docs/wallet/other-chains",
+    repository: null,
+    category: "api",
+    properties: ["agentic", "rest"],
+  },
   // ============================================================================
   // ADD YOUR BUILDER TOOL ABOVE THIS LINE
   // Copy the template from the top of this file
