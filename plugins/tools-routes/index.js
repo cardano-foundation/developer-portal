@@ -80,18 +80,23 @@ module.exports = function toolsRoutesPlugin(context) {
         path.join(context.siteDir, "src/data/builder-tools/tools.js")
       );
       const routes = [];
-      const seen = new Set();
+      const titleBySlug = new Map();
       const problems = [];
       for (const tool of tools) {
         const slug = slugify(tool.title);
-        if (!slug || seen.has(slug)) {
-          if (slug && seen.has(slug)) {
-            // eslint-disable-next-line no-console
-            console.warn(`[tools-routes] duplicate slug "${slug}", skipping`);
-          }
+        if (!slug) {
+          problems.push(
+            `${tool.title}: the title has no letter or digit, so the tool gets no page address. Change the title`
+          );
           continue;
         }
-        seen.add(slug);
+        if (titleBySlug.has(slug)) {
+          problems.push(
+            `${tool.title}: its page address /tools/${slug} is already taken by "${titleBySlug.get(slug)}". Change one of the two titles`
+          );
+          continue;
+        }
+        titleBySlug.set(slug, tool.title);
         const screenshotSizes = await measureScreenshots(
           context.siteDir,
           tool,
@@ -100,7 +105,9 @@ module.exports = function toolsRoutesPlugin(context) {
         routes.push({ slug, screenshotSizes });
       }
       if (problems.length > 0) {
-        throw new Error(`tools-routes: screenshot problems:\n- ${problems.join("\n- ")}`);
+        throw new Error(
+          `tools-routes: fix these entries in src/data/builder-tools/tools.js:\n- ${problems.join("\n- ")}`
+        );
       }
       return routes;
     },

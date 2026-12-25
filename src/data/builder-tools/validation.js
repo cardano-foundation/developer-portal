@@ -64,10 +64,23 @@ export function ensureBuilderToolValid(tool) {
     }
   }
 
+  // The tool's own documentation. A portal page about the tool is not that,
+  // so a /docs/ path is refused like any other non-URL.
   function checkDocs() {
     if (typeof tool.docs === "undefined") {
       throw new Error(
         "docs is required. If there is no docs/get-started page, set 'docs: null'."
+      );
+    }
+    if (
+      tool.docs !== null &&
+      !(
+        typeof tool.docs === "string" &&
+        (tool.docs.startsWith("http://") || tool.docs.startsWith("https://"))
+      )
+    ) {
+      throw new Error(
+        `docs must be the http(s) URL of the tool's own documentation, or null. A page on this site does not count. Got: ${tool.docs}`
       );
     }
   }
@@ -86,21 +99,6 @@ export function ensureBuilderToolValid(tool) {
       )
     ) {
       throw new Error(`repository is not a valid url: ${tool.repository}`);
-    }
-  }
-
-  function checkOperations() {
-    const hasDocs = tool.docs != null;
-    if (
-      hasDocs &&
-      tool.category === "operations" &&
-      typeof tool.docs === "string" &&
-      tool.docs.startsWith("/docs/") &&
-      !tool.docs.startsWith("/docs/operators/")
-    ) {
-      throw new Error(
-        "Get-started pages for operations tools should live under /docs/operators/."
-      );
     }
   }
 
@@ -159,7 +157,6 @@ export function ensureBuilderToolValid(tool) {
     checkProperties();
     checkDocs();
     checkRepository();
-    checkOperations();
     checkScreenshots();
     checkOpenSource();
   } catch (e) {
