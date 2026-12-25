@@ -15,6 +15,7 @@ export function ensureBuilderToolValid(tool) {
       "website",
       "docs",
       "repository",
+      "openSource",
       "category",
       "properties",
       "maintainerPick",
@@ -138,6 +139,17 @@ export function ensureBuilderToolValid(tool) {
     });
   }
 
+  // Optional. Only an exception is written down: a public repository without an
+  // open source license.
+  function checkOpenSource() {
+    if (typeof tool.openSource === "undefined") return;
+    if (tool.openSource !== false || tool.repository == null) {
+      throw new Error(
+        "openSource can only be false, on a tool with a repository. Leave it out otherwise."
+      );
+    }
+  }
+
   try {
     checkFields();
     checkTitle();
@@ -149,6 +161,7 @@ export function ensureBuilderToolValid(tool) {
     checkRepository();
     checkOperations();
     checkScreenshots();
+    checkOpenSource();
   } catch (e) {
     throw new Error(
       `Builder tool with title=${tool.title} contains errors:\n${e.message}`

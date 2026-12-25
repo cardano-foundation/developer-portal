@@ -72,7 +72,8 @@ If your tool reads, serves, or indexes chain data, or runs/talks to a node, it s
 
 - **`api` (Hosted APIs & Providers)** - a third party runs it: you get a URL or a key and run nothing.
 - **`indexer` (Indexers & Data)** - you host its copy of the data: software that follows the chain from a node or from relays it trusts and stores, streams or serves the data (full indexers, lightweight indexes, data nodes, streaming pipelines, API layers over them).
-- **`node` (Nodes & Node Interfaces)** - the node, or a front to it: a node implementation that validates the chain itself (cardano-node or an alternative client), an L2 node, or a program that exposes or bootstraps a node you run (a CLI, an RPC bridge).
+- **`node` (Node Clients)** - the node: an implementation that validates the chain itself, cardano-node or an alternative client. For a new client, maintainers look for a project that took part in a [node diversity workshop](https://forum.cardano.org/t/cardano-node-diversity-workshop-in-porto-june-2026/155216) or publishes its results in the [node diversity conformance suite](https://github.com/pragma-org/node-diversity-conformance).
+- **`node-interface` (Node Interfaces)** - it works with a node you run: a program that exposes it (a CLI, an RPC bridge), bootstraps it or opens a layer 2 next to it.
 
 Some tools do two of these jobs, and validation decides. A node implementation that also indexes and serves a data API, as Dingo does, stays in `node` and takes the interface properties (`blockfrost`, `rest`, `grpc`), so it appears next to the indexers and data nodes when someone filters by that interface. A data node, such as Dolos, keeps the ledger and answers queries but trusts the relays it syncs from and produces no blocks, so it goes in `indexer`.
 
@@ -80,7 +81,7 @@ Libraries you import come in two categories. `sdk` (SDKs) builds transactions an
 
 `ai` (AI & Agent Tools) is for tools built for AI agents first: agent skills, an MCP server that is the whole product, or payments between agents. A tool from another category that also ships an MCP server or agent skills keeps its category and takes the AI agents property.
 
-Rules of thumb: does someone else run it (`api`) or do you (`indexer`, `node`)? Does the tool validate the chain itself (`node`)? If not, does it keep its own copy of chain data to serve (`indexer`) or only pass a node through (`node`)?
+Rules of thumb: does someone else run it (`api`) or do you (`indexer`, `node`, `node-interface`)? Does the tool validate the chain itself (`node`)? If not, does it keep its own copy of chain data to serve (`indexer`) or only work with a node (`node-interface`)?
 
 ### Curation and removal
 
@@ -101,6 +102,7 @@ A few tools carry a maintainer pick (the star): a steer toward what a developer 
 
 - It leans on signals (registry downloads, recent activity, maintenance, real-world fit) weighed with judgment. Stars alone mislead; a legacy tool often out-stars its maintained successor.
 - Roughly one clear leader per category, a couple more where it's genuinely warranted, and none where nothing stands out.
+- Node Clients has no picks and runs A to Z, because the portal doesn't favor one implementation of the node.
 - Maintainers choose the picks, so don't set `maintainerPick` on your own submission.
 
 If you think something deserves a pick, open an issue and make the case: which category it leads, and why.
