@@ -35,19 +35,35 @@ const stakeCredential = address.stakingCredential!   // staking certificates act
 <TabItem value="mesh" label="Mesh">
 
 ```typescript
-import { BlockfrostProvider, MeshTxBuilder } from "@meshsdk/core"
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet"
+import {
+  BlockfrostProvider,
+  MeshTxBuilder,
+  MeshWallet,
+} from "@meshsdk/core"
 
 const apiKey = process.env.BLOCKFROST_API_KEY
 const provider = new BlockfrostProvider(
   `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
 )
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0,                          // 0 = preprod/preview testnet
-  walletAddressType: AddressType.Base,
   fetcher: provider,
   submitter: provider,
-  mnemonic: process.env.WALLET_MNEMONIC!.split(" "),
+  key: {
+    type: "mnemonic",
+    words: process.env.WALLET_MNEMONIC!.split(" "),
+  },
+})
+await wallet.init()
+
+// MeshWallet signs with the payment key; this one uses the stake key
+const stakeWallet = new MeshWallet({
+  networkId: 0,
+  key: {
+    type: "mnemonic",
+    words: process.env.WALLET_MNEMONIC!.split(" "),
+  },
+  accountType: "stake",
 })
 // staking certificates act on the wallet's reward address;
 // each operation builds with a fresh new MeshTxBuilder({ fetcher: provider })
@@ -109,8 +125,8 @@ The deposit (currently 2 ADA) is fetched from protocol parameters automatically.
 ```typescript
 import { MeshTxBuilder, deserializePoolId } from "@meshsdk/core"
 
-const utxos = await wallet.getUtxosMesh()
-const changeAddress = await wallet.getChangeAddressBech32()
+const utxos = await wallet.getUtxos()
+const changeAddress = await wallet.getChangeAddress()
 const rewardAddress = (await wallet.getRewardAddresses())[0]
 const poolIdHash = deserializePoolId("pool1...")
 
@@ -122,7 +138,9 @@ const unsignedTx = await txBuilder
   .changeAddress(changeAddress)
   .complete()
 
-const signedTx = await wallet.signTx(unsignedTx)
+// payment key, then stake key (true keeps the first signature)
+const paymentSigned = await wallet.signTx(unsignedTx)
+const signedTx = await stakeWallet.signTx(paymentSigned, true)
 await wallet.submitTx(signedTx)
 ```
 
@@ -196,8 +214,8 @@ await signed.submit()
 ```typescript
 import { MeshTxBuilder } from "@meshsdk/core"
 
-const utxos = await wallet.getUtxosMesh()
-const changeAddress = await wallet.getChangeAddressBech32()
+const utxos = await wallet.getUtxos()
+const changeAddress = await wallet.getChangeAddress()
 const rewardAddress = (await wallet.getRewardAddresses())[0]
 
 // The full reward balance, from the provider
@@ -210,7 +228,9 @@ const unsignedTx = await txBuilder
   .changeAddress(changeAddress)
   .complete()
 
-const signedTx = await wallet.signTx(unsignedTx)
+// payment key, then stake key (true keeps the first signature)
+const paymentSigned = await wallet.signTx(unsignedTx)
+const signedTx = await stakeWallet.signTx(paymentSigned, true)
 await wallet.submitTx(signedTx)
 ```
 
