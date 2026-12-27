@@ -22,7 +22,7 @@ New to policies and what makes a token "non-fungible"? Read [Minting policies](/
 
 - Test ADA on Preview or Pre-Production ([faucet](/docs/developers/curriculum/start-building/networks-and-test-ada))
 - A provider key from Demeter ([choose your tools](/docs/developers/curriculum/start-building/choose-your-tools)) for the SDK tabs, or a running node for cardano-cli
-- An image pinned to IPFS (the `ipfs://...` URI goes in the metadata)
+- An image pinned to IPFS (the `ipfs://...` URI goes in the metadata). Add the file through a pinning service such as [Pinata](https://pinata.cloud), [Filebase](https://filebase.com) or [Octopin](https://octopin.app), or on your own [Kubo](https://docs.ipfs.tech/install/command-line/) node, and use the CID it returns
 
 :::tip CIP-25 or CIP-68?
 **CIP-25** stores metadata in the minting transaction (label 721). Simplest, and what this page uses. **CIP-68** stores metadata in an on-chain datum that a smart contract can read and update later. Choose CIP-68 only if your NFT's metadata needs to change or be read on-chain. See [Token metadata & registry](/docs/developers/curriculum/native-tokens/metadata-registry).
