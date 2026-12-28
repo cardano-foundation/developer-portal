@@ -38,6 +38,7 @@ function adapt(tool) {
   return {
     title: tool.title,
     description: tool.description,
+    tagline: tool.tagline ?? null,
     website: tool.website,
     docs: tool.docs ?? null,
     repository: tool.repository ?? null,
