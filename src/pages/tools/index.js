@@ -1,10 +1,11 @@
-import React, { useMemo, useCallback } from "react";
+import React, { useMemo, useCallback, useRef } from "react";
 import Layout from "@theme/Layout";
 import Link from "@docusaurus/Link";
 import { PageMetadata } from "@docusaurus/theme-common";
 import ogCards from "@site/static/img/og/pages/manifest.json";
 import { useHistory, useLocation } from "@docusaurus/router";
 import useIsBrowser from "@docusaurus/useIsBrowser";
+import useIsomorphicLayoutEffect from "@docusaurus/useIsomorphicLayoutEffect";
 import clsx from "clsx";
 
 import ExternalArrow from "@site/src/components/ExternalArrow";
@@ -21,6 +22,7 @@ import SkipLink from "@site/src/components/browse/SkipLink";
 import FilterPanel from "@site/src/components/browse/FilterPanel";
 import { RadioGroup, FacetGroup } from "@site/src/components/browse/FilterGroups";
 import EmptyState from "@site/src/components/browse/EmptyState";
+import { readAll, toggleIn, useQueryWriter } from "@site/src/components/browse/queryString";
 
 import {
   Tools,
@@ -40,14 +42,17 @@ const DESCRIPTION = "Tools to help you build on Cardano";
 const HERO_DESCRIPTION = "Every tool for you to build with Cardano.";
 
 const SearchNameQueryKey = "name";
+// The categories opened with "Show all", kept in the URL so they are still
+// open when the reader comes back from a tool's page.
+const OpenQueryKey = "open";
 const RESULTS_ID = "tools-results";
 const COUNT_ID = "tools-count";
 const FILTERS_ID = "tools-filters";
 
 // The default view renders this many tools per category: two rows of three.
 // The stylesheet hides the last ones where the list has fewer columns, so it
-// stays two rows (three cards in a single column). A category's own view
-// shows all of them.
+// stays two rows (three cards in a single column). "Show all" opens the rest
+// in place.
 const GROUP_CAP = 6;
 
 const FLAT_HEADINGS = {
@@ -153,6 +158,7 @@ function useDirectory() {
     const activeFilters =
       (query.category ? 1 : 0) + query.languages.length + query.interfaces.length;
     const isUnfiltered = activeFilters === 0 && query.terms.length === 0;
+    const opened = readAll(search, OpenQueryKey);
 
     let groups;
     if (sortOption === SORT_IDS.CATEGORY) {
@@ -160,7 +166,8 @@ function useDirectory() {
         const tools = filtered
           .filter((t) => t.category === id)
           .sort(Categories[id].alphabetical ? byTitle : byPickThenNewest);
-        const capped = isUnfiltered && tools.length > GROUP_CAP;
+        const canToggle = isUnfiltered && tools.length > GROUP_CAP;
+        const capped = canToggle && !opened.includes(id);
         return {
           id,
           title: Categories[id].label,
@@ -168,6 +175,7 @@ function useDirectory() {
           link: Categories[id].link,
           total: tools.length,
           tools: capped ? tools.slice(0, GROUP_CAP) : tools,
+          canToggle,
           capped,
         };
       }).filter((group) => group.total > 0);
@@ -306,32 +314,40 @@ function Filters({ view: { query, counts, activeFilters } }) {
 }
 
 function Group({ group }) {
-  const { setCategory } = useFilterActions();
+  const write = useQueryWriter();
+  const listRef = useRef(null);
+  const buttonRef = useRef(null);
+  // What the click saw, read once the list has its new length.
+  const clicked = useRef(null);
   const headingId = `tools-group-${group.id}`;
+
+  const toggleAll = () => {
+    clicked.current = {
+      shown: [...listRef.current.children].filter((li) => li.offsetHeight > 0).length,
+      buttonTop: buttonRef.current.getBoundingClientRect().top,
+    };
+    write(toggleIn(OpenQueryKey, group.id));
+  };
+
+  // Opening moves focus to the first card that was hidden. Closing keeps the
+  // button, which still has focus, at the same place on the screen.
+  useIsomorphicLayoutEffect(() => {
+    if (!clicked.current) return;
+    const { shown, buttonTop } = clicked.current;
+    clicked.current = null;
+    if (group.capped) {
+      window.scrollBy(0, buttonRef.current.getBoundingClientRect().top - buttonTop);
+    } else {
+      listRef.current.children[shown]?.querySelector("a").focus({ preventScroll: true });
+    }
+  }, [group.capped]);
+
   return (
     <section className={directory.group} aria-labelledby={headingId}>
       <header className={directory.groupHeader}>
-        <div className={directory.groupTitleRow}>
-          <h2 className={directory.groupTitle} id={headingId}>
-            {group.title}
-          </h2>
-          <span className={directory.groupCount}>{toolCount(group.total)}</span>
-          {group.capped && (
-            <button
-              type="button"
-              className={clsx(browse.clearButton, styles.showAll)}
-              aria-label={`Show all ${group.total} tools in ${group.title}`}
-              onClick={() => {
-                // The button leaves with the cap, so focus moves to the count
-                // line rather than falling back to the page.
-                setCategory(group.id);
-                focusCount();
-              }}
-            >
-              {`Show all ${group.total}`}
-            </button>
-          )}
-        </div>
+        <h2 className={directory.groupTitle} id={headingId}>
+          {group.title}
+        </h2>
         {group.description && (
           <p className={directory.groupDescription}>
             {group.description}
@@ -350,13 +366,24 @@ function Group({ group }) {
           </p>
         )}
       </header>
-      <ul className={clsx(directory.grid, group.capped && styles.gridCapped)}>
+      <ul ref={listRef} className={clsx(directory.grid, group.capped && styles.gridCapped)}>
         {group.tools.map((tool) => (
           <li key={tool.slug}>
             <ToolCard tool={tool} showCategory={group.flat} />
           </li>
         ))}
       </ul>
+      {group.canToggle && (
+        <button
+          ref={buttonRef}
+          type="button"
+          className={clsx("button button--outline button--primary button--sm", styles.showAll)}
+          onClick={toggleAll}
+        >
+          {group.capped ? `Show all ${group.total}` : "Show fewer"}
+          <span className={directory.srOnly}> tools in {group.title}</span>
+        </button>
+      )}
     </section>
   );
 }

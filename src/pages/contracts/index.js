@@ -319,12 +319,9 @@ function Group({ group }) {
   return (
     <section className={directory.group} aria-labelledby={headingId}>
       <header className={directory.groupHeader}>
-        <div className={directory.groupTitleRow}>
-          <h2 className={directory.groupTitle} id={headingId}>
-            {group.title}
-          </h2>
-          <span className={directory.groupCount}>{contractCount(group.total)}</span>
-        </div>
+        <h2 className={directory.groupTitle} id={headingId}>
+          {group.title}
+        </h2>
         {group.description && <p className={directory.groupDescription}>{group.description}</p>}
       </header>
       <ul className={styles.ucList}>
