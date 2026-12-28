@@ -14,7 +14,7 @@ import {
   Tools,
 } from "@site/src/data/builder-tools/catalog";
 import ToolIcon from "@site/src/components/ToolIcon";
-import ToolTile from "@site/src/components/ToolTile";
+import ToolCard from "@site/src/components/ToolCard";
 import ExternalArrow from "@site/src/components/ExternalArrow";
 import GitHubIcon from "@site/src/components/GitHubIcon";
 import PageCTA from "@site/src/components/PageCTA";
@@ -22,17 +22,15 @@ import MaintainerPickBadge from "@site/src/components/MaintainerPickBadge";
 import Tooltip from "@site/src/components/tools/Tooltip";
 import InfoDot from "@site/src/components/tools/InfoDot";
 
+import directory from "@site/src/components/browse/directory.module.css";
 import styles from "./styles.module.css";
 import { EXTERNAL_LINK_PROPS } from "@site/src/utils/externalLink";
 import useCopyToClipboard from "@site/src/utils/useCopyToClipboard";
+import { toolsInCategory } from "@site/src/utils/toolDisplay";
 
 // Three fills the related grid's row exactly at the container width; a
 // fourth card would wrap alone.
 const RELATED_LIMIT = 3;
-
-// "Operator Tools" already ends in the word the link would append.
-const viewAllLabel = (label) =>
-  /tools$/i.test(label) ? `View all ${label}` : `View all ${label} tools`;
 
 function buildJsonLd(tool, categoryLabel, screenshotUrls) {
   return JSON.stringify({
@@ -66,14 +64,6 @@ function TagPill({ tag, def, info }) {
       {pill}
     </Tooltip>
   );
-}
-
-function getRelatedTools(current) {
-  return Tools.filter(
-    (s) => s.category === current.category && s.slug !== current.slug
-  )
-    .sort((a, b) => a.title.localeCompare(b.title))
-    .slice(0, RELATED_LIMIT);
 }
 
 function ShareButton({ title }) {
@@ -187,7 +177,9 @@ export default function ToolDetail({ slug, screenshotSizes = [] }) {
   if (!tool) return <NotFound />;
 
   const categoryDef = Categories[tool.category];
-  const relatedTools = getRelatedTools(tool);
+  const categoryTools = toolsInCategory(tool.category);
+  const otherTools = categoryTools.filter((t) => t.slug !== tool.slug);
+  const relatedTools = otherTools.slice(0, RELATED_LIMIT);
 
   const repository = siteConfig.customFields?.repository;
   const branch = siteConfig.customFields?.branch;
@@ -289,13 +281,19 @@ export default function ToolDetail({ slug, screenshotSizes = [] }) {
               <ul className={styles.relatedGrid}>
                 {relatedTools.map((related) => (
                   <li key={related.slug}>
-                    <ToolTile tool={related} />
+                    <ToolCard tool={related} />
                   </li>
                 ))}
               </ul>
-              <Link className={styles.relatedMore} to={`/tools?tags=${tool.category}`}>
-                {viewAllLabel(categoryDef?.label ?? tool.category)}
-              </Link>
+              {otherTools.length > RELATED_LIMIT && (
+                <Link
+                  className={clsx("button button--outline button--primary button--sm", styles.showAll)}
+                  to={`/tools?tags=${tool.category}`}
+                >
+                  {`Show all ${categoryTools.length}`}
+                  <span className={directory.srOnly}> tools in {categoryDef?.label ?? tool.category}</span>
+                </Link>
+              )}
             </section>
           )}
         </div>
