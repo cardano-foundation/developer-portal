@@ -13,13 +13,6 @@ html[data-theme="dark"] .toolIcon {
   background: rgb(var(--site-color-card-text-rgb) / 0.06);
 }
 
-.toolIconTile {
-  width: 62px;
-  height: 62px;
-  border-radius: 10px;
-  padding: 6px;
-}
-
 .toolIconRow {
   width: 40px;
   height: 40px;
