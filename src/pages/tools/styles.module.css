@@ -11,6 +11,16 @@
   white-space: nowrap;
 }
 
+/* The joiner keeps the arrow on the line of the word before it. */
+.linkArrow {
+  margin-left: 0.3em;
+  white-space: nowrap;
+}
+
+.linkArrow::before {
+  content: "\2060";
+}
+
 /* A capped category shows two rows, or three cards in a single column. */
 .gridCapped > li:nth-child(n + 4) {
   display: none;

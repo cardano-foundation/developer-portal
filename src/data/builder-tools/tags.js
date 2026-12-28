@@ -46,6 +46,12 @@ export const Categories = {
   node: {
     label: "Node Clients",
     description: "Implementations of the Cardano node. Each one syncs with the network and validates the chain itself.",
+    // Shown after the description on /tools: `lead` as plain text, then `label` as the link.
+    link: {
+      lead: "Most of them publish results in the",
+      label: "node diversity conformance tests",
+      url: "https://pragma-org.github.io/node-diversity-conformance/",
+    },
     // Listed A to Z and without maintainer picks, so no client is put first.
     alphabetical: true,
   },

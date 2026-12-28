@@ -1,11 +1,13 @@
 import React, { useMemo, useCallback } from "react";
 import Layout from "@theme/Layout";
+import Link from "@docusaurus/Link";
 import { PageMetadata } from "@docusaurus/theme-common";
 import ogCards from "@site/static/img/og/pages/manifest.json";
 import { useHistory, useLocation } from "@docusaurus/router";
 import useIsBrowser from "@docusaurus/useIsBrowser";
 import clsx from "clsx";
 
+import ExternalArrow from "@site/src/components/ExternalArrow";
 import PageCTA from "@site/src/components/PageCTA";
 import ToolSort, { readSortOption, SORT_IDS } from "@site/src/components/tools/ToolSort";
 import {
@@ -163,6 +165,7 @@ function useDirectory() {
           id,
           title: Categories[id].label,
           description: Categories[id].description,
+          link: Categories[id].link,
           total: tools.length,
           tools: capped ? tools.slice(0, GROUP_CAP) : tools,
           capped,
@@ -329,7 +332,23 @@ function Group({ group }) {
             </button>
           )}
         </div>
-        {group.description && <p className={directory.groupDescription}>{group.description}</p>}
+        {group.description && (
+          <p className={directory.groupDescription}>
+            {group.description}
+            {group.link && (
+              <>
+                {` ${group.link.lead} `}
+                <Link to={group.link.url}>
+                  {group.link.label}
+                  <span className={styles.linkArrow}>
+                    <ExternalArrow />
+                  </span>
+                </Link>
+                .
+              </>
+            )}
+          </p>
+        )}
       </header>
       <ul className={clsx(directory.grid, group.capped && styles.gridCapped)}>
         {group.tools.map((tool) => (
