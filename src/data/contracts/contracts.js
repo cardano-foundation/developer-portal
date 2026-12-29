@@ -505,4 +505,22 @@ export const Contracts = [
     offchain: [],
     repoUrl: "https://github.com/eryxcoop/zklogin-aiken",
   },
+  {
+    title: "P2P lending",
+    description:
+      "Peer-to-peer collateralized ADA lending with timely repayment and post-maturity liquidation.",
+    category: "defi",
+    onchain: ["aiken"],
+    offchain: ["meshjs"],
+    repoUrl: "https://github.com/cardano2vn/Aiken-Course-2026/tree/main/8.p2p-lending",
+  },
+  {
+    title: "CDP stablecoin",
+    description:
+      "Over-collateralized stablecoin minted against ADA using a mock on-chain oracle while preserving user staking rights.",
+    category: "defi",
+    onchain: ["aiken"],
+    offchain: ["meshjs"],
+    repoUrl: "https://github.com/cardano2vn/Aiken-Course-2026/tree/main/9.stablecoin",
+  },
 ];
