@@ -71,7 +71,7 @@ module.exports = {
   baseUrl: "/",
   trailingSlash: true,
   onBrokenLinks: "throw",
-  onBrokenAnchors: "warn",
+  onBrokenAnchors: "throw",
   favicon: "img/favicon.ico",
   organizationName: "cardano-foundation",
   projectName: "developer-portal",
