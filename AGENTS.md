@@ -62,7 +62,7 @@ See `package.json` > `scripts` for the rest.
 - **Builder tools are validated.** `src/data/builder-tools.js` runs `ensureBuilderToolValid` on every entry, so a malformed tool (bad category or property, missing field) fails the build.
 - **Broken internal links throw.** `onBrokenLinks: "throw"` and `onBrokenMarkdownLinks: "throw"` in `docusaurus.config.js` mean a broken internal link fails the build.
 - Do not commit incidental `yarn.lock` changes (it is a pinned baseline; see the CONTRIBUTING FAQ).
-- CI runs the same `yarn build` on every PR.
+- CI runs the same `yarn build` on every PR, then `yarn test:smoke`: it opens one page of each kind from `build/` in Chromium and WebKit at three widths and fails on sideways scroll, browser console errors and navbar menus that do not show (`tests/smoke.spec.js`, pages in `tests/pages.js`). Run it locally after `yarn build` when a change touches layout, the navbar or a React page.
 
 ---
 

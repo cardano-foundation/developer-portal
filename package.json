@@ -18,7 +18,8 @@
     "build": "yarn build-stats && yarn build-og && docusaurus build && yarn fix-llms",
     "swizzle": "docusaurus swizzle",
     "serve": "docusaurus serve",
-    "clear": "docusaurus clear"
+    "clear": "docusaurus clear",
+    "test:smoke": "playwright test"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.1",
@@ -36,6 +37,9 @@
     "react-popper": "^2.2.5",
     "satori": "^0.33.5",
     "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   },
   "resolutions": {
     "fflate": "0.7.5"
