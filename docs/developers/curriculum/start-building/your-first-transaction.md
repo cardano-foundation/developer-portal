@@ -52,8 +52,11 @@ The builder selects UTXOs, calculates the fee, and adds a change output for you.
 <TabItem value="mesh" label="Mesh">
 
 ```typescript
-import { BlockfrostProvider, MeshTxBuilder } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import {
+  BlockfrostProvider,
+  MeshTxBuilder,
+  MeshWallet,
+} from "@meshsdk/core";
 
 // Provider + wallet (from your mnemonic)
 const apiKey = process.env.BLOCKFROST_API_KEY;
@@ -61,17 +64,20 @@ const provider = new BlockfrostProvider(
   `https://${apiKey}.cardano-preprod.blockfrost-m1.dmtr.host`
 );
 
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0, // 0 = preprod testnet
-  walletAddressType: AddressType.Base,
   fetcher: provider,
   submitter: provider,
-  mnemonic: process.env.WALLET_MNEMONIC!.split(" "),
+  key: {
+    type: "mnemonic",
+    words: process.env.WALLET_MNEMONIC!.split(" "),
+  },
 });
+await wallet.init();
 
 // Build -> sign -> submit
-const utxos = await wallet.getUtxosMesh();
-const changeAddress = await wallet.getChangeAddressBech32();
+const utxos = await wallet.getUtxos();
+const changeAddress = await wallet.getChangeAddress();
 
 const txBuilder = new MeshTxBuilder({ fetcher: provider });
 const unsignedTx = await txBuilder
@@ -85,7 +91,7 @@ const txHash = await wallet.submitTx(signedTx);
 console.log("Transaction hash:", txHash);
 ```
 
-`MeshCardanoHeadlessWallet.brew()` generates a fresh mnemonic if you need one. See [Keys & Wallets](/docs/developers/curriculum/fundamentals/core-concepts/wallets-and-keys#working-with-wallets-in-code) for creating wallets in code with either SDK.
+`MeshWallet.brew()` generates a fresh mnemonic if you need one. See [Keys & Wallets](/docs/developers/curriculum/fundamentals/core-concepts/wallets-and-keys#working-with-wallets-in-code) for creating wallets in code with either SDK.
 
 </TabItem>
 <TabItem value="cardano-cli" label="cardano-cli">
@@ -149,7 +155,7 @@ console.log("Confirmed:", confirmed)
 
 ```typescript
 // List the wallet's UTXOs
-const utxos = await wallet.getUtxosMesh();
+const utxos = await wallet.getUtxos();
 console.log(utxos);
 
 // Call back once the transaction is confirmed on-chain

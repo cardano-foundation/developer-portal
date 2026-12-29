@@ -173,22 +173,25 @@ Generate a fresh mnemonic with `PrivateKey.generateMnemonic()`. Switch networks 
 </TabItem>
 <TabItem value="mesh" label="Mesh">
 
-Mesh's `MeshCardanoHeadlessWallet` loads from a mnemonic, a root key, or explicit credential sources:
+Mesh's `MeshWallet` loads from a mnemonic, a root key, cardano-cli keys, or just an address:
 
 ```typescript
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet"
+import { MeshWallet } from "@meshsdk/core"
 
 // Generate a fresh mnemonic
-const mnemonic = MeshCardanoHeadlessWallet.brew()
+const mnemonic = MeshWallet.brew()
 
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0,                        // 0 = testnet, 1 = mainnet
-  walletAddressType: AddressType.Base,
   fetcher: blockchainProvider,
   submitter: blockchainProvider,
-  mnemonic: process.env.WALLET_MNEMONIC!.split(" "),
+  key: {
+    type: "mnemonic",
+    words: process.env.WALLET_MNEMONIC!.split(" "),
+  },
 })
-// other factories: fromBip32Root (bech32 xprv), fromBip32RootHex, fromCredentialSources (read-only / advanced)
+await wallet.init()
+// other key types: "root" (bech32 xprv), "cli" (cardano-cli keys), "address" (read-only)
 ```
 
 </TabItem>
