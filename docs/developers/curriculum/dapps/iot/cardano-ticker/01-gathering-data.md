@@ -18,7 +18,7 @@ You already know several ways to fetch wallet data from earlier in this section:
 - [Koios](/docs/developers/curriculum/dapps/iot/read-and-output/01-fetch-wallet-balance) - Workshop 02.
 - Mesh SDK - [Workshop 03: Build your own API](/docs/developers/curriculum/dapps/iot/input-and-write/02-build-your-own-api).
 - On-chain explorers like [CardanoScan](https://cardanoscan.io/), [Cexplorer](https://cexplorer.io/), [Adastat](https://adastat.net/), [pool.pm](https://pool.pm/) - paste your address.
-- Wallet extensions - [Yoroi](https://yoroi-wallet.com/), [Eternl](https://eternl.io/), [Vespr](https://vespr.xyz/), [Begin](https://begin.is/).
+- Wallet extensions - [VESPR](https://vespr.xyz/), [Eternl](https://eternl.io/), [Begin](https://begin.is/).
 
 The next sections add token prices and NFT floors on top.
 

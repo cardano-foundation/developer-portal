@@ -46,7 +46,7 @@ This stores Cardano addresses and API endpoints. Edit it with your own:
 - **`cexplorerApiKey`** - your Cexplorer.io API key from the previous lesson.
 
 :::info Finding your addresses
-Both are visible in your wallet (Yoroi, Eternl, Vespr) - the stake address under "Staking" or "Rewards", the payment address as your main receive address. They're also on [CardanoScan](https://cardanoscan.io/) and [Cexplorer](https://cexplorer.io/).
+Both are visible in your wallet (VESPR, Eternl) - the stake address under "Staking" or "Rewards", the payment address as your main receive address. They're also on [CardanoScan](https://cardanoscan.io/) and [Cexplorer](https://cexplorer.io/).
 :::
 
 `config.cpp`:

@@ -11,12 +11,12 @@ Poll your wallet balance from your microcontroller and react when it changes - t
 
 We use the Koios [`/account_info`](https://preprod.koios.rest/#post-/account_info) endpoint. It's a POST that takes your stake address in the request body.
 
-Get your stake address from Yoroi:
+Get your stake address from VESPR:
 
-1. Open the Yoroi extension.
-2. Confirm Preprod (orange banner at top).
-3. Go to **Wallet → Receive**.
-4. Copy your stake address from the rewards section - it starts with `stake_test1...`.
+1. Open the VESPR extension and go to **Settings**.
+2. Confirm that **Active Network** is **PreProd**.
+3. Go to **Account Info**.
+4. Copy the **Staking Address** - it starts with `stake_test1...`.
 
 You can test the endpoint from [Insomnia](https://insomnia.rest/) or [Postman](https://www.postman.com/) with this body:
 

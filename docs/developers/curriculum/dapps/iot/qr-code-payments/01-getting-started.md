@@ -12,7 +12,7 @@ Foundation for the payment terminal: a small webserver running on the microcontr
 The full Workshop 05 flow:
 
 1. Create a payment request via a website running directly on the microcontroller.
-2. The microcontroller renders a QR code on the TFT display, scannable by a mobile wallet (Yoroi, Vespr, Begin).
+2. The microcontroller renders a QR code on the TFT display, scannable by a mobile wallet (VESPR, Begin).
 3. The user signs and submits the transaction from their phone.
 4. The microcontroller polls Koios and waits for the payment to confirm on-chain.
 5. On confirmation, it shows a confirmation message on the TFT and updates the backend store.

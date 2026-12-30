@@ -13,7 +13,7 @@ Now that the webserver runs, build the UI. The flow:
 
 - The page lists payment requests, their status, and a button to create a new request.
 - Clicking the button posts to the webserver, which creates the request, saves it in a JSON file, and renders a QR code on the TFT.
-- The user scans the QR with Yoroi (or another mobile wallet), signs, and submits.
+- The user scans the QR with VESPR (or another mobile wallet), signs, and submits.
 - The backend polls Koios for the transaction; on confirmation it updates the request's status and shows a confirmation on the TFT.
 
 :::info Re-uploading data

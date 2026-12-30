@@ -29,7 +29,7 @@ The material was originally produced as the **CardanoThings** course (Project Ca
 **Software**
 
 - [Arduino IDE](https://www.arduino.cc/en/software/)
-- A Cardano wallet on **Preprod Testnet** ([Yoroi](https://yoroi-wallet.com/) is used in the workshops)
+- A Cardano wallet on **Preprod Testnet** ([VESPR](https://vespr.xyz/) is used in the workshops)
 - Node.js 14+ for Workshop 03 and 05 backend pieces
 
 **Knowledge**

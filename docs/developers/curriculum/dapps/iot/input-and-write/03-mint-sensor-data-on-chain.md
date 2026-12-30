@@ -199,7 +199,7 @@ Matching `package.json`:
 
 ```
 
-Replace the mnemonic array with your testnet wallet's mnemonic, ensure your wallet has some tADA, then `node mint-nft.js`. Once the tx confirms (a moment later), view the NFT on [preprod.cardanoscan.io](https://preprod.cardanoscan.io/) by pasting the tx hash, or view the whole collection by pasting the policy ID. Your Yoroi NFTs tab will show it too.
+Replace the mnemonic array with your testnet wallet's mnemonic, ensure your wallet has some tADA, then `node mint-nft.js`. Once the tx confirms (a moment later), view the NFT on [preprod.cardanoscan.io](https://preprod.cardanoscan.io/) by pasting the tx hash, or view the whole collection by pasting the policy ID. It also shows up under **Collectibles** in VESPR.
 
 ## Posting sensor data from the microcontroller
 
@@ -639,7 +639,7 @@ Set `tokenName` to the exact name of the NFT you want to burn (case-sensitive). 
 
 :::info Finding token names
 - **From the API response** when minting - there's a `tokenName` field. Copy it exactly.
-- **From your wallet** (Yoroi, Vespr, Eternl) - view your NFTs.
+- **From your wallet** (VESPR, Eternl) - view your NFTs.
 - **From an explorer** - view your transaction on [CardanoScan](https://preprod.cardanoscan.io/) and check the asset details.
 :::
 
