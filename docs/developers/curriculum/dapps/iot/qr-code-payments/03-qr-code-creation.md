@@ -123,7 +123,7 @@ Sprites are off-screen RAM buffers - they prevent flicker and let you position b
 Try a CIP-13 payment URI right now - generate one for the CardanoThings PingPong wallet (below) and send some tADA around with your mobile wallet.
 
 :::tip CardanoThings PingPong wallet
-Generate a `web+cardano:` URI pointing at this address, render it via the QR sketch above, scan with Yoroi Mobile, and pay. The PingPong wallet auto-refunds (minus fees) within ~60 seconds, so you'll see the round-trip immediately.
+Generate a `web+cardano:` URI pointing at this address, render it via the QR sketch above, scan with VESPR Mobile, and pay. The PingPong wallet auto-refunds (minus fees) within ~60 seconds, so you'll see the round-trip immediately.
 
 Address: `addr_test1qpvla0l6zgkl4ufzur0wal0uny5lyqsg4rw7g6gxj08lzacth0hnd66lz6uqqz7kwkmx07xyppsk2cddvxnqvfd05reqf7p26w`
 

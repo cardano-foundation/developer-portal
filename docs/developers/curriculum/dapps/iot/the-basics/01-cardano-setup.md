@@ -2,18 +2,18 @@
 id: 01-cardano-setup
 title: Cardano Setup
 sidebar_label: 01 - Cardano Setup
-description: Install Yoroi, switch to the Preprod testnet, create a wallet, and request tADA from the faucet.
+description: Install VESPR, switch to the Preprod testnet, create a wallet, and request tADA from the faucet.
 ---
 
-Set up a Cardano wallet on the Preprod testnet so the workshops have somewhere to send and receive funds. The workshops use [Yoroi](https://yoroi-wallet.com/), but any Cardano wallet that supports Preprod will work.
+Set up a Cardano wallet on the Preprod testnet so the workshops have somewhere to send and receive funds. The workshops use [VESPR](https://vespr.xyz/), but any Cardano wallet that supports Preprod will work.
 
-## Install Yoroi
+## Install VESPR
 
-Yoroi is a browser-extension and mobile wallet for Cardano. Head to the [Yoroi website](https://yoroi-wallet.com/) and install the extension for your browser.
+VESPR is a browser-extension and mobile wallet for Cardano. Install the extension for your browser from the store linked on the [VESPR download page](https://docs.vespr.xyz/vespr/user-guide/getting-started/download-vespr).
 
 ## Create a wallet
 
-After installing the extension, click **Create Wallet** in the extension. You will set a password and be shown a recovery phrase. Back up the recovery phrase somewhere safe - anyone who has it controls the wallet.
+After installing the extension, open it, click **Create a new wallet**, and set a password. VESPR creates the wallet first and then reminds you on the home screen to back up its 12-word recovery phrase. Do that before you continue, and keep the phrase somewhere safe - anyone who has it controls the wallet.
 
 - Create a fresh wallet for these workshops; don't reuse a mainnet wallet.
 - Write down the recovery phrase and never share it.
@@ -22,8 +22,8 @@ After installing the extension, click **Create Wallet** in the extension. You wi
 
 tADA is the testnet version of ADA, used to pay fees on Preprod.
 
-1. **Switch to Preprod.** Open Yoroi → Settings → Switch Network → **Preprod Testnet**. An orange banner at the top confirms you're on Preprod.
-2. **Copy your receive address.** Wallet → Receive tab → copy the address (starts with `addr_test1...`).
+1. **Switch to Preprod.** Open VESPR → **Settings** → **Active Network** → **PreProd**. The row then shows "You are currently on a test network".
+2. **Copy your receive address.** **Wallet** tab → **Receive** → **Copy**. The address starts with `addr_test1...`; if it starts with `addr1...`, you are still on Mainnet.
 3. **Hit the faucet.** Go to [docs.cardano.org/cardano-testnets/tools/faucet](https://docs.cardano.org/cardano-testnets/tools/faucet), select **Preprod Testnet** as environment, **Receive test ADA** as action, paste your address, and click **Request funds**.
 
 Within a few seconds, the faucet sends a generous amount of tADA to your wallet, more than enough for every workshop in this section.
@@ -40,7 +40,7 @@ Address: `addr_test1qpvla0l6zgkl4ufzur0wal0uny5lyqsg4rw7g6gxj08lzacth0hnd66lz6uq
 Preprod-only.
 :::
 
-To send tADA: open Yoroi → **Send** tab, paste the recipient address (use the PingPong address above to test), enter an amount, confirm. The transaction takes a few seconds to land.
+To send tADA: open VESPR → **Send**, paste the recipient address (use the PingPong address above to test), enter an amount, confirm. The transaction takes a few seconds to land.
 
 ## Checking transactions
 
@@ -58,12 +58,13 @@ Every Cardano transaction has a unique txhash you can use to look up its details
 
 ### Finding your transaction hash
 
-In Yoroi:
+This works with any wallet:
 
-1. Go to the **Transactions** tab.
-2. Click any transaction in the list.
-3. The transaction details panel includes the txhash (64-char hex string).
-4. Copy the txhash.
+1. Go to [preprod.cardanoscan.io](https://preprod.cardanoscan.io/) and paste your receive address into the search bar.
+2. The **Transactions** tab lists every transaction of the address with its hash.
+3. Copy the txhash with the icon next to it.
+
+In VESPR, the **Activity** list on the home screen also opens each transaction on CardanoScan.
 
 ### Looking up transactions on CardanoScan
 
@@ -84,7 +85,7 @@ CardanoScan is the explorer these workshops use, but several others work too: [A
 
 ## Further Resources
 
-- [Yoroi Wallet](https://yoroi-wallet.com/) - install page.
+- [VESPR user guide](https://docs.vespr.xyz/vespr/user-guide/getting-started) - install, create a wallet, receive ADA.
 - [Cardano Testnets faucet](https://docs.cardano.org/cardano-testnets/tools/faucet) - get tADA on Preprod.
 - [Cardano.org](https://cardano.org/) - official Cardano site.
 - [Preprod CardanoScan](https://preprod.cardanoscan.io/) - block explorer for the Preprod testnet.

@@ -12,7 +12,7 @@ This first workshop sets you up for everything that follows: install and fund a 
 
 ## Steps
 
-1. **[Cardano Setup](./01-cardano-setup.md)** - Install [Yoroi](https://yoroi-wallet.com/), switch to Preprod, create a wallet, and request tADA from the faucet.
+1. **[Cardano Setup](./01-cardano-setup.md)** - Install [VESPR](https://vespr.xyz/), switch to Preprod, create a wallet, and request tADA from the faucet.
 2. **[Arduino Setup](./02-arduino-setup.md)** - Install the Arduino IDE, add ESP32 board support, install the CH340 driver if needed, and upload your first blink sketch.
 3. **[API Setup & First Call](./03-api-setup.md)** - Use the Koios `/tip` endpoint to fetch the current epoch from your microcontroller and log it to the serial monitor.
 
@@ -21,7 +21,7 @@ This first workshop sets you up for everything that follows: install and fund a 
 - The board and USB data cable from the [Hardware reference](/docs/developers/curriculum/dapps/iot/hardware/).
 - A computer with the Arduino IDE installed.
 - WiFi with internet access.
-- Yoroi wallet on Preprod testnet.
+- VESPR wallet on Preprod testnet.
 
 
 ---

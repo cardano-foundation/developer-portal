@@ -64,7 +64,7 @@ Amount is in **ADA**, not lovelace. The wallet handles the lovelace conversion (
 
 ## CIP-13 support
 
-This workshop uses Yoroi Mobile, which supports CIP-13 payment URIs. Install Yoroi Mobile on your phone with the same mnemonic from the previous workshop.
+This workshop uses VESPR Mobile, which supports CIP-13 payment URIs ([wallet support table](https://cip13.cardanothings.io/)). Install VESPR on your phone, tap **Restore wallet**, and enter the recovery phrase of your workshop wallet. Then set **Settings** → **Active Network** to **PreProd** on the phone too.
 
 :::info Testing payment URIs
 Wallet support varies. Test with the wallets your users actually use. Check the wallet's docs for the latest CIP support status.
