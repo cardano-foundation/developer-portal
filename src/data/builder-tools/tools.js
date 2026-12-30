@@ -1341,6 +1341,17 @@ export const BuilderTools = [
     category: "node",
     properties: [],
   },
+  {
+    title: "Nacho API",
+    icon: "/img/tools/nacho-api.jpg",
+    tagline: "Hosted Ogmios, GraphQL and submit endpoints with event streams, webhooks and DEX market data.",
+    description: "Hosted Ogmios JSON-RPC, GraphQL and transaction submit endpoints for Mainnet and Preprod, with a real-time API for event streams, webhooks, transaction status and DEX market data. It has a free tier and takes payment in ADA.",
+    website: "https://app.nacho.builders",
+    docs: "https://app.nacho.builders/docs/getting-started/introduction",
+    repository: null,
+    category: "api",
+    properties: ["websocket", "graphql", "rest", "webhooks"],
+  },
   // ============================================================================
   // ADD YOUR BUILDER TOOL ABOVE THIS LINE
   // Copy the template from the top of this file
