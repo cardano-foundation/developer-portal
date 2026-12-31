@@ -58,10 +58,10 @@ chmod +x audit-cardano-node.sh
 
 ### Run the script
 
-The script must be ran with sudo and the -E option, to include your environment variables.
+Review the downloaded script before granting it root access. Preserve only the variables your installation uses, such as `CNODE_HOME` for Guild Operators or `NODE_HOME` and `NODE_CONFIG` for CoinCashew.
 
 ```bash
-sudo -E ./audit-cardano-node.sh
+sudo --preserve-env=CARDANO_NODE_SOCKET_PATH,CNODE_HOME,NODE_HOME,NODE_CONFIG ./audit-cardano-node.sh
 ```
 
 A selection menu allow you to select your Cardano installation type. You can also choose to perform Security Checks only.
