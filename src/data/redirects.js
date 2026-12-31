@@ -195,7 +195,7 @@ const redirects = [
     from: '/docs/operate-a-stake-pool/audit-your-node',
   },
   {
-    to: '/docs/operators/governance/on-chain-polls',
+    to: '/docs/operators/governance/spo-governance',
     from: '/docs/operate-a-stake-pool/on-chain-polls',
   },
   {
@@ -1111,7 +1111,8 @@ const redirects = [
   { to: '/docs/operators/deployment-scenarios/audit-your-node', from: '/docs/operate-a-stake-pool/deployment-scenarios/audit-your-node' },
   { to: '/docs/operators/deployment-scenarios/hardening-server', from: '/docs/operate-a-stake-pool/deployment-scenarios/hardening-server' },
   { to: '/docs/operators/deployment-scenarios/improve-grafana-security', from: '/docs/operate-a-stake-pool/deployment-scenarios/improve-grafana-security' },
-  { to: '/docs/operators/governance/on-chain-polls', from: '/docs/operate-a-stake-pool/governance/on-chain-polls' },
+  { to: '/docs/operators/governance/spo-governance', from: '/docs/operate-a-stake-pool/governance/on-chain-polls' },
+  { to: '/docs/operators/governance/spo-governance', from: '/docs/operators/governance/on-chain-polls' },
   { to: '/docs/operators/governance/spo-governance', from: '/docs/operate-a-stake-pool/governance/spo-governance' },
   { to: '/docs/operators/monitoring/monitoring-openblockperf', from: '/docs/operate-a-stake-pool/monitoring/monitoring-openblockperf' },
   { to: '/docs/operators/monitoring/monitoring-overview', from: '/docs/operate-a-stake-pool/monitoring/monitoring-overview' },
