@@ -5,15 +5,18 @@ sidebar_label: Improve Grafana Security
 description: Secure Grafana access with an SSH tunnel, Nginx reverse proxy, and optional Google OAuth.
 ---
 
-By default Grafana listens on port 3000 with HTTP and local password auth. This page covers three layers of improvement: restricting access via SSH tunnel, adding TLS with an Nginx reverse proxy, and optionally replacing password auth with Google OAuth.
+By default Grafana listens on port 3000 with HTTP and local password auth. This guide covers two ways to secure access to Grafana and shows how to add Google OAuth as an optional sign-in method.
+
+Before setting up either the SSH tunnel or the Nginx reverse proxy, set `http_addr = 127.0.0.1` under `[server]` in `/etc/grafana/grafana.ini` and restart Grafana. Change the default admin password before making Grafana publicly accessible.
 
 ## Option 1 — SSH tunnel (simplest, no public exposure)
 
-If only you and your team need Grafana access, the easiest hardening is to **not expose port 3000 at all** and reach it through an SSH tunnel:
+If only you and your team need Grafana access, the easiest hardening is to **not expose port 3000 at all** and reach it through an SSH tunnel. Use an account that allows local port forwarding. The [server hardening example](./hardening-server.md) disables TCP forwarding. If you moved SSH to port `2222`, add `-p 2222` to the command.
 
 ```bash
 # On your local machine — forward localhost:3000 to the monitoring server
-ssh -L 3000:localhost:3000 cardano-op@<monitoring-server-ip>
+# Replace monitor.example.com with the monitoring server
+ssh -N -L 127.0.0.1:3000:127.0.0.1:3000 cardano-op@monitor.example.com
 ```
 
 Then open `http://localhost:3000` in your browser. No certificate, no domain name, no public port required. This is the recommended approach for most operators.
@@ -28,17 +31,12 @@ NGINX Reverse Proxy :
 - You must have a proper domain name; and FQDN set to your grafana’s public IP address
 - You can buy a domain name basically on any hosting site like namecheap.
 
-2FA Google OAuth (optional — see note below) :
-- You need to have your own domain mail address (and of course a secure mail server). For example, you could have "grafana@yourdomain.com"
-- You need to create a Google account with this mail address.
-
-:::note
-Google OAuth requires a custom-domain email address. If you do not have one, use Grafana's built-in user management with a strong password, combined with the SSH tunnel from Option 1, instead of OAuth.
-:::
+Google OAuth (optional) :
+- The example below restricts Google sign-in to accounts in your Google Workspace domain.
 
 ## Nginx Reverse Proxy
 
-The main issue if you want to access your Grafana Dashboard from anywhere, out-of-the-box, is that you have to expose the application port (http:3000 by default) on the public address of your server. To avoid that, a popular solution is to simply create an SSH tunnel with a port forwarding option to your Grafana Server. A more elegant and still secure solution is to configure a reverse proxy, with an SSL certificate.
+Nginx runs on the monitoring server and forwards requests to Grafana on `127.0.0.1:3000`. Keep port 3000 closed to external traffic.
 
 ### Nginx installation
 
@@ -64,41 +62,42 @@ tcp dport { 80, 443 } accept
 Then reload:
 
 ```bash
-sudo nft -f /etc/nftables.conf
+sudo nft --check --file /etc/nftables.conf && sudo nft -f /etc/nftables.conf
 ```
 
 Now you should be able to visit your server's public IP address : `http://your-ip-address` which should lead to the default Nginx page.
 
 **Create and edit an nginx config file for your Grafana server**
 
-(change with your actual FQDN like grafana.yourdomain.com)
+(replace `grafana.example.com` with your actual FQDN)
 ```shell
 cd /etc/nginx/sites-enabled
-sudo nano <your FQDN>.conf
+sudo nano grafana.example.com.conf
 ```
 Add this block
 ```shell
 server { 
 listen 80;
-server_name <your FQDN>;
+server_name grafana.example.com;
 
 location / {
 proxy_set_header Host $http_host;
-proxy_pass http://localhost:3000/;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_pass http://127.0.0.1:3000/;
 } 
 }
 ```
 
 **Save your file and restart Nginx**
 ```shell
-sudo systemctl restart nginx
+sudo nginx -t && sudo systemctl restart nginx
 ```
 
-Now access your monitoring server `http://your-FQDN` : you should see the Grafana login page.
+Verify the login page loads, but wait until HTTPS is configured before signing in.
 
 **Nginx cleanup : remove the default enabled site**
 ```shell
-rm /etc/nginx/sites-enabled/default
+sudo unlink /etc/nginx/sites-enabled/default  # only if this is the unused default site
 ```
 
 ### SSL certificate installation
@@ -127,23 +126,17 @@ At the end of installation, you should be able to access your Grafana Server wit
 
 ### Post install nginx hardening
 
-**Block any unwanted HTTP method, except PUT POST GET and HEAD and configure websocket**
-```shell
-sudo nano /etc/nginx/sites-enabled/<your FQDN.conf>
-```
-Paste this line inside your "location /" block :
-```shell
-limit_except PUT GET HEAD POST { deny all; }
-```
-Paste this sub-block inside the first `server {` block
+**Configure WebSocket connections**
+
+Edit `/etc/nginx/sites-enabled/grafana.example.com.conf`, replacing `grafana.example.com` with the hostname you used earlier. Add this block inside the HTTPS `server` block:
 ```shell
 # Proxy Grafana Live WebSocket connections.
   location /api/live/ {
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header Connection "upgrade";
     proxy_set_header Host $http_host;
-    proxy_pass http://grafana;
+    proxy_pass http://127.0.0.1:3000;
   }
 ```
 Save and close.
@@ -162,12 +155,12 @@ ssl_protocols TLSv1.2 TLSv1.3; # Dropping SSLv3, ref: POODLE
 ssl_prefer_server_ciphers on;
 ```
 
-Prevent DoS and Buffer Oversized attacks : add this lines inside "http" block :
+Optional connection and size limits for the `http` block. These apply to all sites unless overridden. Test dashboard imports before enforcing a request size limit.
 ```shell
 ## Start: Size Limits & Buffer Overflows ##
  client_body_buffer_size  3K;
  client_header_buffer_size 3k;
- client_max_body_size 80k;
+ # Adjust client_max_body_size to accommodate your largest dashboard.
  large_client_header_buffers 2 10k;
  ## END: Size Limits & Buffer Overflows ##
 
@@ -183,12 +176,12 @@ Save and close.
 
 **Restart Nginx server**
 ```shell
-sudo systemctl restart nginx
+sudo nginx -t && sudo systemctl restart nginx
 ```
 
 ## Google OAuth setup
 
-We are going to replace the local login/password access to Grafana server, by a much more robust authentication : Google OAuth. Remember : you must have your mail address on your own domain (see Pre-Requisites), and create a Google account with that address.
+Follow the [Grafana Google OAuth guide](https://grafana.com/docs/grafana/latest/setup-grafana/configure-access/configure-authentication/google/) to add Google sign-in. Enforce two-step verification separately in Google.
 
 ### Activate 2FA on your Google Account
 
@@ -204,8 +197,7 @@ Connect to the Google account you created with your own mail address, and activa
 
 1- Go to  https://console.developers.google.com/apis/credentials and log in with the Google account you created with your own mail address.
 
-2- Click on "Create Credentials" on top of the page, and then click OAuth Client ID . (You may have to setup a “Consent page” first. Use defaults, it’s not very 
-important in our case).
+2- Choose **Create Credentials → OAuth client ID**. If prompted, configure the consent screen for your intended audience.
 
 3- Enter these settings :
 
@@ -232,17 +224,19 @@ root_url = https://your-FQDN-used-to-access-your-grafana-server/
 
 **Next, go to the Google Auth section and modify these settings**
 ```shell
-[auth.google] enabled = true
+[auth.google]
+enabled = true
 client_id = <copy your Google API client id>
-client_secret = <copy your Google API clien secret>
-scopes = https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email
-auth_url = https://accounts.google.com/o/oauth2/auth
-token_url = https://accounts.google.com/o/oauth2/token
-allowed_domains = <your domain, like "yourdomain.com">
-allow_sign_up =false 
+client_secret = <copy your Google API client secret>
+scopes = openid email profile
+auth_url = https://accounts.google.com/o/oauth2/v2/auth
+token_url = https://oauth2.googleapis.com/token
+allowed_domains = example.com
+allow_sign_up = false
+skip_org_role_sync = true
 ```
 
-Save and close the file
+Replace `example.com` with your Google Workspace domain. With `allow_sign_up = false`, the Google identity must already be linked to a Grafana user. Enable sign-up only if every eligible account in the domain may create a Grafana account. Protect the file containing the client secret.
 
 **Restart grafana server**
 ```shell
@@ -251,19 +245,21 @@ sudo systemctl restart grafana-server.service
 
 Access to your Grafana FQDN : `https://your-FQDN-used-to-access-your-grafana-server`
 
-You should now have a “Sign-in with Google” option on the login page. You can now use the account you created with your own domain name to access your Grafana Cardano dashboards. 
+Test Google sign-in in a separate browser session while keeping your administrator session open.
 
 ### Optional: Admin configuration
 
-**Give the Google Account the administrator role, and then remove the local Admin/Password account**
+**Give the Google account the administrator role only if required**
 
 1- Access your Grafana UI with your local Admin account
 
-2- Go to "Users", and make your Google Account "Admin" by changing its role
+2- In **Users**, assign the Google user the **Admin** role for the organization. The `skip_org_role_sync` setting above preserves manually assigned roles at sign-in.
 
-3- Log in with your Google Account, go to "Users", and remove the local Admin account.
+3- Verify the permissions in the Google session. Retain a tested local administrator recovery path.
 
-**Disable login form to allow only Google OAuth**
+**Optional: hide the login form**
+
+This hides the form but does not disable password authentication. Check your recovery procedure first.
 
 ```shell
 sudo nano /etc/grafana/grafana.ini
