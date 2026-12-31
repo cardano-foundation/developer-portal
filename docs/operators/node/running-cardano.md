@@ -124,7 +124,7 @@ If you will be receiving credentials (KES key, VRF key, op cert) encrypted with 
 
 ```bash
 sudo install -d -m 700 /root/.age
-sudo age-keygen -o /root/.age/key.txt   # public key is printed to stdout — copy it
+sudo age-keygen -o /root/.age/key.txt   # copy the displayed public key
 ```
 
 The units below assume the binary is installed at `/usr/local/bin/cardano-node`. If you unpacked it under `~/.local/bin`, install a copy for the service with `sudo install -m 0755 ~/.local/bin/cardano-node /usr/local/bin/cardano-node`.

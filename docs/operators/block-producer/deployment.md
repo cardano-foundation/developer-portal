@@ -22,16 +22,18 @@ The op cert is signed on the air-gapped machine using the cold key. You need the
 - **Standard setup** — `kes.vkey` was generated in [Key Generation](/docs/operators/block-producer/block-producer-keys#step-1--generate-all-keys-on-the-air-gapped-machine)
 - **KES agent** — export it from the running agent: see [KES Agent — key generation workflow](/docs/operators/block-producer/kes-agent#key-generation-workflow)
 
-On your **air-gapped machine**, using the KES period calculated in [Step 2 of Key Generation](/docs/operators/block-producer/block-producer-keys#step-2--determine-the-current-kes-period):
+On your **air-gapped machine**, set `kesPeriod` to the number calculated in [Step 2 of Key Generation](/docs/operators/block-producer/block-producer-keys#step-2--determine-the-current-kes-period):
 
 ```bash
 cardano-cli node issue-op-cert \
   --kes-verification-key-file kes.vkey \
   --cold-signing-key-file cold.skey \
   --operational-certificate-issue-counter cold.counter \
-  --kes-period <KES_PERIOD> \
+  --kes-period "${kesPeriod:?Set kesPeriod to the period from the synced node}" \
   --out-file node.cert
 ```
+
+Back up the updated `cold.counter` alongside your cold signing key before transferring the hot credentials.
 
 ## Securely transfer credentials to the block producer
 
@@ -57,10 +59,10 @@ Write the credential files to a USB stick encrypted with LUKS or VeraCrypt. Moun
 
 ```bash
 # on the sending machine
-wormhole send node.cert vrf.skey kes.skey
+wormhole send credentials.tar.gz.age  # encrypted as shown below
 
 # on the block producer
-wormhole receive <CODE>
+wormhole receive  # enter the sender's code when prompted
 ```
 
 **sops / age**
@@ -68,26 +70,34 @@ wormhole receive <CODE>
 Encrypt the files with [age](https://github.com/FiloSottile/age) before moving them, using the block producer's public key:
 
 ```bash
-# on the block producer — generate a key pair once and store securely
-install -d -m 700 /root/.age
-age-keygen -o /root/.age/key.txt
-# copy the public key (printed to stdout) to the air-gapped machine
+# on the block producer — skip key generation if you already have this key
+sudo install -d -m 700 /root/.age
+sudo age-keygen -o /root/.age/key.txt
+# copy only the public key to the air-gapped machine
+sudo age-keygen -y /root/.age/key.txt
 
-# on the air-gapped machine — encrypt
-tar czf - node.cert vrf.skey kes.skey | age -r <BP_PUBLIC_KEY> -o credentials.tar.gz.age
+# on the air-gapped machine — set BP_PUBLIC_KEY to the verified public key
+# omit kes.skey when using the KES agent
+tar czf - node.cert vrf.skey kes.skey | age -r "${BP_PUBLIC_KEY:?Set the verified public age recipient}" -o credentials.tar.gz.age
 
 # on the block producer — decrypt
 sudo mkdir -p /run/secrets
-age -d -i /root/.age/key.txt credentials.tar.gz.age | sudo tar xz -C /run/secrets/
+sudo age -d -i /root/.age/key.txt credentials.tar.gz.age | sudo tar xz -C /run/secrets/
 ```
 
 [sops](https://github.com/getsops/sops) is a higher-level option that integrates with age, PGP, or cloud KMS and works well if you manage server secrets in a git repository.
 
+Files in `/run` are temporary. Arrange to restore these credentials securely before the service starts after each reboot.
+
 ## Set file permissions
 
 ```bash
-sudo chown cardano:cardano /run/secrets/{node.cert,vrf.skey,kes.skey}
-sudo chmod 400 /run/secrets/{vrf.skey,kes.skey}
+sudo chown cardano:cardano /run/secrets/{node.cert,vrf.skey}
+sudo chmod 400 /run/secrets/vrf.skey
+
+# Only when using a KES key file instead of the KES agent
+sudo chown cardano:cardano /run/secrets/kes.skey
+sudo chmod 400 /run/secrets/kes.skey
 ```
 
 ## Configure the systemd unit
@@ -109,7 +119,7 @@ ExecStart=/usr/local/bin/cardano-node run \
 
 If using the KES agent, replace `--shelley-kes-key /run/secrets/kes.skey` with `--shelley-kes-agent-socket /run/kes-agent/service.socket`.
 
-Reload and start:
+Configure the [block producer topology](#block-producer-topology) below and restrict the node port to your relays before you reload and start:
 
 ```bash
 sudo systemctl daemon-reload
