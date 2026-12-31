@@ -102,14 +102,18 @@ ExecStart=/usr/local/bin/cardano-node run \
 
 When switching from a key file, reload the systemd unit and restart the node as described in [Deployment](./deployment.md#configure-the-systemd-unit). For subsequent rotations, a connected node receives the new key without a restart.
 
-With `Consensus.KESAgent` tracing enabled at `Info`, check the node log for a new `ServiceClientReceivedKey` event with the expected certificate number (`keyIdentSerial`). This confirms delivery. Check for a locally forged block at the next assigned slot to confirm block production.
+### Verify delivery to the node
+
+With `Consensus.KESAgent` tracing enabled at `Info`, look for a new `Consensus.KESAgent.ServiceClientReceivedKey` event in the node log after startup or rotation. This confirms that the node received a key. The [JSON event](https://github.com/IntersectMBO/ouroboros-consensus/blob/259e00754b326a1e645b94c084815aab7f3797c2/tracing/Ouroboros/Consensus/Tracing/Consensus.hs#L2376-L2377) omits the certificate number and verification key. Check the agent's installed `OpCert number` and `VerKey` using the [`info` command](#key-generation-workflow).
+
+To confirm local block production, enable `Forge.Loop` tracing at `Info` and check for `Forge.Loop.ForgedBlock` at the next slot assigned to your pool.
 
 ## KES rotation
 
 1. Run `gen-staged-key` on the block producer to generate a new key in the agent
 2. Transfer `kes.vkey` to the air-gapped machine
 3. [Check the certificate counter](./deployment.md#check-the-certificate-counter), issue the new op cert and transfer `node.cert` back to the block producer. [Set the file permissions](./deployment.md#set-file-permissions) and leave both `cardano-node` and `kes-agent` running.
-4. Run `install-key` and `info` as in the [key generation workflow](#key-generation-workflow), then [verify delivery to the node](#node-configuration).
+4. Run `install-key` and `info` as in the [key generation workflow](#key-generation-workflow), then [verify delivery to the node](#verify-delivery-to-the-node).
 
 The signing key never touches disk at any point in this process.
 
