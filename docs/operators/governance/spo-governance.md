@@ -10,15 +10,15 @@ Cardano's Conway era introduced decentralized on-chain governance via [CIP-1694]
 
 ## What SPOs vote on
 
-SPOs vote with their **cold verification key** and require **>51% of active stake** to ratify an action (unless noted).
+SPOs identify the pool with its **cold verification key** and sign the vote transaction with its **cold signing key**. The Yes share of counted stake must meet the applicable threshold. Check your network’s thresholds with `cardano-cli query protocol-parameters | jq '.poolVotingThresholds'`.
 
-| Governance action | SPO threshold | Notes |
+| Governance action | SPO threshold (mainnet) | Notes |
 |---|---|---|
 | Motion of no-confidence | 51% | Removes the current CC |
-| Update committee / threshold | 51% | Adds, removes, or reweights CC members |
+| Update committee / threshold | 51% | Adds or removes CC members or changes the approval threshold |
 | Hard-fork initiation | 51% | Triggers a protocol upgrade |
 | Protocol parameter changes relevant to security:<br/>maxBlockBodySize<br/>maxTxSize<br/>maxBlockHeaderSize<br/>maxValueSize<br/>maxBlockExecutionUnits<br/>txFeePerByte<br/>txFeeFixed<br/>utxoCostPerByte<br/>govActionDeposit<br/>minFeeRefScriptCostPerByte | 51% | Changes a protocol parameter |
-| Info | 100% | Advisory only — no on-chain effect |
+| Info | None | Advisory only — no on-chain effect |
 
 SPOs **do not** vote on treasury withdrawals or constitutional amendments; those require DRep and CC approval. They also do not vote on most protocol-parameter changes, with one exception: the security-relevant parameters (block and transaction sizes, `maxBlockExecutionUnits`, fee parameters, `utxoCostPerByte`, `govActionDeposit`, and similar) need an additional SPO vote to change.
 
@@ -28,7 +28,7 @@ Hard-fork initiation is the most common action requiring SPO votes. When the com
 
 ## Step 1 — Find active proposals
 
-Query your node for all proposals currently eligible for ratification:
+Query proposals eligible for ratification. This query excludes proposals submitted during the current epoch. Check the governance state below for those proposals.
 
 ```shell
 cardano-cli conway query proposals --all-proposals
@@ -63,7 +63,7 @@ cardano-cli conway query proposals --all-proposals \
   | jq '.[] | {id: .actionId, url: .proposalProcedure.anchor.url, hash: .proposalProcedure.anchor.dataHash}'
 
 # Download the document and verify its hash
-wget <url> -O proposal.jsonld
+curl -fL --proto =https "${anchorUrl:?Set anchorUrl to the HTTPS URL or IPFS gateway URL}" -o proposal.jsonld
 b2sum -l 256 proposal.jsonld
 # Hash must match the dataHash in the proposal
 ```
@@ -172,7 +172,7 @@ cardano-cli conway transaction submit --tx-file vote-tx.signed
 
 ## Step 4 — Verify your votes
 
-After submission, confirm each vote was recorded by querying its proposal:
+For proposals submitted during the current epoch, check `cardano-cli conway query gov-state | jq '.proposals'`. For older active proposals, confirm each vote was recorded by querying its proposal:
 
 ```shell
 cardano-cli conway query proposals \
@@ -198,15 +198,15 @@ cardano-cli conway query proposals --all-proposals \
 
 ## Opting out — delegating to alwaysAbstain
 
-By default, an SPO who does not vote on a proposal has their stake counted against ratification. Because the ratification threshold requires more than 51% of active stake to vote **yes**, non-participating SPOs drag the effective participation rate down — the same practical effect as voting no.
+By default, an SPO who does not vote on a proposal has their stake counted against ratification. Delegating the pool's reward account to `alwaysNoConfidence` changes the default to Yes on motions of no confidence.
 
-If you do not intend to follow governance closely, you can change this behaviour by delegating your reward account to the `alwaysAbstain` DRep. This removes your stake from both the numerator and denominator of the ratification calculation, turning your non-participation into a genuine abstain rather than an implicit no.
+If you do not intend to follow governance closely, you can change this behaviour by delegating your reward account to the `alwaysAbstain` DRep. If you do not cast an explicit vote, this removes your stake from both the numerator and denominator of the ratification calculation, turning your non-participation into a genuine abstain rather than an implicit no.
 
 :::warning Hard-fork votes still require an explicit on-chain vote
 Hard-fork initiation requires SPOs to cast an explicit on-chain vote (Yes, No, or Abstain) with their cold key; the `alwaysAbstain` delegation does not cover it. If you delegate to `alwaysAbstain` and do not vote on a hard-fork proposal, your stake counts as a no vote on that action.
 :::
 
-This delegation must be made with the **reward account stake key** — the key registered as `--pool-reward-account-verification-key-file` in your pool registration certificate. Delegating owner stake keys changes the DRep delegation for the stake associated with your pledge, but has no effect on the pool's governance default behaviour.
+This delegation must be made with the **reward account stake key** — the key registered as `--pool-reward-account-verification-key-file` in your pool registration certificate. An owner key affects the pool default only if it is also the reward account key, as in the [registration example](../block-producer/register-stake-pool.md).
 
 Create the DRep delegation certificate using the reward account stake key (uses only the public key, so this can be done online):
 
