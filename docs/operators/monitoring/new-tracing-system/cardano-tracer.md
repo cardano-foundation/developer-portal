@@ -68,11 +68,10 @@ Local scenario is best for testing and debugging. For example, you want to try y
 
 Backends can be a combination of `Forwarder`, `EKGBackend`, `PrometheusSimple <...>`, and one of `Stdout MachineFormat`, `Stdout HumanFormatColoured` and `Stdout HumanFormatUncoloured`.
 
-Tracing options that can be given based on a namespace are `severity`, `detail` and `maxFrequency`.
+Tracing options that can be given based on a namespace are `severity`, `detail` and `maxFrequency`. In an enveloped config, merge the following settings into `Configuration.HermodTracing`.
 
 ```json
 {
-  "UseTraceDispatcher": true,
   "TraceOptions": {
     "": {
       "severity": "Notice",
@@ -90,7 +89,7 @@ Tracing options that can be given based on a namespace are `severity`, `detail` 
     "ChainDB.AddBlockEvent.AddedBlockToQueue": {
       "maxFrequency": 2.0
     }
-  },
+  }
 }
 ```
 
@@ -156,7 +155,7 @@ flowchart TD
     end
 ```
 
-To establish the real network connections between your machines, you need SSH forwarding:
+This example uses SSH forwarding between machines. For a trusted private network, see [Forwarding over TCP](./quick-start.md#forwarding-over-tcp).
 
 ```mermaid
 flowchart TD
@@ -198,14 +197,14 @@ Path `/tmp/forwarder.sock` is just an example. You can use any other name in any
 To connect `cardano-node` working on machine `A` with `cardano-tracer` working on machine `D`, run this command on machine `A`:
 
 ```
-ssh -nNT -L /tmp/forwarder.sock:/tmp/forwarder.sock -o "ExitOnForwardFailure yes" john@109.75.33.121
+ssh -nNT -L /tmp/forwarder.sock:/tmp/forwarder.sock -o "ExitOnForwardFailure yes" john@192.0.2.10
 ```
 
 where:
 
 - `/tmp/forwarder.sock` is a path to the local socket on machine `A` _and_ a path to the local socket on machine `D`,
 - `john` is a user name you use to login on machine `D`,
-- `109.75.33.121` is an IP-adress of machine `D`.
+- `192.0.2.10` is an IP address of machine `D`.
 
 :::tip Important
 Make sure you run `ssh`-command **before** you start your node. Since `ssh` creates the channel and `cardano-node` uses that channel, you should _create_ it before _using_ it.
@@ -265,7 +264,12 @@ As you see, the tag in `network` field is `ConnectTo` now, which means that `car
 
 It is **highly recommended** to use `AcceptAt` for easier maintainance. Use `ConnectTo` only if you really need it.
 
-`AcceptTo` and `ConnectTo` are mirrored by the reciprocal option on the node `--tracer-socket-path-connect` / `--tracer-socket-path-accept`. If you choose one on the node, you choose the opposite on the tracer. This only makes a difference to which entity initiates the handshake; after the handshake the configuration is identical.
+Choose the node option that matches the tracer's role:
+
+| Tracer mode | Node option for a local socket | Node option for TCP |
+|---|---|---|
+| `AcceptAt` | `--tracer-socket-path-connect` | `--tracer-socket-network-connect` |
+| `ConnectTo` | `--tracer-socket-path-accept` | `--tracer-socket-network-accept` |
 
 Suppose you have 3 working nodes, and they are connected to the same `cardano-tracer`. And then you want to connect a 4th node to it. If `cardano-tracer` is configured using `AcceptAt`, you don't need to change its configuration - you just connect the additional node to it. But if `cardano-tracer` is configured using `ConnectTo`, you'll need to add a 4th socket path to its configuration file and restart the `cardano-tracer` process.
 

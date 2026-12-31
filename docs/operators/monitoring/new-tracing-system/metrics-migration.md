@@ -23,7 +23,7 @@ This is a comprehensive migration guide for metrics names. When switching from l
 
 Within the new system, the names are stable; thus, migrating them is a one-time effort.
 
-The new tracing system exposes metrics in two naming variants, controlled by the `MetricsPrefix` setting in your tracer config:
+For `cardano-tracer`, the [`metricsNoSuffix` option](https://github.com/IntersectMBO/cardano-node/blob/11.2.4/cardano-tracer/src/Cardano/Tracer/Configuration.hs) controls suffixes. It defaults to `false`. The node’s `TraceOptionMetricsPrefix` controls the prefix separately.
 
 - **Full suffixes variant** (default) — metric names include a `_total`, `_bytes`, or similar suffix to follow Prometheus conventions. This is the variant used in the official Grafana dashboard.
 - **No suffix variant** — metric names match the legacy system more closely, useful if you are migrating existing dashboards or alert rules.
