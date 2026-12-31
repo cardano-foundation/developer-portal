@@ -99,12 +99,15 @@ On your **monitoring machine**, create `/etc/cardano/tracer-config.json`. Ensure
     "rpLogLimitBytes": 104857600,
     "rpMaxAgeHours": 24
   },
+  "metricsNoSuffix": false,
   "hasPrometheus": {
     "epHost": "127.0.0.1",
     "epPort": 12789
   }
 }
 ```
+
+Keep `metricsNoSuffix` at its default of `false`. The [dashboard in Step 7](#step-7--import-the-dashboard) requires the [default metric suffixes](./new-tracing-system/metrics-migration.md#full-suffixes-variant). Both the **Environment** and **Instance** dropdowns query `cardano_node_metrics_blockNum_int`.
 
 Replace `764824073` with your network's magic (mainnet shown). For other networks, find it in your `shelley-genesis.json`:
 
