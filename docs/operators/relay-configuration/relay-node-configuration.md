@@ -5,57 +5,41 @@ sidebar_label: Relay Configuration
 description: How to configure a Cardano relay node for stake pool operation.
 ---
 
-A relay node accepts connections from the network and forwards blocks and transactions to your block producer. It has a public IP address; your block producer does not.
+A relay node accepts connections from the network and forwards blocks and transactions to your block producer. Restrict access to the block producer’s node port to your relays.
 
 Before continuing, complete [Installing cardano-node](/docs/operators/node/installing-cardano-node) and download your network's configuration files as described in [Running cardano-node](/docs/operators/node/running-cardano).
 
 :::tip Test on preprod first
-Run through the full setup on the [Pre-Production testnet](/docs/developers/curriculum/start-building/networks-and-test-ada) before touching mainnet. Swap `mainnet` for `preprod` in every path and URL below.
+Run through the full setup on the [Pre-Production testnet](/docs/developers/curriculum/start-building/networks-and-test-ada) before touching mainnet.
 :::
 
 ## Relay topology
 
 Your relay connects outward to:
 - Your **block producer** — as a private `localRoots` entry, never advertised
-- **Bootstrap peers** — trusted relays from founding organizations, used for initial sync (Praos mode)
+- **Big ledger peers** — used for initial sync in Genesis mode via the published peer snapshot
 - The **wider network** — via ledger peer discovery once synced
 
-Example relay topology for mainnet:
+In your downloaded `topology.json`, replace only the `localRoots` array with the example below. Substitute your block producer’s address and port.
 
-```json
-{
-  "localRoots": [
-    {
-      "accessPoints": [
-        { "address": "YOUR-BLOCK-PRODUCER-IP", "port": 6000 }
-      ],
-      "advertise": false,
-      "hotValency": 1,
-      "warmValency": 2,
-      "trustable": false
-    }
-  ],
-  "bootstrapPeers": [
-    { "address": "backbone.cardano.iog.io",               "port": 3001 },
-    { "address": "backbone.mainnet.emurgornd.com",         "port": 3001 },
-    { "address": "backbone.mainnet.cardanofoundation.org", "port": 3001 }
-  ],
-  "publicRoots": [
-    {
-      "accessPoints": [
-        { "address": "relays-new.cardano-mainnet.iohk.io", "port": 3001 }
-      ],
-      "advertise": false
-    }
-  ],
-  "useLedgerAfterSlot": 128908821
-}
+```json title="topology.json — localRoots value"
+[
+  {
+    "accessPoints": [
+      { "address": "192.0.2.10", "port": 6000 }
+    ],
+    "advertise": false,
+    "hotValency": 1,
+    "warmValency": 2,
+    "trustable": true
+  }
+]
 ```
 
 Key points:
 - **`advertise: false`** on the block producer entry — its address must never be shared with the network.
 - **`useLedgerAfterSlot`** should match the value in the official `topology.json` for your network. Do not set it to `-1` on a relay.
-- For preprod, use the bootstrap peers and `useLedgerAfterSlot` value from the [downloaded preprod topology](https://book.play.dev.cardano.org/environments/preprod/topology.json).
+- Keep `peerSnapshotFile` unchanged and place the matching `peer-snapshot.json` beside `topology.json`.
 
 See [Topology](/docs/operators/node/topology) for full field documentation, Genesis mode configuration, and peer connection targets.
 

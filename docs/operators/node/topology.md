@@ -11,66 +11,64 @@ The topology file tells `cardano-node` where to find peers. It specifies local r
 
 ## Topology file reference
 
-A complete topology file for mainnet using bootstrap peers (Praos mode, recommended):
+This example shows a mainnet relay in Genesis mode. Start with the [published topology and peer snapshot](./running-cardano.md#networks-and-configuration-files) for your network. Keep the published `peerSnapshotFile` and `useLedgerAfterSlot` values. In `localRoots`, use your block producer’s address and port.
 
 ```json
 {
   "localRoots": [
     {
       "accessPoints": [
-        { "address": "x.x.x.x", "port": 3001 }
+        { "address": "192.0.2.10", "port": 6000 }
       ],
       "advertise": false,
       "hotValency": 1,
       "warmValency": 2,
-      "trustable": false,
+      "trustable": true,
       "behindFirewall": false,
       "diffusionMode": "InitiatorAndResponder"
     }
   ],
   "bootstrapPeers": [
     { "address": "backbone.cardano.iog.io",               "port": 3001 },
-    { "address": "backbone.mainnet.emurgornd.com",         "port": 3001 },
     { "address": "backbone.mainnet.cardanofoundation.org", "port": 3001 }
   ],
+  "peerSnapshotFile": "peer-snapshot.json",
   "publicRoots": [
     {
-      "accessPoints": [
-        { "address": "y.y.y.y", "port": 3002 }
-      ],
+      "accessPoints": [],
       "advertise": false
     }
   ],
-  "useLedgerAfterSlot": 128908821
+  "useLedgerAfterSlot": 200620811
 }
 ```
 
-For Genesis mode, replace `bootstrapPeers` with `peerSnapshotFile` — see [Ouroboros Genesis](#ouroboros-genesis) below.
+The published topology also includes `bootstrapPeers` for Praos mode. In [Genesis mode](#ouroboros-genesis), the node ignores them.
 
 ### Local roots
 
-Local roots are peers the node **always** keeps as hot or warm connections — typically your own relays (for the block producer) or your block producer (for relays). These connections are private and not advertised to the network.
+Local roots are peers the node tries to keep as hot or warm connections — typically your own relays (for the block producer) or your block producer (for relays). Set `advertise` to `false` to keep their addresses out of peer sharing.
 
 | Field | Description |
 |-------|-------------|
 | `hotValency` | Number of hot (active) connections to maintain from this group. The deprecated `valency` field is an alias. |
-| `warmValency` | Number of warm connections to maintain. Defaults to `hotValency`. Recommend `hotValency + 1` so there is always a ready backup for promotion. |
+| `warmValency` | Target number of established connections, including hot peers. Defaults to `hotValency`. Where enough peers are available, setting `warmValency` to `hotValency + 1` allows for a backup ready for promotion. |
 | `advertise` | Whether to share this peer's address via peer sharing. Set `false` for your block producer. |
 | `trustable` | Marks this group as a trusted source when bootstrap peers are enabled. Default `false`. |
 | `behindFirewall` | If `true`, the node will not initiate connections to these peers — they must connect in. Available since `cardano-node 10.7`. Default `false`. |
 | `diffusionMode` | `"InitiatorAndResponder"` (default) or `"InitiatorOnly"`. Available since `cardano-node 10.2`. Overrides `DiffusionMode` in `config.json` for peers in this group only. |
 
 :::tip Block producer topology
-Your block producer must connect **only** to your own relays. Set `"useLedgerAfterSlot": -1` and `"bootstrapPeers": null` in its topology to disable all outbound peer discovery. Its `localRoots` should list only your relays.
+Your block producer must connect **only** to your own relays. Set `"useLedgerAfterSlot": -1` and `"bootstrapPeers": null` in its topology and leave `publicRoots` empty. Omit `peerSnapshotFile`. Its `localRoots` should list only your relays.
 :::
 
-**Reloading topology without restarting:** send `SIGHUP` to the node process:
+**Reloading topology without restarting:** send `SIGHUP` to the node process. For the [systemd setup](./running-cardano.md#running-as-a-systemd-service) described in this guide, run:
 
 ```bash
-pkill -HUP cardano-node
+sudo systemctl reload cardano-node.service
 ```
 
-This re-reads the topology file, restarts DNS resolution, and re-fetches block forging credential paths. If credential files are missing after the reload, block forging is disabled until the files are present.
+This re-reads the topology file, restarts DNS resolution, and reloads block forging credentials. If credential files are missing, restore them and reload again. Before reloading a standby producer, stop the original producer to avoid both forging at once.
 
 ### Ledger peers and public roots
 
@@ -82,14 +80,13 @@ This re-reads the topology file, restarts DNS resolution, and re-fetches block f
 
 ## Syncing strategy
 
-### Bootstrap peers — Praos mode (recommended for mainnet)
+### Bootstrap peers — Praos mode
 
-Praos is the default consensus mode. In Praos mode, the node uses a fixed list of trusted relays from the founding organizations to sync before it has enough chain state to discover peers from the ledger on its own. This is the `bootstrapPeers` list.
+In Praos mode, the node uses a fixed list of trusted relays from the founding organizations to sync before it has enough chain state to discover peers from the ledger on its own. This is the `bootstrapPeers` list.
 
 ```json
 "bootstrapPeers": [
   { "address": "backbone.cardano.iog.io",               "port": 3001 },
-  { "address": "backbone.mainnet.emurgornd.com",         "port": 3001 },
   { "address": "backbone.mainnet.cardanofoundation.org", "port": 3001 }
 ]
 ```
@@ -101,47 +98,43 @@ The node traces two sync states:
 - **`TooOld`** — the node's chain is more than 20 minutes behind. The node disconnects from all non-trusted peers and syncs only from bootstrap peers and trustable local roots.
 - **`YoungEnough`** — the node is caught up and connects to the wider network normally.
 
-### Ouroboros Genesis — trustless sync (experimental) {#ouroboros-genesis}
+### Ouroboros Genesis — trustless sync {#ouroboros-genesis}
 
-Ouroboros Genesis is a trustless syncing protocol that supersedes bootstrap peers. It is available as an experimental feature from `cardano-node 10.2`, disabled by default, and is expected to become the mainnet default in a future release.
+Ouroboros Genesis is a trustless syncing protocol that supersedes bootstrap peers. The published mainnet, preprod and preview configurations use Genesis mode.
 
-To enable Genesis mode, set in `config.json`:
+In the enveloped `config.json`, check this setting under `Configuration.Consensus`:
 
 ```json
 "ConsensusMode": "GenesisMode"
 ```
 
-Genesis mode is incompatible with bootstrap peers. When enabled it overrides the `bootstrapPeers` setting. Replace `bootstrapPeers` in your topology with a peer snapshot file:
+In Genesis mode the node ignores `bootstrapPeers`. The published topology points to a peer snapshot:
 
 ```json
-"peerSnapshotFile": "path/to/big-ledger-peer-snapshot.json"
+"peerSnapshotFile": "peer-snapshot.json"
 ```
 
-Generate a snapshot from a fully synced node:
+To generate a replacement snapshot, query a fully synced node on the same network:
 
 ```bash
-cardano-cli query ledger-peer-snapshot --out-file big-ledger-peer-snapshot.json
+cardano-cli query ledger-peer-snapshot --out-file peer-snapshot.json
 ```
 
-The snapshot contains big ledger peers at a specific slot. The node ignores the file once its own ledger state is more recent, so it is not strictly required for ongoing operation — but it should be refreshed periodically as part of regular maintenance.
-
-:::warning Genesis bug in 10.2–10.4
-A bug in releases 10.2, 10.3, and 10.4 makes caught-up nodes susceptible to an eclipse attack when Genesis mode is enabled. If you are running one of those versions with Genesis enabled, disable Genesis (`ConsensusMode: PraosMode` or remove the field) and restart once the node finishes syncing.
-:::
+The snapshot contains big ledger peers at a specific slot. Check that `Point.blockPointSlot` is at least `useLedgerAfterSlot` before installing the snapshot.
 
 ## Peer connection targets
 
-Peer targets are set in `config.json`, not in the topology file. The defaults are:
+Peer targets are set under `Configuration.Network` in the enveloped `config.json`. Check your effective targets with `cardano-node config resolve --config config.json --topology topology.json`. Example deadline targets:
 
 ```json
 {
-  "TargetNumberOfRootPeers": 60,
-  "TargetNumberOfActivePeers": 15,
-  "TargetNumberOfEstablishedPeers": 40,
-  "TargetNumberOfKnownPeers": 85,
-  "TargetNumberOfActiveBigLedgerPeers": 5,
-  "TargetNumberOfEstablishedBigLedgerPeers": 10,
-  "TargetNumberOfKnownBigLedgerPeers": 15
+  "DeadlineTargetNumberOfRootPeers": 60,
+  "DeadlineTargetNumberOfActivePeers": 20,
+  "DeadlineTargetNumberOfEstablishedPeers": 30,
+  "DeadlineTargetNumberOfKnownPeers": 150,
+  "DeadlineTargetNumberOfActiveBigLedgerPeers": 5,
+  "DeadlineTargetNumberOfEstablishedBigLedgerPeers": 10,
+  "DeadlineTargetNumberOfKnownBigLedgerPeers": 15
 }
 ```
 
@@ -151,11 +144,11 @@ These **deadline targets** apply when the node considers itself caught up. In Pr
 
 | Target | Description |
 |--------|-------------|
-| `TargetNumberOfActivePeers` | Hot connections to local roots, ledger/public root peers, and peer-sharing peers (excludes big ledger peers). Should be at least the number of hot local roots configured in the topology file. |
-| `TargetNumberOfEstablishedPeers` | Warm + hot connections (same peer set as above). |
-| `TargetNumberOfKnownPeers` | Cold + warm + hot connections (same peer set). |
-| `TargetNumberOfActive/Established/KnownBigLedgerPeers` | Same three tiers, but for big ledger peers specifically. |
-| `TargetNumberOfRootPeers` | Minimum known peers filled from local roots and ledger/public roots before peer sharing is used to fill the rest. |
+| `DeadlineTargetNumberOfActivePeers` | Hot connections to local roots, ledger/public root peers, and peer-sharing peers (excludes big ledger peers). Should be at least the number of hot local roots configured in the topology file. |
+| `DeadlineTargetNumberOfEstablishedPeers` | Warm + hot connections (same peer set as above). |
+| `DeadlineTargetNumberOfKnownPeers` | Cold + warm + hot connections (same peer set). |
+| `DeadlineTargetNumberOfActive/Established/KnownBigLedgerPeers` | Same three tiers, but for big ledger peers specifically. |
+| `DeadlineTargetNumberOfRootPeers` | Minimum known peers filled from local roots and ledger/public roots before peer sharing is used to fill the rest. |
 
 When using bootstrap peers, all targets must be large enough to accommodate the full bootstrap peer list.
 
@@ -163,21 +156,17 @@ When using bootstrap peers, all targets must be large enough to accommodate the 
 
 Peer sharing lets nodes exchange peer addresses with each other, helping the network self-heal and fill peer slots without relying solely on ledger-registered nodes.
 
-Enable it in `config.json`:
-
-```json
-"PeerSharing": true
-```
+`PeerSharing` defaults to `true` on relays and `false` when the node is started with block production credentials. An explicit setting under `Configuration.Network` in `config.json` overrides this default.
 
 Peer sharing has two levels of permission before an address is disclosed:
 
-- **Node level** — `PeerSharing: true` must be set, or the node will not respond to peer requests at all.
+- **Node level** — peer sharing must be enabled for the node to respond to peer sharing requests.
 - **Per-peer level** — `advertise: true` must be set on a local root entry for that peer's address to be shareable. The remote node must also consent during the handshake.
 
 Both conditions must hold for an address to be shared. Set `advertise: false` for your block producer and any private infrastructure.
 
 :::note
-Peer sharing is an organic discovery mechanism on top of ledger peers and local roots — it is not a replacement for them. If your node has spare peer capacity after filling ledger and root peers, peer sharing fills the remainder up to `TargetNumberOfKnownPeers`.
+Peer sharing is an organic discovery mechanism on top of ledger peers and local roots — it is not a replacement for them. If your node has spare peer capacity after filling ledger and root peers, peer sharing fills the remainder up to `DeadlineTargetNumberOfKnownPeers`.
 :::
 
 For good block propagation, relays benefit from connections to peers distributed globally. Consider [arranging reciprocal local root connections](https://forum.cardano.org/c/staking-delegation/156) with operators in under-represented regions (South America, Asia Pacific). Do **not** mark these peers as `trustable` — that designation is only for your own infrastructure.
@@ -188,9 +177,12 @@ These apply automatically in Genesis mode when the local ledger state is detecte
 
 ```json
 {
-  "SyncTargetNumberOfActivePeers": 0,
+  "SyncTargetNumberOfRootPeers": 0,
+  "SyncTargetNumberOfActivePeers": 5,
+  "SyncTargetNumberOfEstablishedPeers": 10,
+  "SyncTargetNumberOfKnownPeers": 150,
   "SyncTargetNumberOfActiveBigLedgerPeers": 30,
-  "SyncTargetNumberOfEstablishedBigLedgerPeers": 50,
+  "SyncTargetNumberOfEstablishedBigLedgerPeers": 40,
   "SyncTargetNumberOfKnownBigLedgerPeers": 100,
   "MinBigLedgerPeersForTrustedState": 5
 }
@@ -198,7 +190,7 @@ These apply automatically in Genesis mode when the local ledger state is detecte
 
 During sync, the node bulk-downloads and validates blocks from big ledger peers. `SyncTargetNumberOfActiveBigLedgerPeers` should not be a small number — Ouroboros Genesis guarantees convergence to the honest chain as long as at least one active peer is honest. If active big ledger peers drop below `MinBigLedgerPeersForTrustedState`, the node pauses until enough connections are re-established.
 
-The sync targets must independently satisfy `known >= established >= active >= 0`. Additionally, `SyncTargetNumberOfActivePeers` must not exceed `TargetNumberOfEstablishedPeers` from the deadline set.
+The sync targets must independently satisfy `known >= established >= active >= 0`.
 
 Once the node deems itself caught up, it transitions back to the deadline targets.
 
@@ -238,6 +230,5 @@ If a Genesis peer snapshot lists a peer by its IPv6 address, the node dials it w
 On a host with no IPv6 route that dial fails with `Network is unreachable`.
 
 :::tip Diagnostic
-Repeated `Net.ConnectionManager.Remote.ConnectError` against IPv6 addresses, while every `HandshakeSuccess` is IPv4, means the host has no IPv6 route to those peers.
-Give the host an IPv6 route, or remove the IPv6 peers from the snapshot.
+If `Net.ConnectionManager.Remote.ConnectError` reports `Network is unreachable` for IPv6 peers, check your host’s IPv6 routing.
 :::
