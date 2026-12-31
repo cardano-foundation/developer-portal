@@ -8,21 +8,21 @@ This guide covers running `cardano-node` as a passive (non-block-producing) node
 
 ## Networks and configuration files
 
-Cardano runs on three public networks. See [Networks](/docs/developers/curriculum/start-building/networks-and-test-ada) for a full description of each. Download the configuration files for the network you want to run:
+Cardano runs on three public networks. See [Networks](/docs/developers/curriculum/start-building/networks-and-test-ada) for a full description of each. Download each network's configuration files into a separate directory:
 
 **Mainnet** (NetworkMagic: `764824073`)
 ```bash
-curl -O -J "https://book.play.dev.cardano.org/environments/mainnet/{config,db-sync-config,submit-api-config,topology,byron-genesis,shelley-genesis,alonzo-genesis,conway-genesis,checkpoints}.json"
+curl --fail-early -fO "https://book.play.dev.cardano.org/environments/mainnet/{config,db-sync-config,submit-api-config,topology,peer-snapshot,byron-genesis,shelley-genesis,alonzo-genesis,conway-genesis,checkpoints}.json"
 ```
 
 **Preprod testnet** (NetworkMagic: `1`)
 ```bash
-curl -O -J "https://book.play.dev.cardano.org/environments/preprod/{config,db-sync-config,submit-api-config,topology,byron-genesis,shelley-genesis,alonzo-genesis,conway-genesis}.json"
+curl --fail-early -fO "https://book.play.dev.cardano.org/environments/preprod/{config,db-sync-config,submit-api-config,topology,peer-snapshot,byron-genesis,shelley-genesis,alonzo-genesis,conway-genesis}.json"
 ```
 
 **Preview testnet** (NetworkMagic: `2`)
 ```bash
-curl -O -J "https://book.play.dev.cardano.org/environments/preview/{config,db-sync-config,submit-api-config,topology,byron-genesis,shelley-genesis,alonzo-genesis,conway-genesis}.json"
+curl --fail-early -fO "https://book.play.dev.cardano.org/environments/preview/{config,db-sync-config,submit-api-config,topology,peer-snapshot,byron-genesis,shelley-genesis,alonzo-genesis,conway-genesis,dijkstra-genesis,checkpoints}.json"
 ```
 
 All current environment configurations are listed at [book.play.dev.cardano.org/environments.html](https://book.play.dev.cardano.org/environments.html).
@@ -73,6 +73,8 @@ $HOME/cardano/mainnet/
 ├── db/
 ├── config.json
 ├── topology.json
+├── peer-snapshot.json
+├── checkpoints.json
 ├── byron-genesis.json
 ├── shelley-genesis.json
 ├── alonzo-genesis.json
@@ -102,7 +104,7 @@ cardano-node run \
 
 For the full list of options run `cardano-node run --help`.
 
-Block producers can pass `--start-as-non-producing-node` alongside their credential flags to start without minting blocks immediately. Sending `SIGHUP` later (`pkill -HUP cardano-node`) triggers the node to read the credential files and begin forging. This is useful for bringing up a standby block producer safely before cutting over to it.
+Block producers can pass `--start-as-non-producing-node` alongside their credential flags to start without minting blocks immediately. Sending `SIGHUP` to the standby process after stopping the original producer triggers the standby to read the credential files and begin forging.
 
 ## Running as a systemd service
 
@@ -113,7 +115,8 @@ Create a dedicated system user and directories:
 ```bash
 sudo useradd -r -m -d /var/lib/cardano -s /sbin/nologin cardano
 sudo mkdir -p /etc/cardano /var/lib/cardano/db
-sudo cp config.json topology.json *-genesis.json /etc/cardano/
+sudo cp config.json topology.json peer-snapshot.json *-genesis.json /etc/cardano/
+if [ -f checkpoints.json ]; then sudo cp checkpoints.json /etc/cardano/; fi
 sudo chown -R cardano:cardano /etc/cardano /var/lib/cardano
 ```
 
@@ -123,6 +126,8 @@ If you will be receiving credentials (KES key, VRF key, op cert) encrypted with 
 sudo install -d -m 700 /root/.age
 sudo age-keygen -o /root/.age/key.txt   # public key is printed to stdout — copy it
 ```
+
+The units below assume the binary is installed at `/usr/local/bin/cardano-node`. If you unpacked it under `~/.local/bin`, install a copy for the service with `sudo install -m 0755 ~/.local/bin/cardano-node /usr/local/bin/cardano-node`.
 
 Create `/etc/systemd/system/cardano-node.service`. The `[Unit]`, `[Service]` boilerplate, and `[Install]` section are the same for both roles — only `ExecStart` differs:
 
@@ -149,7 +154,7 @@ ExecStart=/usr/local/bin/cardano-node run \
   --socket-path   /run/cardano/node.socket \
   --host-addr     0.0.0.0 \
   --port          3001
-ExecReload=pkill -HUP cardano-node
+ExecReload=/bin/kill -HUP $MAINPID
 KillSignal=SIGINT
 RestartKillSignal=SIGINT
 TimeoutStopSec=300
@@ -169,7 +174,7 @@ WantedBy=multi-user.target
 <details>
 <summary><strong>Block producer</strong></summary>
 
-Complete [Key Generation](/docs/operators/block-producer/block-producer-keys) and [Deployment](/docs/operators/block-producer/deployment) first to generate and transfer credentials. See [Deployment](/docs/operators/block-producer/deployment) for the block producer topology file.
+Complete [Key Generation](/docs/operators/block-producer/block-producer-keys) and [Deployment](/docs/operators/block-producer/deployment) first to generate and transfer credentials. Before starting the service, replace the downloaded relay topology in `/etc/cardano/topology.json` with the [block producer topology](../block-producer/deployment.md#block-producer-topology) and restrict access to the producer port to your relays.
 
 ```ini
 [Unit]
@@ -192,7 +197,7 @@ ExecStart=/usr/local/bin/cardano-node run \
   --shelley-kes-key                 /run/secrets/kes.skey \
   --shelley-vrf-key                 /run/secrets/vrf.skey \
   --shelley-operational-certificate /run/secrets/node.cert
-ExecReload=pkill -HUP cardano-node
+ExecReload=/bin/kill -HUP $MAINPID
 KillSignal=SIGINT
 RestartKillSignal=SIGINT
 TimeoutStopSec=300
@@ -207,13 +212,13 @@ RuntimeDirectoryMode=0750
 WantedBy=multi-user.target
 ```
 
-To start without forging blocks immediately (useful when cutting over a standby node), add `--start-as-non-producing-node` to the `ExecStart` line and send `SIGHUP` when ready to activate: `pkill -HUP cardano-node`.
+To start without forging blocks immediately (useful when cutting over a standby node), add `--start-as-non-producing-node` to the `ExecStart` line. Stop the original producer and prevent it from restarting before activating the standby with `sudo systemctl reload cardano-node.service`.
 
 If using the KES agent, replace `--shelley-kes-key /run/secrets/kes.skey` with `--shelley-kes-agent-socket /run/kes-agent/service.socket`.
 
 </details>
 
-`RuntimeDirectory=cardano` creates `/run/cardano` at startup and cleans it up on stop, so the socket path is always valid.
+`RuntimeDirectory=cardano` creates `/run/cardano` at startup and cleans it up on stop, so the directory exists while the service is running.
 
 Enable and start:
 
@@ -264,10 +269,10 @@ Cross-reference the block number against a [public explorer](/docs/developers/cu
 <details>
 <summary><strong>Advanced — RTS options</strong></summary>
 
-`cardano-node` is a Haskell program and exposes the GHC runtime system (RTS) for tuning. The IOG-released binaries ship with these defaults compiled in:
+`cardano-node` is a Haskell program and exposes the GHC runtime system (RTS) for tuning. The compiled defaults depend on the release and architecture. For example, [11.2.4 on x86_64](https://github.com/IntersectMBO/cardano-node/blob/11.2.4/cardano-node/cardano-node.cabal) uses:
 
 ```
--T -I0 -A16m -N2 --disable-delayed-os-memory-return
+-T -I0 -A16m -qg1 -qb1 -N2 --disable-delayed-os-memory-return
 ```
 
 | Flag | Effect |
@@ -275,6 +280,7 @@ Cross-reference the block number against a [public explorer](/docs/developers/cu
 | `-T` | Collect GC statistics (accessible via `GHC.Stats`; no output by itself) |
 | `-I0` | Disable idle GC |
 | `-A16m` | Allocation area size for the generational GC |
+| `-qg1 -qb1` | Enable parallel GC and load balancing for generation 1 and higher |
 | `-N2` | Use 2 OS threads for parallel execution |
 | `--disable-delayed-os-memory-return` | Return memory to the OS immediately, so RSS in `top`/`htop` reflects actual usage |
 

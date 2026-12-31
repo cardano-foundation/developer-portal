@@ -9,8 +9,8 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
 :::info version reference
-This document was written in May 2026 for the current stable release **11.0.1**. 
-Always check the [releases page](https://github.com/IntersectMBO/cardano-node/releases) for the latest version before installing.
+These examples use **cardano-node 11.2.4** (December 2026).
+Always check the [releases page](https://github.com/IntersectMBO/cardano-node/releases) for a version compatible with [your network](https://book.play.dev.cardano.org/environments.html) before installing.
 :::
 
 
@@ -22,10 +22,10 @@ For a comprehensive video course on the Cardano Node and CLI as an end user, sta
 
 | Network | CPU Cores | Free RAM | Free storage |
 | :---: | :---: | :---: | :---: |
-| Mainnet | 2 | 24GB | 300GB minimum (500GB+ recommended — chain grows over time) |
-| Testnet | 2 | 4GB | 20GB |
+| Mainnet | 2 | 24GB with `InMemory`, 8GB with `OnDisk` (pending confirmation) | 300GB minimum (350GB recommended for future growth) |
+| Testnet | 2 | Varies by network and ledger backend | Varies by network and chain size |
 
-Stake pool block producers should run Linux. The node runs on macOS and Windows but those platforms are not used in production.
+The [cardano-node 11.2.4 release notes](https://github.com/IntersectMBO/cardano-node/releases/tag/11.2.4#technical-specification) list Linux as the only supported platform for block producers and relays. Windows and macOS are supported for desktop clients.
 
 ## Installation
 
@@ -39,9 +39,11 @@ Choose whichever method fits your environment. For block producers, building fro
 Each [GitHub release](https://github.com/IntersectMBO/cardano-node/releases) ships statically-linked tarballs for Linux amd64 and arm64, built by the same Nix musl pipeline as the Nix build below.
 
 ```bash
-VERSION=11.0.1  # check releases page for latest
-wget https://github.com/IntersectMBO/cardano-node/releases/download/${VERSION}/cardano-node-${VERSION}-linux.tar.gz
-tar -xzf cardano-node-${VERSION}-linux.tar.gz -C ~/.local/
+VERSION=11.2.4  # check compatibility with your network
+ARCH=amd64  # Use arm64 for ARM64 Linux
+wget https://github.com/IntersectMBO/cardano-node/releases/download/${VERSION}/cardano-node-${VERSION}-linux-${ARCH}.tar.gz
+mkdir -p ~/.local
+tar -xzf cardano-node-${VERSION}-linux-${ARCH}.tar.gz -C ~/.local/
 ```
 
 The tarball unpacks into `bin/` and `share/` (configuration files for mainnet, preprod, and preview). Ensure `~/.local/bin` is on your `$PATH`.
@@ -60,7 +62,7 @@ Pre-built binaries require trusting the build pipeline. For block producers hold
 Container images for `cardano-node`, `cardano-tracer`, and `cardano-submit-api` are published to the GitHub Container Registry:
 
 ```bash
-VERSION=11.0.1  # check releases page for latest
+VERSION=11.2.4  # check compatibility with your network
 docker pull ghcr.io/intersectmbo/cardano-node:${VERSION}
 ```
 
@@ -69,7 +71,7 @@ See the [cardano-node packages page](https://github.com/IntersectMBO/cardano-nod
 To build and load your own image from the upstream flake instead of pulling:
 
 ```bash
-VERSION=11.0.1  # check releases page for latest
+VERSION=11.2.4  # check compatibility with your network
 # Build the node image (outputs a tarball)
 nix build github:IntersectMBO/cardano-node/${VERSION}#dockerImage/node
 # Load it into Docker
@@ -95,19 +97,20 @@ Build the statically-linked musl release tarball directly from the upstream flak
 
 **x86_64 (amd64):**
 ```bash
-VERSION=11.0.1  # check releases page for latest
+VERSION=11.2.4  # check compatibility with your network
 nix build github:IntersectMBO/cardano-node/${VERSION}#hydraJobs.x86_64-linux.musl.cardano-node-linux
 ```
 
 **aarch64 (arm64):**
 ```bash
-VERSION=11.0.1  # check releases page for latest
+VERSION=11.2.4  # check compatibility with your network
 nix build github:IntersectMBO/cardano-node/${VERSION}#hydraJobs.aarch64-linux.musl.cardano-node-linux
 ```
 
-Replace `11.0.1` with the version you want. `result/` will contain a tarball with the same layout as the release binaries — extract it the same way:
+Replace `11.2.4` with the version you want. `result/` will contain a tarball with the same layout as the release binaries — extract it the same way:
 
 ```bash
+mkdir -p ~/.local
 tar -xzf result/*.tar.gz -C ~/.local/
 ```
 
@@ -126,7 +129,7 @@ Building with cabal requires manually installing several C libraries that Nix wo
 
 ### System libraries
 
-Check the [cardano-node repository](https://github.com/IntersectMBO/cardano-node) for the GHC and cabal versions required by the release you're building. For **11.0.1**: GHC `9.6.7`, cabal `3.12.1.0`.
+Check the [cardano-node repository](https://github.com/IntersectMBO/cardano-node) for the GHC and cabal versions required by the release you're building. For **11.2.4**: GHC `9.6.7`, cabal `3.12.1.0`.
 
 <div class="tabsblock">
 <Tabs>
@@ -238,7 +241,7 @@ which cabal  # should return /home/<user>/.ghcup/bin/cabal
 Cardano requires specific versions of `sodium`, `secp256k1`, and `blst`. Determine the correct versions from the node's own lock file:
 
 ```bash
-CARDANO_NODE_VERSION='11.0.1'
+CARDANO_NODE_VERSION='11.2.4'
 IOHKNIX_VERSION=$(curl -s https://raw.githubusercontent.com/IntersectMBO/cardano-node/$CARDANO_NODE_VERSION/flake.lock | jq -r '.nodes[.nodes.root.inputs.iohkNix].locked.rev')
 ```
 
@@ -315,7 +318,7 @@ On some distributions the node binary links against the right `libsodium.so` but
 ### Building the node
 
 ```bash
-VERSION=11.0.1  # check releases page for latest
+VERSION=11.2.4  # check compatibility with your network
 cd ~/src
 git clone https://github.com/intersectmbo/cardano-node.git
 cd cardano-node
@@ -364,7 +367,7 @@ cardano-cli --version
 ```
 
 :::note Ledger state snapshots on upgrade
-If the ledger serialization format changed between versions, the node will delete snapshots in `db/ledger/` on first startup. Back those up before upgrading if you want to be able to roll back.
+Check the release notes for database compatibility. Stop the node and back up the complete database before upgrading if you want to be able to roll back.
 :::
 
 </details>
