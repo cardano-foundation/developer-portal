@@ -21,21 +21,47 @@ The agent needs `cold.vkey` on the block producer to validate op certs before ac
 
 Create `/run/kes-agent` for the agent at each boot. Restrict the service socket to the agent and node accounts, and the control socket to the agent and its administrators. The service socket delivers the signing key.
 
-For production, configure the [systemd service](https://github.com/IntersectMBO/kes-agent/tree/master/systemd) before generating the key. Switching from a foreground process to a service restarts the agent and loses its in-memory key. For a foreground test, run:
+### Configure KES timing on mainnet
+
+`kes-agent` 1.4.0.0 [ignores the 20-second Byron slots](https://github.com/IntersectMBO/kes-agent/issues/109) when calculating the current KES period on mainnet. With the node's Shelley genesis file, the agent counts one-second slots from `systemStart` and can immediately discard a newly installed key as expired. The [source tagged `kes-agent-1.5.0.0`](https://github.com/IntersectMBO/kes-agent/blob/kes-agent-1.5.0.0/src/crypto/Cardano/KESAgent/KES/Evolution.hs#L56-L64) still uses a single slot length.
+
+As a workaround, create `/etc/cardano/kes-agent-timing.json` for the agent only. Leave the node's genesis files unchanged. The adjusted start time is the [Shelley transition time](https://forum.cardano.org/t/and-so-it-begins-reflections-on-this-first-shelley-epoch/37544) minus 4,492,800 seconds, so the first one-second slot has the correct slot number.
+
+```json title="/etc/cardano/kes-agent-timing.json"
+{
+  "systemStart": "2020-06-07T21:44:51Z",
+  "slotLength": 1,
+  "slotsPerKESPeriod": 129600
+}
+```
+
+These values are for mainnet only. For other networks, use the timing parameters for that network.
+
+### Start the agent
+
+For production, configure the [systemd service](https://github.com/IntersectMBO/kes-agent/tree/master/systemd) before generating the key. Set `KES_AGENT_GENESIS_FILE=/etc/cardano/kes-agent-timing.json` in the service environment on mainnet. Switching from a foreground process to a service restarts the agent and loses its in-memory key. For a foreground test, run:
 
 ```bash
 kes-agent run \
   --service-address       /run/kes-agent/service.socket \
   --control-address       /run/kes-agent/control.socket \
   --cold-verification-key /etc/cardano/cold.vkey \
-  --genesis-file          /etc/cardano/shelley-genesis.json
+  --genesis-file          /etc/cardano/kes-agent-timing.json
 ```
 
 Check that the node account can connect to the service socket. For the handbook's `cardano` account, `sudo -u cardano test -w /run/kes-agent/service.socket` should succeed.
 
 ## Key generation workflow
 
-**On the block producer**, use an account with access to the control socket. Only the verification key is written to disk — the signing key stays in mlocked RAM:
+**On the block producer**, use an account with access to the control socket. Before generating a key, check the agent's clock.
+
+```bash
+kes-agent-control --control-address /run/kes-agent/control.socket info
+```
+
+Compare `Current KES period` with the [period calculated from a synced node](./block-producer-keys.md#step-2--determine-the-current-kes-period) on the same network. If they differ, check the host clock and the agent's timing file. Only proceed when the periods agree.
+
+Generate the staged key. Only the verification key is written to disk — the signing key stays in mlocked RAM:
 
 ```bash
 kes-agent-control \
