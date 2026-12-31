@@ -108,7 +108,7 @@ With `Consensus.KESAgent` tracing enabled at `Info`, check the node log for a ne
 
 1. Run `gen-staged-key` on the block producer to generate a new key in the agent
 2. Transfer `kes.vkey` to the air-gapped machine
-3. Follow [Deployment](./deployment.md#issue-the-operational-certificate) to issue a new op cert and transfer `node.cert` back. Stop before the service restart step.
+3. [Check the certificate counter](./deployment.md#check-the-certificate-counter), issue the new op cert and transfer `node.cert` back to the block producer. [Set the file permissions](./deployment.md#set-file-permissions) and leave both `cardano-node` and `kes-agent` running.
 4. Run `install-key` and `info` as in the [key generation workflow](#key-generation-workflow), then [verify delivery to the node](#node-configuration).
 
 The signing key never touches disk at any point in this process.

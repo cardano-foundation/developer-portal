@@ -46,10 +46,10 @@ Never place payment signing keys on a hot node.
 `cold.vkey` - public verification key file for a stake pool's cold.skey private signing key file (cold.vkey is not sensitive; can be shared publicly).
  
  
-`cold.counter` - incrementing counter file that tracks the number of times an operational certificate (opcert) has been generated for the relevant stake pool.
+`cold.counter` - stores the next operational certificate number to issue for the pool.
  
 :::danger 
-Always rotate KES keys using the latest `cold.counter`.
+[Check the counter against the chain](../block-producer/deployment.md#check-the-certificate-counter) before rotating KES keys.
 :::
  
 ### VRF hot keys

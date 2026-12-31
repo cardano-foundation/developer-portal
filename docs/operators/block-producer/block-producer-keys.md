@@ -82,11 +82,7 @@ To rotate:
 
 1. Generate new KES keys on the air-gapped machine (repeat Step 1 above for KES only)
 2. Get the current KES period from an online node (Step 2 above)
-3. Follow the [Deployment — op cert and transfer](/docs/operators/block-producer/deployment) steps to issue a new cert and copy it to the block producer
+3. [Check the certificate counter](./deployment.md#check-the-certificate-counter), issue the new certificate and transfer the credentials to the block producer
 4. Send `SIGHUP` to reload credentials without a full restart. For the [systemd setup](../node/running-cardano.md#running-as-a-systemd-service) described in this guide, run `sudo systemctl reload cardano-node.service`.
-
-:::caution Counter must be strictly increasing
-The `cold.counter` file tracks how many op certs have been issued. Never copy an old counter back — an op cert with a lower counter than what the chain has seen will be rejected. The counter increments automatically each time you run `issue-op-cert`.
-:::
 
 For a more secure KES key deployment that keeps the signing key out of persistent storage entirely, see [KES Agent](/docs/operators/block-producer/kes-agent).

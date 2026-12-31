@@ -22,18 +22,50 @@ The op cert is signed on the air-gapped machine using the cold key. You need the
 - **Standard setup** — `kes.vkey` was generated in [Key Generation](/docs/operators/block-producer/block-producer-keys#step-1--generate-all-keys-on-the-air-gapped-machine)
 - **KES agent** — export it from the running agent: see [KES Agent — key generation workflow](/docs/operators/block-producer/kes-agent#key-generation-workflow)
 
+### Check the certificate counter
+
+For a new pool's first certificate, use the `cold.counter` created with the cold keys. It starts at `0`. Skip to [Sign the certificate](#sign-the-certificate).
+
+For rotation or recovery, query a **synced node** on the pool's network using a current or archived `node.cert` issued with the same cold key.
+
+```bash
+cardano-cli query kes-period-info --op-cert-file node.cert
+```
+
+`qKesNodeStateOperationalCertificateNumber` is the counter recorded on-chain. `qKesOnDiskOperationalCertificateNumber` is the number in the certificate you queried. [Praos accepts](https://github.com/IntersectMBO/ouroboros-consensus/blob/259e00754b326a1e645b94c084815aab7f3797c2/ouroboros-consensus-protocol/src/ouroboros-consensus-protocol/Ouroboros/Consensus/Protocol/Praos.hs#L648-L669) the recorded number or one higher.
+
+- If the chain reports a number, use that number plus one. For example, if the chain shows `7` and the current certificate shows `8`, issue the replacement with `8` again. A block using `9` would be rejected.
+- If the on-chain value is `null`, confirm the pool, network and sync status. If the pool has never minted a block, use `0`. If the result is unexpected, stop and investigate.
+
+On the **air-gapped machine**, check the next issue number with `jq -r '.description' cold.counter`. Each `issue-op-cert` advances this file even if the pool never mints a block with the certificate.
+
+If the number matches, keep the file and [sign the certificate](#sign-the-certificate). If the file is missing, shows no number or gives a different number, back up any existing `cold.counter`. Set `nextCounter` to the issue number determined above and recreate the file using the pool's cold verification key.
+
+```bash
+cardano-cli node new-counter \
+  --cold-verification-key-file cold.vkey \
+  --counter-value "${nextCounter:?Set nextCounter to the verified issue number}" \
+  --operational-certificate-issue-counter-file cold.counter
+```
+
+### Sign the certificate
+
 On your **air-gapped machine**, set `kesPeriod` to the number calculated in [Step 2 of Key Generation](/docs/operators/block-producer/block-producer-keys#step-2--determine-the-current-kes-period):
 
 ```bash
 cardano-cli node issue-op-cert \
   --kes-verification-key-file kes.vkey \
   --cold-signing-key-file cold.skey \
-  --operational-certificate-issue-counter cold.counter \
+  --operational-certificate-issue-counter-file cold.counter \
   --kes-period "${kesPeriod:?Set kesPeriod to the period from the synced node}" \
   --out-file node.cert
 ```
 
 Back up the updated `cold.counter` alongside your cold signing key before transferring the hot credentials.
+
+After transfer and before activation, run `cardano-cli query kes-period-info --op-cert-file node.cert` on the synced node using the new certificate. Verify the KES validity interval and both counter values. The CLI can report a counter error even when it exits with status `0`.
+
+Reusing a number does not revoke the previous certificate. Ensure only one producer can forge for the pool.
 
 ## Securely transfer credentials to the block producer
 
