@@ -315,11 +315,11 @@ void fetchStakeBalance() {
 
         // Create JSON payload with stake address
         // Koios API expects stake addresses in an array under "_stake_addresses" key
-        String jsonPayload = "{\\"";
+        String jsonPayload = "{\"";
         jsonPayload += "_stake_addresses";
-        jsonPayload += "\\":[\\"";
+        jsonPayload += "\":[\"";
         jsonPayload += stakeAddress;
-        jsonPayload += "\\"]}";
+        jsonPayload += "\"]}";
 
         // Send POST request and get response code
         int httpResponseCode = http.POST(jsonPayload);

@@ -277,6 +277,15 @@ h6 {
     background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+/* Infima keeps button labels on one line. On small screens a long label
+   made the page scroll sideways, so there it may wrap. */
+@media (max-width: 996px) {
+  .button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
 .button:hover,
 .button:focus {
   text-decoration: none;
@@ -349,6 +358,11 @@ html[data-theme="dark"] .button--outline.button--primary:active {
   font-family: var(--ifm-font-family-base);
   letter-spacing: normal;
   text-transform: none;
+}
+
+/* Blog video embeds are 560px wide. */
+iframe {
+  max-width: 100%;
 }
 
 /* Chips and badges: the text face at label size, fills identical in both

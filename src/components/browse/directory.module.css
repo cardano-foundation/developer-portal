@@ -249,23 +249,11 @@ html[data-theme="dark"] .count:focus-visible {
   margin-bottom: 1.5rem;
 }
 
-.groupTitleRow {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-}
-
 .groupTitle {
   margin: 0;
   font-size: 1.75rem;
   font-weight: var(--site-font-weight-heading);
   line-height: 1.25;
-}
-
-.groupCount {
-  font-size: 0.875rem;
-  color: var(--site-color-text-muted);
 }
 
 .groupDescription {

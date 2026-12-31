@@ -155,37 +155,31 @@ html[data-theme="dark"] .screenshot img {
 .relatedGrid {
   list-style: none;
   padding: 0;
-  margin: 0 0 1rem;
+  margin: 0;
   display: grid;
-  gap: 1rem;
-  /* Wide enough for the tile's template padding and type scale; min()
-     keeps a 320px track from overflowing narrower viewports. */
+  gap: 1.5rem;
+  /* Three columns at the container width; min() keeps a 320px track from
+     overflowing narrower viewports. */
   grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
 }
 
-.relatedMore {
-  font-size: 0.95rem;
+/* Same button and distance as under a category on the list page */
+.showAll {
+  margin-top: 1.5rem;
 }
 
-.relatedMore:focus-visible,
 .screenshot a:focus-visible {
   outline: 2px solid var(--site-color-navy);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
-html[data-theme="dark"] .relatedMore:focus-visible,
 html[data-theme="dark"] .screenshot a:focus-visible {
   outline-color: var(--site-color-amber);
 }
 
-/* The shared ring above is sized for text links, the image needs its own corners */
-.screenshot a:focus-visible {
-  border-radius: var(--site-radius-lg);
-}
-
 @media (max-width: 600px) {
-  .actions > :global(.button) {
+  /* The text buttons fill the row; the share button stays a circle. */
+  .actions > :global(.button):not(.iconButton) {
     flex: 1 1 auto;
   }
 }

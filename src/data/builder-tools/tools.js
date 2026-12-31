@@ -25,11 +25,16 @@
  *  - description: one or two factual sentences, sentence case, ending with a period. No
  *    superlatives. Say what it does and how it differs from similar tools (its language /
  *    interface); do not just restate the name.
+ *  - tagline (optional): the text on the card, for a description longer than about 110 characters.
+ *    One sentence, 110 characters at most: what the tool does, plus the language or interface if
+ *    the properties do not show it. No maintainer, adjectives or project status.
  *  - Pick ONE primary category that best describes what the tool IS.
  *  - properties = the language(s) a developer writes to use the tool + its interfaces
  *    (cli/rest/graphql/sql/...). A service you only run or call carries no language.
  *  - Open source is encouraged: set `repository` to your public repo (it surfaces an
  *    "Open Source" badge + GitHub link). Hosted/closed services are welcome too, use null.
+ *  - openSource (optional): set it to false when the repository is public but has no open
+ *    source license. The page then links the repository without the badge.
  *  - Do NOT set maintainerPick (maintainers choose those).
  *  - screenshots (optional): up to 3 images of the tool in use, for tools with a UI or visual
  *    output. Put the files in static/img/tools/screenshots/ (.png, .jpg or .webp, max 500 KB) and
@@ -45,11 +50,12 @@ export const BuilderTools = [
   {
     title: "cardano-cli",
     icon: "/img/tools/intersect.png",
+    tagline: "Command-line tool for keys, transactions, chain queries, stake pools and governance actions.",
     description: "Command-line tool for interacting with a Cardano node: keys, addresses, transactions, chain queries and scripts. It also covers stake pool operation, DRep registration, and creating and voting on governance actions.",
     website: "https://github.com/IntersectMBO/cardano-cli#overview-of-the-cardano-cli-repository",
     docs: null,
     repository: "https://github.com/IntersectMBO/cardano-cli",
-    category: "node",
+    category: "node-interface",
     properties: ["cli"],
   },
   {
@@ -113,16 +119,6 @@ export const BuilderTools = [
     properties: ["haskell", "cli"],
   },
   {
-    title: "Blockfrost",
-    icon: "/img/tools/blockfrost.png",
-    description: "Hosted REST API for reading the Cardano chain and submitting transactions, with an IPFS gateway.",
-    website: "https://blockfrost.io",
-    docs: "https://blockfrost.dev/",
-    repository: null,
-    category: "api",
-    properties: ["rest"],
-  },
-  {
     title: "StakePool Operator Scripts",
     icon: "/img/tools/gitmachtl.png",
     description: "CLI scripts for stake pool and DRep operations, with offline and hardware-wallet support.",
@@ -159,7 +155,7 @@ export const BuilderTools = [
     website: "https://ogmios.dev",
     docs: "https://ogmios.dev/",
     repository: "https://github.com/CardanoSolutions/ogmios",
-    category: "node",
+    category: "node-interface",
     properties: ["websocket"],
     maintainerPick: true,
   },
@@ -476,7 +472,7 @@ export const BuilderTools = [
     website: "https://hydra.family/head-protocol/",
     docs: "https://hydra.family/head-protocol/",
     repository: "https://github.com/cardano-scaling/hydra",
-    category: "node",
+    category: "node-interface",
     properties: ["websocket"],
   },
   {
@@ -527,7 +523,7 @@ export const BuilderTools = [
     website: "https://utxorpc.org/",
     docs: "https://utxorpc.org/introduction",
     repository: "https://github.com/utxorpc/spec",
-    category: "node",
+    category: "node-interface",
     properties: ["grpc"],
   },
   {
@@ -547,6 +543,7 @@ export const BuilderTools = [
     website: "https://github.com/Kirael12/cardano-node-audit",
     docs: "/docs/operators/deployment-scenarios/audit-your-node",
     repository: "https://github.com/Kirael12/cardano-node-audit",
+    openSource: false,
     category: "operations",
     properties: ["cli"],
   },
@@ -649,6 +646,7 @@ export const BuilderTools = [
     website: "https://sundae.fi/products/gastronomy",
     docs: "https://github.com/SundaeSwap-finance/gastronomy",
     repository: "https://github.com/SundaeSwap-finance/gastronomy",
+    openSource: false,
     category: "dev-env",
     properties: ["cli"],
     maintainerPick: true,
@@ -791,6 +789,7 @@ export const BuilderTools = [
   {
     title: "Yaci Store",
     icon: "/img/tools/yaci-store.svg",
+    tagline: "Modular indexer that runs only the stores you enable and serves their data over a REST API.",
     description: "Modular Java indexer for Cardano with pluggable stores you enable as needed, plugin-based filtering, Blockfrost-compatible REST APIs, and Parquet analytics exports.",
     website: "https://github.com/bloxbean/yaci-store",
     docs: "https://store.yaci.xyz/",
@@ -822,6 +821,7 @@ export const BuilderTools = [
   {
     title: "Dingo",
     icon: "/img/tools/dingo.png",
+    tagline: "Cardano node written in Go.",
     description: "Full Cardano node implementation in Go, with built-in indexing and Blockfrost / UTxO-RPC APIs.",
     website: "https://github.com/blinklabs-io/dingo",
     docs: "https://pkg.go.dev/github.com/blinklabs-io/dingo",
@@ -836,7 +836,7 @@ export const BuilderTools = [
     website: "https://github.com/IntersectMBO/mithril",
     docs: "https://mithril.network/doc/manual/welcome",
     repository: "https://github.com/IntersectMBO/mithril",
-    category: "node",
+    category: "node-interface",
     properties: ["cli", "rust", "typescript"],
     screenshots: [
       {
@@ -858,6 +858,7 @@ export const BuilderTools = [
   {
     title: "Dolos",
     icon: "/img/tools/dolos.png",
+    tagline: "Data node that follows the chain from trusted relays and answers queries, without full validation.",
     description: "Lightweight Rust data node that follows the Cardano chain from relays it trusts and serves queries over REST, gRPC, and node-to-client APIs, without validating consensus or producing blocks.",
     website: "https://docs.txpipe.io/dolos",
     docs: null,
@@ -879,6 +880,7 @@ export const BuilderTools = [
   {
     title: "cardano-node",
     icon: "/img/tools/intersect.png",
+    tagline: "Cardano node written in Haskell.",
     description: "The Cardano node maintained by IntersectMBO: validates the chain, produces blocks, and serves the node-to-node and node-to-client protocols.",
     website: "https://github.com/IntersectMBO/cardano-node",
     docs: null,
@@ -889,6 +891,7 @@ export const BuilderTools = [
   {
     title: "CardanoKit",
     icon: "/img/tools/cardano-kit.png",
+    tagline: "Library for building wallets and signing transactions in iOS apps.",
     description: "Swift library for building Cardano wallets and signing transactions in iOS and macOS apps, with HD wallet and address support built on the Cardano Serialization Library.",
     website: "https://github.com/TokeoPay/CardanoKit#readme",
     docs: null,
@@ -919,6 +922,7 @@ export const BuilderTools = [
   {
     title: "hydra-sdk",
     icon: "/img/tools/vtechcom.png",
+    tagline: "SDK for wallet apps on Hydra: manage Heads and build transactions inside them.",
     description: "TypeScript SDK for building wallet apps on Hydra, with Head lifecycle management, transaction building inside a Head, and WASM bindings for browser and Node.",
     website: "https://hydrasdk.com",
     docs: "https://hydrasdk.com/getting-started",
@@ -939,6 +943,7 @@ export const BuilderTools = [
   {
     title: "CardanoVSC",
     icon: "/img/tool-icons/cardanovsc.png",
+    tagline: "VS Code extension for Haskell and Plutus, with syntax highlighting and code completion.",
     description: "VS Code extension for Cardano smart contract development, with Haskell and Plutus syntax highlighting, code completion, on-chain queries via Blockfrost and CardanoScan, and script-address generation from compiled Plutus contracts.",
     website: "https://marketplace.visualstudio.com/items?itemName=AIQUANT-TECHNOLOGIES.cardanovsc",
     docs: null,
@@ -980,6 +985,7 @@ export const BuilderTools = [
   {
     title: "cardano.delivery",
     icon: "/img/tools/cardano-delivery.svg",
+    tagline: "Sends webhooks for transactions, blocks, delegations and epochs, filtered by address, amount or policy ID.",
     description: "Webhook service that sends HTTP notifications for Cardano events, including transactions, blocks, delegations, epochs and governance actions, filterable by address, amount, and policy ID. Agents can create self-expiring webhooks with a single call and no account, and an MCP server is included.",
     website: "https://cardano.delivery/",
     repository: null,
@@ -990,6 +996,7 @@ export const BuilderTools = [
   {
     title: "Nexus",
     icon: "/img/tools/nexus.svg",
+    tagline: "Hosted API for chain data, DEX market data and transaction building. Also covers Bitcoin and Midnight.",
     description: "Hosted REST and WebSocket API for Cardano, Bitcoin, and Midnight. On Cardano it covers chain data, DEX market data, wallet analytics, and unsigned transaction building.",
     website: "https://nexus.gerowallet.io",
     docs: "https://nexus.gerowallet.io/docs",
@@ -1000,6 +1007,7 @@ export const BuilderTools = [
   {
     title: "PoolTerminal",
     icon: "/img/tools/poolterminal.png",
+    tagline: "Read-only desktop dashboard for stake pool operators that connects to your node over SSH.",
     description: "Desktop dashboard for stake pool operators that connects to a block producer over SSH and surfaces chain, KES, block propagation, delegator and reward data in one view, with history stored locally. Read-only: it observes the node and cannot sign, spend, or control it.",
     website: "https://server-tools.grahamsnumberplus1.com/PoolTerminal/",
     docs: null,
@@ -1010,6 +1018,7 @@ export const BuilderTools = [
   {
     title: "cip30-test-wallet",
     icon: "/img/tools/cip30-test-wallet.svg",
+    tagline: "Test wallet for Playwright that signs CIP-30 requests without a popup.",
     description: "CIP-30 test wallet that injects into Playwright tests and signs transactions and messages without a wallet popup, so CI and coding agents can test dApp wallet flows unattended. Includes a catalogue of wallet quirks and a CSP doctor.",
     website: "https://github.com/Lichtstaub/cip30-test-wallet#readme",
     docs: "https://github.com/Lichtstaub/cip30-test-wallet#quick-start",
@@ -1026,6 +1035,7 @@ export const BuilderTools = [
   {
     title: "cardano-api",
     icon: "/img/tools/intersect.png",
+    tagline: "Library for building and signing transactions, managing keys and querying a node.",
     description: "Haskell library for building, signing and submitting transactions, managing keys and addresses, and querying a Cardano node. It is the library that cardano-cli is built on.",
     website: "https://github.com/IntersectMBO/cardano-api#readme",
     docs: "https://cardano-api.cardano.intersectmbo.org/",
@@ -1036,16 +1046,18 @@ export const BuilderTools = [
   {
     title: "cardano-rpc",
     icon: "/img/tools/intersect.png",
+    tagline: "UTxO RPC server built into cardano-node, for querying UTxOs and submitting transactions.",
     description: "gRPC server built into cardano-node that implements the UTxO RPC specification: query UTxOs and protocol parameters, submit and evaluate transactions, and follow the chain tip as a stream.",
     website: "https://github.com/IntersectMBO/cardano-api/tree/master/cardano-rpc",
     docs: "https://cardano-api.cardano.intersectmbo.org/cardano-rpc/Cardano-Rpc-Server.html",
     repository: "https://github.com/IntersectMBO/cardano-api",
-    category: "node",
+    category: "node-interface",
     properties: ["grpc"],
   },
   {
     title: "cardano-wasm",
     icon: "/img/tools/intersect.png",
+    tagline: "Parts of cardano-api compiled to WebAssembly, for browsers and Node.js.",
     description: "Subset of the cardano-api Haskell library compiled to WebAssembly, with a JavaScript and TypeScript API for key management, addresses, transaction building, fee estimation and signing in the browser and Node.js.",
     website: "https://github.com/IntersectMBO/cardano-api/tree/master/cardano-wasm",
     docs: null,
@@ -1056,6 +1068,7 @@ export const BuilderTools = [
   {
     title: "cardano-sieve",
     icon: "/img/tools/intersect.png",
+    tagline: "Indexes the UTxOs that match your patterns from a local node and serves them over HTTP.",
     description: "Pattern-filtered chain index that follows a local Cardano node, records every matching UTxO with when it was created and spent in SQLite, and serves the results over an HTTP API.",
     website: "https://github.com/IntersectMBO/cardano-sieve#readme",
     docs: null,
@@ -1066,6 +1079,7 @@ export const BuilderTools = [
   {
     title: "cardano-testnet",
     icon: "/img/tools/intersect.png",
+    tagline: "Starts a local cluster of Cardano nodes for development and integration tests.",
     description: "Spins up a local, multi-node Cardano cluster with configurable genesis, era and node topology, for integration testing and local development. Ships as a command-line tool and as a Haskell library for writing Hedgehog-based integration tests against a running network.",
     website: "https://github.com/IntersectMBO/cardano-node/tree/master/cardano-testnet",
     docs: null,
@@ -1075,6 +1089,7 @@ export const BuilderTools = [
   },
   {
     title: "Dandelion Lite",
+    tagline: "Self-hosted Docker Compose stack with cardano-node, db-sync, Ogmios and several query APIs.",
     description: "Self-hosted Cardano infrastructure stack deploying cardano-node, cardano-db-sync, Ogmios, Cardano GraphQL MKII, Blockfrost and PostgREST APIs using Docker Compose. Volume snapshots allow restoring node and indexer databases without syncing from genesis, while manifests enable discovery of independently operated API endpoints.",
     category: "indexer",
     properties: ["blockfrost", "graphql", "websocket", "rest"],
@@ -1089,6 +1104,7 @@ export const BuilderTools = [
   },
   {
     title: "cardano.nix",
+    tagline: "Nix packages and NixOS modules for running cardano-node, Ogmios and other Cardano services.",
     description: "Nix packages and NixOS modules for running cardano-node, Ogmios and other Cardano services declaratively, with generated module documentation and VM-based integration tests.",
     website: "https://mlabs-haskell.github.io/cardano.nix/",
     docs: "https://mlabs-haskell.github.io/cardano.nix/",
@@ -1099,6 +1115,7 @@ export const BuilderTools = [
   {
     title: "VIA Network",
     icon: "/img/tools/via-network.svg",
+    tagline: "Passes messages and tokens between contracts on Cardano, Midnight and EVM chains.",
     description: "Cross-chain messaging network live on Cardano mainnet and preprod, with routes to Midnight and EVM networks. Projects deploy their own Cardano contracts and use VIA to pass messages and tokens to contracts on other chains.",
     website: "https://vialabs.tech/overview",
     docs: "https://developer.vialabs.tech/docs/examples/cardano/overview/",
@@ -1109,6 +1126,7 @@ export const BuilderTools = [
   {
     title: "Brale",
     icon: "/img/tools/brale.png",
+    tagline: "Hosted API for issuing USD stablecoins and moving money between them and bank accounts.",
     description: "Hosted API for issuing fiat-backed USD stablecoins and moving money between bank accounts and stablecoins on Cardano mainnet and testnet. Its Cardano support is built on CIP-113 programmable tokens.",
     website: "https://brale.xyz",
     docs: "https://docs.brale.xyz/coverage/transfer-types",
@@ -1119,6 +1137,7 @@ export const BuilderTools = [
   {
     title: "Scalus Emulator",
     icon: "/img/tools/scalus.png",
+    tagline: "In-memory Cardano node for tests that validates transactions and runs Plutus scripts.",
     description: "In-memory Cardano node and Plutus script evaluator for JavaScript and TypeScript, published as the scalus npm package. It validates transactions against the Cardano ledger rules, runs Plutus V1 to V3 scripts with their execution costs, and works as a provider for MeshJS and Lucid Evolution.",
     website: "https://scalus.org/",
     docs: "https://scalus.org/docs/testing/js-emulator",
@@ -1129,6 +1148,7 @@ export const BuilderTools = [
   {
     title: "AlphaGrowth MCP",
     icon: "/img/tools/alphagrowth.png",
+    tagline: "Hosted MCP server with read-only Cardano DeFi data, such as TVL, yields and DEX volumes.",
     description: "Remote MCP server that gives AI assistants read-only Cardano DeFi data: chain TVL and its history, fees and revenue by protocol, DEX volumes, and hourly yield and lending pool APYs on protocols such as Minswap, Liqwid and Indigo. Claude, ChatGPT, Cursor and other MCP clients connect with one URL and no API key.",
     website: "https://alphagrowth.io/mcp-server",
     docs: "https://github.com/alphagrowth/alphagrowth-mcp#readme",
@@ -1149,6 +1169,7 @@ export const BuilderTools = [
   {
     title: "Masumi",
     icon: "/img/tools/masumi.png",
+    tagline: "Self-hosted payment service for AI agents, with on-chain registration and escrow contracts.",
     description: "Self-hosted payment service for AI agents on Cardano. It registers agents on-chain, manages their wallets and settles payments through escrow smart contracts, behind a REST API.",
     website: "https://www.masumi.network/",
     docs: "https://www.masumi.network/dev",
@@ -1159,6 +1180,7 @@ export const BuilderTools = [
   {
     title: "Yaci",
     icon: "/img/tools/yaci.png",
+    tagline: "Library for talking to a Cardano node: follow blocks, watch the mempool and submit transactions.",
     description: "Java implementation of the Cardano mini-protocols. It connects to a local or remote node to follow blocks, query the local node, watch the mempool and submit transactions.",
     website: "https://github.com/bloxbean/yaci#readme",
     docs: null,
@@ -1187,18 +1209,9 @@ export const BuilderTools = [
     properties: ["rest"],
   },
   {
-    title: "WanBridge API",
-    icon: "/img/tools/wanchain.jpg",
-    description: "Hosted API for moving tokens between Cardano and other chains over Wanchain's bridge. It lists the supported token pairs, returns fees and limits, builds the transfer and reports its status.",
-    website: "https://www.wanchain.org/",
-    docs: "https://docs.wanchain.org/developers/wanbridge-api",
-    repository: null,
-    category: "bridge",
-    properties: ["rest"],
-  },
-  {
     title: "Circle xReserve",
     icon: "/img/tools/circle.png",
+    tagline: "Mints USDCx, a USDC-backed stablecoin on Cardano, from USDC deposited on another chain.",
     description: "Circle's service behind USDCx, a USDC-backed stablecoin on Cardano mainnet and Preprod. A USDC deposit on a source chain such as Ethereum mints USDCx to a Cardano address.",
     website: "https://developers.circle.com/xreserve",
     docs: "https://developers.circle.com/xreserve/tutorials/deposit-usdc-into-xreserve",
@@ -1209,6 +1222,7 @@ export const BuilderTools = [
   {
     title: "x402 for Cardano",
     icon: "/img/tools/x402.jpg",
+    tagline: "Charges per request for an HTTP API, with payment on Cardano.",
     description: "Cardano implementation of the x402 protocol, which lets an HTTP API charge per request and lets clients and agents pay without an account. The @x402/cardano package has client, server and facilitator parts.",
     website: "https://www.x402.org",
     docs: "https://docs.x402.org/schemes/exact#cardano-setup",
@@ -1219,7 +1233,8 @@ export const BuilderTools = [
   {
     title: "Chrysalis",
     icon: "/img/tools/argus.png",
-    description: ".NET toolkit for Cardano with CBOR serialization, transaction building, key and address handling, the node's mini-protocols and a Plutus interpreter in C#. Its NuGet packages are published as prereleases.",
+    tagline: "Toolkit for CBOR serialization, transaction building, keys and addresses, and Plutus scripts.",
+    description: ".NET toolkit for Cardano with CBOR serialization, transaction building, key and address handling, the node's mini-protocols and a Plutus interpreter in C#.",
     website: "https://github.com/SAIB-Inc/Chrysalis#readme",
     docs: "https://docs.saib.dev/docs/chrysalis/overview/",
     repository: "https://github.com/SAIB-Inc/Chrysalis",
@@ -1229,6 +1244,7 @@ export const BuilderTools = [
   {
     title: "Iagon Insight",
     icon: "/img/tools/iagon.jpg",
+    tagline: "Paid hosted API for chain data, staking, governance and transaction submission.",
     description: "Hosted, paid Cardano data API for addresses, UTXOs, assets, transactions, staking, pools and governance, with transaction submission. It answers Blockfrost-style and Koios-style calls next to its own API and serves Mainnet and Preprod.",
     website: "https://insight.iagon.com",
     docs: "https://docs.iagon.com/products/insight",
@@ -1239,6 +1255,7 @@ export const BuilderTools = [
   {
     title: "Amaru",
     icon: "/img/tools/amaru.svg",
+    tagline: "Cardano node written in Rust.",
     description: "Cardano node written in Rust, maintained by PRAGMA. It syncs with the network, forges blocks when given pool keys and takes transactions over an HTTP submit API; its README describes the project as exploratory, with features that may be limited or incomplete.",
     website: "https://amaru.global",
     docs: "https://github.com/pragma-org/amaru/blob/main/docs/user-guide/00-amaru-user-guide.md",
@@ -1249,27 +1266,31 @@ export const BuilderTools = [
   {
     title: "Acropolis",
     icon: "/img/tools/acropolis.png",
-    description: "Modular Cardano node in Rust from Input Output, built from message-passing modules you assemble into a node, service or API. It runs on Mainnet and Preview with a Blockfrost-compatible REST API and an MCP server; its README states the goal of parity with the Haskell node and block production on Mainnet.",
+    tagline: "Modular Cardano node in Rust, built from parts you assemble into a node, service or API.",
+    description: "Modular Cardano node in Rust from Input Output, built from message-passing modules you assemble into a node, service or API. It follows Mainnet and Preview and serves a Blockfrost-compatible REST API and an MCP server. Its default configuration does not validate blocks; its README states the goal of parity with the Haskell node and block production on Mainnet.",
     website: "https://github.com/input-output-hk/acropolis",
     docs: "https://github.com/input-output-hk/acropolis/blob/main/docs/getting-started.md",
     repository: "https://github.com/input-output-hk/acropolis",
-    category: "node",
+    category: "indexer",
     properties: ["agentic", "blockfrost", "rest"],
   },
   {
     title: "Gerolamo",
     icon: "/img/tools/gerolamo.svg",
-    description: "Cardano node and relay in TypeScript on the Bun runtime, from Harmonic Labs. It syncs and validates the chain into SQLite and serves an HTTP API with a Blockfrost-compatible subset, transaction submission and an optional node-to-client socket; its docs report block production on Preprod, and every release so far is a pre-release.",
+    tagline: "Cardano node written in TypeScript.",
+    description: "Cardano node and relay in TypeScript on the Bun runtime, from Harmonic Labs. It syncs and validates the chain into SQLite and serves an HTTP API with a Blockfrost-compatible subset, transaction submission and an optional node-to-client socket.",
     website: "https://github.com/HarmonicLabs/gerolamo",
     docs: "https://github.com/HarmonicLabs/gerolamo/blob/master/docs/RUNBOOK_PREPROD_NODE.md",
     repository: "https://github.com/HarmonicLabs/gerolamo",
+    openSource: false,
     category: "node",
     properties: ["blockfrost", "rest"],
   },
   {
     title: "TurboCardano",
     icon: "/img/tools/turbocardano.svg",
-    description: "C++ implementation of Cardano node components built for parallel validation and fast bulk sync. It syncs and validates the chain, reconstructs balance and transaction history for stake and payment addresses and serves downstream peers with CIP-0150 block compression; its README warns that the project is between releases and older binaries may not work.",
+    tagline: "Cardano node written in C++.",
+    description: "C++ implementation of Cardano node components built for parallel validation. It syncs and validates the chain, reconstructs balance and transaction history for stake and payment addresses on request and serves downstream peers with CIP-0150 block compression.",
     website: "https://github.com/r2rationality/turbocardano",
     docs: "https://github.com/r2rationality/turbocardano#test-it-yourself",
     repository: "https://github.com/r2rationality/turbocardano",
@@ -1279,7 +1300,8 @@ export const BuilderTools = [
   {
     title: "Scarab",
     icon: "/img/tools/scarab.png",
-    description: "Cardano node in Scala 3, written as pure functional code and checked against the Haskell node. It syncs Preview and Preprod from genesis, forges blocks in Conway and speaks the node-to-node and node-to-client protocols; its README limits use to testnets, devnets or following Mainnet.",
+    tagline: "Cardano node written in Scala.",
+    description: "Cardano node in Scala 3, written as pure functional code and checked against the Haskell node. It syncs Mainnet, Preprod and Preview from genesis, forges blocks in Conway and speaks the node-to-node and node-to-client protocols.",
     website: "https://github.com/KD5UJC-XYZ/scarab",
     docs: "https://github.com/KD5UJC-XYZ/scarab/blob/main/docs/running.md",
     repository: "https://github.com/KD5UJC-XYZ/scarab",
@@ -1289,6 +1311,7 @@ export const BuilderTools = [
   {
     title: "Yano",
     icon: "/img/tools/yano.svg",
+    tagline: "Data node that follows the chain and answers queries. It can also run as a local devnet.",
     description: "Cardano data node in Java from BloxBean: it follows the chain, keeps its own ledger state and serves a Blockfrost-compatible HTTP API for queries, script evaluation and transaction submission. It also runs as a local block-producing devnet or embedded in a Java application; the project is pre-release and does not claim complete consensus validation.",
     website: "https://getyano.dev",
     docs: "https://getyano.dev/start/overview/",
@@ -1299,6 +1322,7 @@ export const BuilderTools = [
   {
     title: "buildooor",
     icon: "/img/tools/buildooor.png",
+    tagline: "Transaction builder that runs Plutus scripts locally and can show the source line that failed.",
     description: "TypeScript transaction builder from Harmonic Labs that evaluates Plutus scripts locally to set their execution budgets and, given Pebble source maps, reports the source line where a script failed. It defines a provider interface and ships no provider; the Blockfrost and Kupo/Ogmios providers are separate packages.",
     website: "https://github.com/HarmonicLabs/buildooor",
     docs: null,
@@ -1307,17 +1331,28 @@ export const BuilderTools = [
     properties: ["typescript"],
   },
   {
-    title: "VeerSwap Address Validator",
-    icon: null,
-    description: "Zero-dependency offline multi-chain address and destination-tag/memo validator supporting Cardano (ADA) alongside 25+ networks across TypeScript, Python, and Rust.",
-    website: "https://veerswap.com/",
-    docs: "https://veerswap.com/openapi.json",
-    repository: "https://github.com/naonao7k7k-cloud/multichain-memo-address-validator",
-    category: "library",
-    properties: ["typescript", "python", "rust"],
+    title: "Bean",
+    icon: "/img/tools/bean.svg",
+    tagline: "Cardano node written in Java.",
+    description: "Cardano full node in Java from zw3rk. It validates every block, serves other nodes and local clients, and forges blocks as a stake pool; its README describes it as pre-release software and says a full Mainnet sync from genesis has not been verified.",
+    website: "https://bean.zw3rk.com",
+    docs: "https://github.com/zw3rk/bean#install",
+    repository: "https://github.com/zw3rk/bean",
+    category: "node",
+    properties: [],
   },
   // ============================================================================
   // ADD YOUR BUILDER TOOL ABOVE THIS LINE
   // Copy the template from the top of this file
   // ============================================================================
+  {
+    title: "VeerSwap Address Validator",
+    icon: null,
+    description: "Zero-dependency offline multi-chain address and destination-tag/memo validator supporting Cardano (ADA) alongside 25+ networks across TypeScript, Python, and Rust.",
+    website: "https://veerswap.com/",
+    docs: "https://veerswap.com/tools/address-checker",
+    repository: "https://github.com/veerswap-official/multi-chain-address-validator",
+    category: "library",
+    properties: ["typescript", "python", "rust"],
+  },
 ];

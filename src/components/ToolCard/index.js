@@ -10,8 +10,9 @@ import MaintainerPickBadge from "@site/src/components/MaintainerPickBadge";
 import browse from "@site/src/components/browse/browser.module.css";
 import styles from "./styles.module.css";
 
-// Two chips fit one line beside the pick badge at the narrowest card; the
-// rest fold into a count. In a flat list the category takes one of the two.
+// Two chips fit one line at the narrowest card; the tool's page has them
+// all. The pick badge takes the place of one, and so does the category in a
+// flat list.
 const MAX_CHIPS = 2;
 
 // One tool in the directory list. The title is the link and is stretched over
@@ -21,8 +22,9 @@ const MAX_CHIPS = 2;
 function ToolCard({ tool, showCategory = false }) {
   const categoryDef = Categories[tool.category];
   const properties = tool.properties.filter((p) => Properties[p]);
-  const shown = properties.slice(0, showCategory ? MAX_CHIPS - 1 : MAX_CHIPS);
-  const hidden = properties.length - shown.length;
+  const taken = (tool.maintainerPick ? 1 : 0) + (showCategory ? 1 : 0);
+  const shown = properties.slice(0, MAX_CHIPS - taken);
+  const hasMeta = tool.maintainerPick || showCategory || properties.length > 0;
 
   return (
     <article className={clsx(browse.card, styles.card)}>
@@ -38,23 +40,21 @@ function ToolCard({ tool, showCategory = false }) {
         )}
       </div>
       <p className={styles.description}>{getToolBlurb(tool)}</p>
-      <div className={styles.meta}>
-        {tool.maintainerPick && <MaintainerPickBadge />}
-        {showCategory && categoryDef && (
-          <span className="badge badge--secondary">{categoryDef.label}</span>
-        )}
-        {shown.map((p) => (
-          <span key={p} className="badge badge--secondary">
-            {Properties[p].label}
-          </span>
-        ))}
-        {hidden > 0 && (
-          <span className={styles.more}>
-            +{hidden}
-            <span className={styles.srOnly}> more</span>
-          </span>
-        )}
-      </div>
+      {hasMeta && (
+        <div className={styles.meta}>
+          {tool.maintainerPick && <MaintainerPickBadge />}
+          {showCategory && categoryDef && (
+            <span className={clsx("badge badge--secondary", styles.chip)}>
+              {categoryDef.label}
+            </span>
+          )}
+          {shown.map((p) => (
+            <span key={p} className={clsx("badge badge--secondary", styles.chip)}>
+              {Properties[p].label}
+            </span>
+          ))}
+        </div>
+      )}
     </article>
   );
 }

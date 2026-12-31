@@ -3,6 +3,7 @@ import { CategoryList, PropertyList } from "./tags";
 
 const MAX_SCREENSHOTS = 3;
 const SCREENSHOT_DIR = "/img/tools/screenshots/";
+const TAGLINE_MAX = 110;
 const SCREENSHOT_EXT = /\.(png|jpe?g|webp)$/i;
 
 // Fail-fast on common errors (runs at build via builder-tools.js).
@@ -11,10 +12,12 @@ export function ensureBuilderToolValid(tool) {
     const validKeys = [
       "title",
       "description",
+      "tagline",
       "icon",
       "website",
       "docs",
       "repository",
+      "openSource",
       "category",
       "properties",
       "maintainerPick",
@@ -32,6 +35,20 @@ export function ensureBuilderToolValid(tool) {
 
   function checkDescription() {
     if (!tool.description) throw new Error("description is missing");
+  }
+
+  // Optional. The card shows it in place of the description, so it has to fit
+  // there whole at every width.
+  function checkTagline() {
+    if (typeof tool.tagline === "undefined") return;
+    if (typeof tool.tagline !== "string" || !tool.tagline.endsWith(".")) {
+      throw new Error("tagline must be a sentence ending with a period");
+    }
+    if (tool.tagline.length > TAGLINE_MAX) {
+      throw new Error(
+        `tagline has ${tool.tagline.length} characters, the limit is ${TAGLINE_MAX}`
+      );
+    }
   }
 
   function checkWebsite() {
@@ -138,10 +155,22 @@ export function ensureBuilderToolValid(tool) {
     });
   }
 
+  // Optional. Only an exception is written down: a public repository without an
+  // open source license.
+  function checkOpenSource() {
+    if (typeof tool.openSource === "undefined") return;
+    if (tool.openSource !== false || tool.repository == null) {
+      throw new Error(
+        "openSource can only be false, on a tool with a repository. Leave it out otherwise."
+      );
+    }
+  }
+
   try {
     checkFields();
     checkTitle();
     checkDescription();
+    checkTagline();
     checkWebsite();
     checkCategory();
     checkProperties();
@@ -149,6 +178,7 @@ export function ensureBuilderToolValid(tool) {
     checkRepository();
     checkOperations();
     checkScreenshots();
+    checkOpenSource();
   } catch (e) {
     throw new Error(
       `Builder tool with title=${tool.title} contains errors:\n${e.message}`

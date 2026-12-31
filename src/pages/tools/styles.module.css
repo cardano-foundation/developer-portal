@@ -3,12 +3,18 @@
    (src/components/browse/directory.module.css). This file holds what only
    the tools page has: the capped category and the header artwork. */
 
-/* Doubled to outrank the shared text button it sits on. */
-.showAll.showAll {
-  margin-left: auto;
-  padding: 0.25rem 0;
-  font-size: 0.9375rem;
+.showAll {
+  margin-top: 1.5rem;
+}
+
+/* The joiner keeps the arrow on the line of the word before it. */
+.linkArrow {
+  margin-left: 0.3em;
   white-space: nowrap;
+}
+
+.linkArrow::before {
+  content: "\2060";
 }
 
 /* A capped category shows two rows, or three cards in a single column. */

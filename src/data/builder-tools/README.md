@@ -8,8 +8,8 @@ The `/tools` page is a filterable directory of developer tools. This note maps w
 - `src/data/builder-tools.js`, entry point: imports the entries, validates each at build time, exports them with the taxonomy.
 - `src/pages/tools/index.js`, the `/tools` page: hero, a sidebar with search and filters, and one list grouped by category, with a sort control.
 - `plugins/tools-routes/`, Docusaurus plugin that generates a static `/tools/<slug>` route per tool, rendered by `src/components/ToolDetail/`.
-- `src/components/`, the UI: `ToolCard` (the list card), `ToolTile` (related tools on a detail page), `ToolIcon`, `PageCTA`, `SiteHero`, the sidebar and card surface shared with the templates pages in `src/components/browse/`, plus `src/components/tools/` (`ToolSort`, `Tooltip`, `InfoDot`, and the `tagQueryString.js` URL helpers).
-- `src/utils/toolDisplay.js`, shared listing helpers: recent/NEW badge and card blurb.
+- `src/components/`, the UI: `ToolCard` (the card in the list and under a tool's page), `ToolIcon`, `PageCTA`, `SiteHero`, the sidebar and card surface shared with the templates pages in `src/components/browse/`, plus `src/components/tools/` (`ToolSort`, `Tooltip`, `InfoDot`, and the `tagQueryString.js` URL helpers).
+- `src/utils/toolDisplay.js`, shared listing helpers: recent/NEW badge, card blurb and the order inside a category.
 
 ## Data flow
 

@@ -2,7 +2,7 @@
 id: 01-fetch-wallet-balance
 title: Fetch your Wallet Balance
 sidebar_label: 01 - Fetch Wallet Balance
-description: Poll your stake address balance via Koios (and Blockfrost), parse the JSON, detect changes, and explore alternative APIs.
+description: Poll your stake address balance via Koios, parse the JSON, detect changes, and explore alternative APIs.
 ---
 
 Poll your wallet balance from your microcontroller and react when it changes - the foundation for every "do something physical when something happens on-chain" project in this section.
@@ -150,11 +150,11 @@ void fetchStakeBalance() {
 
     // Create JSON payload with stake address
     // Koios API expects stake addresses in an array under "_stake_addresses" key
-    String jsonPayload = "{\\"";
+    String jsonPayload = "{\"";
     jsonPayload += "_stake_addresses";
-    jsonPayload += "\\":[\\"";
+    jsonPayload += "\":[\"";
     jsonPayload += stakeAddress;
-    jsonPayload += "\\"]}";
+    jsonPayload += "\"]}";
 
         // Send POST request and get response code
         int httpResponseCode = http.POST(jsonPayload);
@@ -247,156 +247,25 @@ Preprod-only.
 
 ## Alternative APIs
 
-Koios is free and open-source, but there are alternatives.
+Koios is free, open-source and needs no API key, but there are alternatives.
 
-### Blockfrost
-
-[Blockfrost](https://blockfrost.io/) is a popular Cardano API with free and paid tiers. It uses a simpler GET request and requires an API key. Sign up at [blockfrost.io](https://blockfrost.io/), create a Preprod project, and grab the key.
-
-The Blockfrost response shape is slightly different:
-
-```json
-{
-  "stake_address": "stake_test1ux3g2c9dx2nhhehyrezyxpkstartcqmu9hk63qgfkccw5rqttygt7",
-  "active": true,
-  "active_epoch": 412,
-  "controlled_amount": "619154618165",
-  "rewards_sum": "319154618165",
-  "withdrawals_sum": "12125369253",
-  "reserves_sum": "319154618165",
-  "treasury_sum": "12000000",
-  "withdrawable_amount": "319154618165",
-  "pool_id": "pool1pu5jlj4q9w9jlxeu370a3c9myx47md5j5m2str0naunn2q3lkdy",
-  "drep_id": "drep15cfxz9exyn5rx0807zvxfrvslrjqfchrd4d47kv9e0f46uedqtc"
-}
-```
+Other providers serve the same balance through a Blockfrost-compatible API. [Demeter](https://demeter.run/) hosts one, and [TxPipe Dolos](https://docs.txpipe.io/dolos) serves [the same API](https://docs.txpipe.io/dolos/apis/minibf) from a data node you run yourself. The request is a GET with the stake address in the URL, and Demeter reads your API key from the `project_id` header:
 
 ```cpp
-// Include necessary libraries for WiFi, HTTP requests, and JSON parsing
-#include <WiFi.h>
-#include <HTTPClient.h>
-#include <ArduinoJson.h>
-
-// WiFi credentials - replace with your network details
-const char* ssid = "Your SSID";
-const char* password = "Your Password";
-
-// Blockfrost API endpoint (Preprod Testnet)
-// Note: Blockfrost uses GET requests with stake address in URL path
-const char* apiUrl = "https://cardano-preprod.blockfrost.io/api/v0/accounts/";
-
-// Your Blockfrost API key (get free key from blockfrost.io)
-const char* apiKey = "your-blockfrost-api-key";
-
-// Your Cardano stake address (Preprod Testnet)
-String stakeAddress = "stake_test1...";
-
-// Variables for timing balance checks
-unsigned long lastCheck = 0;                    // Timestamp of last balance check
-const unsigned long checkInterval = 30000;      // Check every 30 seconds
-
-void setup() {
-    // Initialize serial communication for debugging
-    Serial.begin(115200);
-
-    // Start WiFi connection
-    WiFi.begin(ssid, password);
-
-    // Wait until WiFi is connected
-    while (WiFi.status() != WL_CONNECTED) {
-        delay(1000);
-        Serial.println("Connecting to WiFi...");
-    }
-    Serial.println("Connected to WiFi");
-}
-
-void loop() {
-    // Check if WiFi connection is still active
-    if (WiFi.status() != WL_CONNECTED) {
-        WiFi.reconnect();
-        while (WiFi.status() != WL_CONNECTED) {
-            delay(1000);
-        }
-    }
-
-    // Get current time in milliseconds
-    unsigned long currentMillis = millis();
-
-    // Check if enough time has passed since last check
-    if (currentMillis - lastCheck >= checkInterval) {
-        fetchStakeBalance();
-        lastCheck = currentMillis;  // Update last check timestamp
-    }
-}
-
-void fetchStakeBalance() {
-    // Only proceed if WiFi is connected
-    if (WiFi.status() == WL_CONNECTED) {
-        HTTPClient http;
-
-        // Build full URL by appending stake address to base URL
-        String fullUrl = apiUrl + stakeAddress;
-
-        // Initialize HTTP client with full URL
-        http.begin(fullUrl);
-
-        // Blockfrost requires API key in "project_id" header
-        http.addHeader("project_id", apiKey);
-
-        // Send GET request (Blockfrost uses GET, not POST like Koios)
-        int httpResponseCode = http.GET();
-
-        // Check if request was successful
-        if (httpResponseCode > 0) {
-            // Get response body as string
-            String response = http.getString();
-
-            // Create JSON document to parse response (1024 bytes buffer)
-            DynamicJsonDocument doc(1024);
-            DeserializationError error = deserializeJson(doc, response);
-
-        // Check if JSON parsing was successful
-        if (!error) {
-            // Extract controlled_amount as string (Blockfrost returns balance as string)
-            // controlled_amount is the total balance including delegated amount and rewards
-            const char* balanceStr = doc["controlled_amount"];
-
-            // Convert string to long long (for large Lovelace values)
-            long long balanceLovelace = 0;
-            if (balanceStr != nullptr) {
-                balanceLovelace = atoll(balanceStr);
-            }
-
-            // Convert from Lovelace to tADA (test ADA) - 1 tADA = 1,000,000 Lovelace
-            float balance = balanceLovelace / 1000000.0;
-
-            // Print account information
-            Serial.println("Stake Address: " + String(doc["stake_address"].as<const char*>()));
-            Serial.println("Total Balance: " + String(balance, 6) + " tADA");
-        }
-        }
-
-        // Close HTTP connection
-        http.end();
-    }
-}
+String url = "https://cardano-preprod.blockfrost-m1.dmtr.host/accounts/";
+http.begin(url + stakeAddress);
+http.addHeader("project_id", apiKey);
+int httpResponseCode = http.GET();
 ```
 
-> Source: [`Workshop-02/examples/wallet-balance-blockfrost/wallet-balance-blockfrost.ino`](https://github.com/CardanoThings/Workshops/blob/main/Workshop-02/examples/wallet-balance-blockfrost/wallet-balance-blockfrost.ino)
+The response is one object instead of an array, and the balance is in `doc["controlled_amount"]`.
 
-:::tip PlatformIO + Blockfrost SDK
-If you use PlatformIO, Blockfrost ships an official Arduino SDK that handles auth and serialization: [github.com/blockfrost/blockfrost-arduino](https://github.com/blockfrost/blockfrost-arduino).
-:::
-
-### Dolos
-
-You can also self-host with [TxPipe Dolos](https://docs.txpipe.io/dolos), which exposes a [Mini Blockfrost API](https://docs.txpipe.io/dolos/apis/minibf) over your own node.
+[Use a provider](/docs/developers/curriculum/production/use-a-provider) shows how to create a Demeter key and links to its limits.
 
 ## Further Resources
 
 - [Koios Documentation](https://preprod.koios.rest/) - full endpoint reference.
-- [Blockfrost](https://blockfrost.io/) - alternate API with free tier.
-- [Blockfrost API docs](https://docs.blockfrost.io/) - endpoint reference.
+- [Demeter](https://demeter.run/docs/blockfrost) - hosted Blockfrost-compatible API.
 - [TxPipe Dolos](https://docs.txpipe.io/dolos) - self-host a Mini Blockfrost API.
 - [ArduinoJSON Library](https://docs.arduino.cc/libraries/arduinojson/) - JSON parsing in Arduino.
 
