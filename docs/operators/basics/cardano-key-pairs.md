@@ -2,12 +2,12 @@
 id: cardano-key-pairs
 title: Cardano Key Pairs
 sidebar_label: Cardano Key Pairs
-description: The ed25519 key pairs behind Cardano (.vkey and .skey files), what each is for, and best practices for keeping private keys safe.
+description: The key pairs behind Cardano (.vkey and .skey files), what each is for, and best practices for keeping private keys safe.
 ---
 
 It's critical to understand the numerous cryptographic key pairs connected with Cardano, as well as the purpose of each key pair and best practices for securing those keys, before you start working with it. Every ambitious Cardano developer and stake pool operator should get a complete grasp of these key pairs, as well as the ramifications of a single secret (private) key being hacked. Any Cardano developer or stake pool operator must learn how to manage, safeguard, and store private keys in order to succeed.
  
-Cardano cryptographic keys are made up of `ed25519` key pairs, which include a `public verification key file` and a `secret (private) key file`. The public key file is commonly referred to as `keyname.vkey`, whereas the private key file is referred to as `keyname.skey`. The private key file, which is used to sign transactions, is extremely sensitive and should be adequately safeguarded. Under all circumstances, this entails limiting third-party access to your private keys. The most effective technique to prevent private key exposure is to guarantee that the necessary private key is never held for any length of time on any internet-connected machine (hot node). Please note that key pair filenames are completely random and can be named whatever you want.
+Cardano payment and stake keys are `ed25519` key pairs, which include a `public verification key file` and a `secret (private) key file`. The public key file is commonly referred to as `keyname.vkey`, whereas the private key file is referred to as `keyname.skey`. The private key file, which is used to sign transactions, is extremely sensitive and should be adequately safeguarded. Under all circumstances, this entails limiting third-party access to your private keys. Keep payment, stake and pool cold signing keys off internet-connected machines (hot nodes). Please note that key pair filenames can be named whatever you want.
 
 :::danger 
 Use extreme caution to avoid losing or overwriting secret (private) keys.
@@ -15,7 +15,7 @@ Use extreme caution to avoid losing or overwriting secret (private) keys.
  
 ## Wallet address key pairs
  
-Currently, Cardano wallet addresses only have two parts: a payment address and a counterpart staking address. A payment address (together with its associated key pairs) is used to store, receive, and send money. A stake address (and related keys) is used to store and withdraw rewards, as well as to define the stake pool owner and rewards accounts, as well as the wallet's target stake pool delegation.
+A Cardano base address combines a payment credential and a stake credential. A payment address (together with its associated key pairs) is used to store, receive, and send money. A stake address (and related keys) is used to store and withdraw rewards, as well as to define the stake pool owner and rewards accounts, as well as the wallet's target stake pool delegation.
  
  
 `payment.vkey` is the public verification key file for the payment address (not sensitive; may be shared publicly).
@@ -29,9 +29,9 @@ Never place payment signing keys on a hot node.
  
 `stake.vkey` - stake address public verification key file (not sensitive; may be shared publicly).
  
-`stake.skey` - It is a sensitive stake address secret (private) signing key file. This private signing key file gives you access to any awards cash held in the stake address, as well as the ability to delegate the wallet to a pool. It's also a good idea to keep an eye on the stake.skey.
+`stake.skey` - It is a sensitive stake address secret (private) signing key file. This private signing key file gives you access to any rewards held in the stake address, as well as the ability to delegate the wallet to a pool. Keep `stake.skey` private.
  
-`payment.addr` - This is a Cardano wallet payment address that is usually generated with the help of both a payment.vkey and a stake. As inputs, use the vkey file. If a payment address is merely going to be used to send and receive money, no crucial components need to be staked. In addition, there is a single payment. Multiple unique stake.vkey files can be coupled with vkey to establish different payment addresses that can be staked independently.
+`payment.addr` - This is a Cardano wallet payment address, usually generated using both `payment.vkey` and `stake.vkey`. An enterprise address uses only the payment credential. Multiple unique `stake.vkey` files can be coupled with the same `payment.vkey` to establish different payment addresses that can be staked independently.
  
  
 `stake.addr` - stake address for a Cardano wallet and is generated using the stake.vkey file
@@ -60,7 +60,7 @@ Always rotate KES keys using the latest `cold.counter`.
  
  ### KES hot keys
  
-`kes.skey`- secret (private) signature key file for the stake pool's KES key (needed to start the stake pool's block producing node; sensitive, but must be placed on a hot node to start a stake pool and rotated on a regular basis). KES keys are needed to establish a stake pool's operating certificate, which expires 90 days after the opcert's defined KES period has passed. As a result, fresh KES keys must be generated along with a new opcert every 90 days or sooner for a Cardano Stake pool to continue minting blocks.
+`kes.skey` - secret (private) signature key file for the stake pool's KES key. The block producer needs access to the key directly or through a [KES agent](../block-producer/kes-agent.md). Generate fresh KES keys and a new operational certificate [before the current certificate expires](../block-producer/block-producer-keys.md#kes-key-rotation).
  
 `kes.vkey` - public verification key file for a Cardano stake pool's corresponding `kes.skey` (not sensitive and is not required to a block producer).
 
