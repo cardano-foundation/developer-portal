@@ -28,23 +28,23 @@ Hard-fork initiation is the most common action requiring SPO votes. When the com
 
 ## Step 1 — Find active proposals
 
-Query proposals eligible for ratification. This query excludes proposals submitted during the current epoch. Check the governance state below for those proposals.
+Use `query gov-state` to list all active proposals, including those submitted during the current epoch.
+
+```shell
+cardano-cli conway query gov-state | jq '.proposals'
+```
+
+To list only hard-fork proposals, filter by action type.
+
+```shell
+cardano-cli conway query gov-state \
+  | jq '[.proposals[] | select(.proposalProcedure.govAction.tag == "HardForkInitiation")]'
+```
+
+To see only proposals eligible for ratification, use `query proposals`. Even with `--all-proposals`, this command [excludes proposals submitted during the current epoch](https://github.com/IntersectMBO/cardano-cli/blob/aa9915b25feb652d278d6ffa9268de29498c9049/cardano-cli/src/Cardano/CLI/EraBased/Query/Option.hs#L752-L761).
 
 ```shell
 cardano-cli conway query proposals --all-proposals
-```
-
-To filter for only hard-fork proposals:
-
-```shell
-cardano-cli conway query proposals --all-proposals \
-  | jq '[.[] | select(.proposalProcedure.govAction.tag == "HardForkInitiation")]'
-```
-
-For a full governance state dump (includes vote tallies):
-
-```shell
-cardano-cli conway query gov-state
 ```
 
 You can also browse active proposals in any of the [governance apps](https://cardano.org/apps/?tags=governance).
@@ -59,8 +59,8 @@ Every governance action must include an **anchor** — a URL pointing to a docum
 
 ```shell
 # Get the anchor URL and hash from the proposal
-cardano-cli conway query proposals --all-proposals \
-  | jq '.[] | {id: .actionId, url: .proposalProcedure.anchor.url, hash: .proposalProcedure.anchor.dataHash}'
+cardano-cli conway query gov-state \
+  | jq '.proposals[] | {id: .actionId, url: .proposalProcedure.anchor.url, hash: .proposalProcedure.anchor.dataHash}'
 
 # Download the document and verify its hash
 curl -fL --proto =https "${anchorUrl:?Set anchorUrl to the HTTPS URL or IPFS gateway URL}" -o proposal.jsonld
@@ -172,16 +172,7 @@ cardano-cli conway transaction submit --tx-file vote-tx.signed
 
 ## Step 4 — Verify your votes
 
-For proposals submitted during the current epoch, check `cardano-cli conway query gov-state | jq '.proposals'`. For older active proposals, confirm each vote was recorded by querying its proposal:
-
-```shell
-cardano-cli conway query proposals \
-  --governance-action-tx-id "<TX_ID>" \
-  --governance-action-index 0 \
-  | jq '.[0].stakePoolVotes'
-```
-
-Your pool ID should appear in the `stakePoolVotes` object with your chosen vote (`VoteYes`, `VoteNo` or `Abstain`). If you voted on several actions in one transaction, check each action ID in turn — or list your pool's votes on all currently active proposals in one pass:
+Once your transaction is on-chain, use `query gov-state` to check your pool's votes on all active proposals. The [ratification snapshot](https://github.com/IntersectMBO/cardano-ledger/blob/cardano-ledger-conway-1.24.0.0/eras/conway/impl/src/Cardano/Ledger/Conway/Rules/Epoch.hs#L306-L317) used by `query proposals` excludes votes cast during the current epoch, even on older proposals.
 
 ```shell
 # stakePoolVotes is keyed by the hex-encoded pool ID, not the bech32 pool1... form
@@ -190,11 +181,13 @@ POOL_ID=$(cardano-cli conway stake-pool id \
 
 # on cardano-cli < 10.9.0.0 use --output-format hex instead.
 
-cardano-cli conway query proposals --all-proposals \
+cardano-cli conway query gov-state \
   | jq --arg pool "$POOL_ID" \
-      '[.[] | select(.stakePoolVotes[$pool] != null)
+      '[.proposals[] | select(.stakePoolVotes[$pool] != null)
             | {id: .actionId, vote: .stakePoolVotes[$pool]}]'
 ```
+
+Check that each action ID you voted on appears with your chosen vote (`VoteYes`, `VoteNo` or `Abstain`).
 
 ## Opting out — delegating to alwaysAbstain
 
