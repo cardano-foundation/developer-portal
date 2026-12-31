@@ -25,7 +25,7 @@ Create `/run/kes-agent` for the agent at each boot. Restrict the service socket 
 
 `kes-agent` 1.4.0.0 [ignores the 20-second Byron slots](https://github.com/IntersectMBO/kes-agent/issues/109) when calculating the current KES period on mainnet. With the node's Shelley genesis file, the agent counts one-second slots from `systemStart` and can immediately discard a newly installed key as expired. The [source tagged `kes-agent-1.5.0.0`](https://github.com/IntersectMBO/kes-agent/blob/kes-agent-1.5.0.0/src/crypto/Cardano/KESAgent/KES/Evolution.hs#L56-L64) still uses a single slot length.
 
-As a workaround, create `/etc/cardano/kes-agent-timing.json` for the agent only. Leave the node's genesis files unchanged. The adjusted start time is the [Shelley transition time](https://forum.cardano.org/t/and-so-it-begins-reflections-on-this-first-shelley-epoch/37544) minus 4,492,800 seconds, so the first one-second slot has the correct slot number.
+As a workaround, create `/etc/cardano/kes-agent-timing.json` for the agent only. Leave the node's genesis files unchanged. The [agent's JSON parser](https://github.com/IntersectMBO/kes-agent/blob/kes-agent-1.4.0.0/src/crypto/Cardano/KESAgent/KES/Evolution.hs#L26-L51) needs only the three fields below. The adjusted start time is the [Shelley transition time](https://forum.cardano.org/t/and-so-it-begins-reflections-on-this-first-shelley-epoch/37544) minus 4,492,800 seconds, so the first one-second slot has the correct slot number.
 
 ```json title="/etc/cardano/kes-agent-timing.json"
 {
@@ -39,7 +39,15 @@ These values are for mainnet only. For other networks, use the timing parameters
 
 ### Start the agent
 
-For production, configure the [systemd service](https://github.com/IntersectMBO/kes-agent/tree/master/systemd) before generating the key. Set `KES_AGENT_GENESIS_FILE=/etc/cardano/kes-agent-timing.json` in the service environment on mainnet. Switching from a foreground process to a service restarts the agent and loses its in-memory key. For a foreground test, run:
+For production, configure the [systemd service](https://github.com/IntersectMBO/kes-agent/tree/master/systemd) before generating the key. Switching from a foreground process to a service restarts the agent and loses its in-memory key.
+
+On mainnet, set [`KES_AGENT_GENESIS_FILE`](https://github.com/IntersectMBO/kes-agent/blob/kes-agent-1.4.0.0/cli/AgentMain.hs#L362-L382) in [`/etc/kes-agent/kes-agent.env`](https://github.com/IntersectMBO/kes-agent/blob/kes-agent-1.4.0.0/systemd/etc/systemd/system/kes-agent.service#L4-L9), the environment file loaded by the upstream systemd unit.
+
+```ini
+KES_AGENT_GENESIS_FILE=/etc/cardano/kes-agent-timing.json
+```
+
+For a foreground test, run the agent directly.
 
 ```bash
 kes-agent run \
