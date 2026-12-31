@@ -185,17 +185,11 @@ Follow the [Grafana Google OAuth guide](https://grafana.com/docs/grafana/latest/
 
 ### Activate 2FA on your Google Account
 
-Connect to the Google account you created with your own mail address, and activate 2FA Authentication :
-
-1- In the navigation panel, select Security.
-
-2- Under “Signing in to Google,” select 2-Step Verification. Get started.
-
-3- Follow the on-screen steps.
+[Turn on 2-Step Verification](https://support.google.com/accounts/answer/185839) for the Google account you use to sign in to Grafana.
 
 ### Create Google API credentials
 
-1- Go to  https://console.developers.google.com/apis/credentials and log in with the Google account you created with your own mail address.
+1- Open [Credentials in the Google Cloud console](https://console.cloud.google.com/apis/credentials) and select the project you use for Grafana. Sign in with an account that can create OAuth clients in that project.
 
 2- Choose **Create Credentials → OAuth client ID**. If prompted, configure the consent screen for your intended audience.
 
