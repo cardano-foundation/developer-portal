@@ -54,12 +54,14 @@ Local roots are peers the node tries to keep as hot or warm connections — typi
 | `hotValency` | Number of hot (active) connections to maintain from this group. The deprecated `valency` field is an alias. |
 | `warmValency` | Target number of established connections, including hot peers. Defaults to `hotValency`. Where enough peers are available, setting `warmValency` to `hotValency + 1` allows for a backup ready for promotion. |
 | `advertise` | Whether to share this peer's address via peer sharing. Set `false` for your block producer. |
-| `trustable` | Marks this group as a trusted source when bootstrap peers are enabled. Default `false`. |
+| `trustable` | Marks this local root group as trusted for bootstrap synchronization and `LocalRootsOnly` mode. Defaults to `false`. |
 | `behindFirewall` | If `true`, the node will not initiate connections to these peers — they must connect in. Available since `cardano-node 10.7`. Default `false`. |
 | `diffusionMode` | `"InitiatorAndResponder"` (default) or `"InitiatorOnly"`. Available since `cardano-node 10.2`. Overrides `DiffusionMode` in `config.json` for peers in this group only. |
 
 :::tip Block producer topology
-Your block producer must connect **only** to your own relays. Set `"useLedgerAfterSlot": -1` and `"bootstrapPeers": null` in its topology and leave `publicRoots` empty. Omit `peerSnapshotFile`. Its `localRoots` should list only your relays.
+Your [block producer](../block-producer/deployment.md#block-producer-topology) must connect **only** to your own relays. Set `"useLedgerAfterSlot": -1` and `"bootstrapPeers": null` in its topology and leave `publicRoots` empty. Omit `peerSnapshotFile` and keep [peer sharing](#peer-sharing) disabled.
+
+With these settings, the node uses [`LocalRootsOnly` mode](https://github.com/IntersectMBO/ouroboros-network/blob/9ab031737294234d46656eed750c9a8159abc93a/cardano-diffusion/lib/Cardano/Network/PeerSelection/Governor/Types.hs#L84-L92). Every established peer must be a trusted local root for Genesis sync to progress. Set `"trustable": true` on each group of your own relays.
 :::
 
 **Reloading topology without restarting:** send `SIGHUP` to the node process. For the [systemd setup](./running-cardano.md#running-as-a-systemd-service) described in this guide, run:
@@ -173,7 +175,7 @@ For good block propagation, relays benefit from connections to peers distributed
 
 ### Genesis sync targets
 
-These apply automatically in Genesis mode when the local ledger state is detected to be out of date:
+These targets apply when a Genesis relay falls behind. A block producer in `LocalRootsOnly` mode uses its trusted relays for sync and does not need to meet the big ledger peer minimum.
 
 ```json
 {

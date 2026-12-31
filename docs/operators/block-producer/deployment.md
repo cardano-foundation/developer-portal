@@ -128,7 +128,9 @@ sudo systemctl restart cardano-node
 
 ## Block producer topology
 
-The block producer must not be reachable from the public internet. Its topology connects only to your own relays, with ledger peer discovery disabled:
+The block producer must not be reachable from the public internet. Replace the example addresses with your own relays and keep [peer sharing](../node/topology.md#peer-sharing) disabled.
+
+Set `"trustable": true` on every relay group in the producer's `localRoots`. In Genesis mode, the producer can get stuck in `PreSyncing` if it connects to a relay that it does not trust.
 
 ```json
 {
@@ -141,7 +143,7 @@ The block producer must not be reachable from the public internet. Its topology 
       "advertise": false,
       "hotValency": 2,
       "warmValency": 2,
-      "trustable": false
+      "trustable": true
     }
   ],
   "bootstrapPeers": null,
