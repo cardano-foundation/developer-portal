@@ -224,9 +224,7 @@ Add Prometheus as a data source:
 2. Set URL to `http://localhost:9090`
 3. Click **Save & test**
 
-Copy the data source UID from its settings URL. You will need it when importing the dashboard.
-
-For hardening Grafana (HTTPS, disabling public registration), see [Improve Grafana Security](../../deployment-scenarios/improve-grafana-security).
+For hardening Grafana (HTTPS, disabling public registration), see [Improve Grafana Security](../deployment-scenarios/improve-grafana-security.md).
 
 ## Step 7 — Import the dashboard
 
@@ -234,21 +232,9 @@ Download the dashboard JSON:
 
 **[cardano-node-application-metrics.json](/grafana/cardano-node-application-metrics.json)**
 
-Some panels reference the `mimir` data source UID. The dashboard has no import mapping, so set the Prometheus UID before importing.
+In Grafana, go to **Dashboards → New → Import dashboard → Upload JSON file** and select the downloaded file. Choose the Prometheus data source from Step 6 when prompted, then click **Import**.
 
-```bash
-read -r -p 'Prometheus data source UID: ' uid
-jq --arg uid "${uid:?Enter the data source UID}" '
-  walk(if type == "object" and .type == "prometheus"
-       then .uid = $uid else . end)
-  | (.templating.list[] | select(.type == "query")).datasource =
-      {type: "prometheus", uid: $uid}
-' cardano-node-application-metrics.json > cardano-dashboard.json
-```
-
-In Grafana: **Dashboards → New → Import dashboard → Upload JSON file**, select `cardano-dashboard.json`, then click **Import**.
-
-After import, use the **Environment** and **Instance** dropdowns at the top of the dashboard to select your network and nodes.
+Use the **Environment** and **Instance** dropdowns to select your network and nodes. The dashboard expects the `cardano.node.metrics.` prefix and the [default metric suffixes](./new-tracing-system/metrics-migration.md#full-suffixes-variant).
 
 ### Dashboard panels
 
@@ -284,4 +270,4 @@ After import, use the **Environment** and **Instance** dropdowns at the top of t
 - [New Tracing System quick start](/docs/operators/monitoring/new-tracing-system/new-tracing-system)
 - [cardano-tracer reference](/docs/operators/monitoring/new-tracing-system/cardano-tracer)
 - [Metrics migration guide](/docs/operators/monitoring/new-tracing-system/metrics-migration)
-- [Improve Grafana Security](../../deployment-scenarios/improve-grafana-security)
+- [Improve Grafana Security](../deployment-scenarios/improve-grafana-security.md)

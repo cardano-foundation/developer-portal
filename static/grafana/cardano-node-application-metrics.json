@@ -1,8 +1,17 @@
 {
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus",
+      "description": "Prometheus scraping cardano-tracer and Node Exporter",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ],
   "annotations": {
     "list": [
       {
-        "$$hashKey": "object:345",
         "builtIn": 1,
         "datasource": {
           "type": "datasource",
@@ -23,15 +32,16 @@
       {
         "datasource": {
           "type": "prometheus",
-          "uid": "mimir"
+          "uid": "${DS_PROMETHEUS}"
         },
         "enable": false,
         "hide": false,
         "iconColor": "light-orange",
         "name": "Restarts",
+        "tagKeys": "",
         "target": {
-          "expr": "cardano_node_metrics_node_start_time_int{environment=\"$environment\",instance=~\"$instance\"} * 1000",
-          "interval": "",
+          "expr": "max_over_time((count_values without () (\"restart_time\", cardano_node_metrics_node_start_time_int{environment=\"$environment\",instance=~\"$instance\"}) * ignoring (restart_time) group_left () cardano_node_metrics_node_start_time_int{environment=\"$environment\",instance=~\"$instance\"})[$__rate_interval:1m]) * 1000",
+          "interval": "1m",
           "refId": "Anno"
         },
         "textFormat": "{{instance}}",
@@ -41,7 +51,7 @@
       {
         "datasource": {
           "type": "prometheus",
-          "uid": "mimir"
+          "uid": "${DS_PROMETHEUS}"
         },
         "enable": false,
         "hide": false,
@@ -49,19 +59,20 @@
         "name": "Version Changes",
         "tagKeys": "revision,version",
         "target": {
-          "expr": "cardano_node_metrics_cardano_build_info{environment=\"$environment\",instance=~\"$instance\"} unless (cardano_node_metrics_cardano_build_info{environment=\"$environment\",instance=~\"$instance\"} offset 4m)",
+          "expr": "max_over_time((min_over_time(timestamp(cardano_node_metrics_cardano_build_info{environment=\"$environment\",instance=~\"$instance\"})[4m:1m]) unless (cardano_node_metrics_cardano_build_info{environment=\"$environment\",instance=~\"$instance\"} offset 4m))[$__rate_interval:1m]) * 1000",
           "interval": "2m",
           "refId": "Anno"
         },
         "textFormat": "{{instance}}",
-        "titleFormat": "Version Change"
+        "titleFormat": "Version Change",
+        "useValueForTime": true
       }
     ]
   },
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
-  "id": 10,
+  "id": null,
   "links": [],
   "panels": [
     {
@@ -72,14 +83,15 @@
         "x": 0,
         "y": 0
       },
-      "id": 79,
+      "id": 86,
       "panels": [],
       "title": "Blocks, Slots, Epochs, and Quality",
       "type": "row"
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -163,7 +175,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -181,7 +194,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -265,7 +279,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -282,7 +297,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -366,7 +382,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -382,7 +399,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -466,7 +484,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -482,7 +501,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -567,7 +587,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -586,7 +607,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -650,7 +672,7 @@
         "x": 16,
         "y": 9
       },
-      "id": 74,
+      "id": 68,
       "options": {
         "legend": {
           "calcs": [
@@ -671,16 +693,17 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "avg(increase(cardano_node_metrics_blockNum_int{environment=\"$environment\",instance=~\"$instance\"}[$rate_interval_mimic])) / ($rate_interval_mimic / 20)",
+          "expr": "avg(rate(cardano_node_metrics_blockNum_int{environment=\"$environment\",instance=~\"$instance\"}[$rate_interval_mimic])) / 0.05",
           "format": "time_series",
           "hide": false,
           "interval": "",
           "intervalFactor": 1,
-          "legendFormat": "{{environment}}",
+          "legendFormat": "Density",
           "range": true,
           "refId": "A"
         }
@@ -691,7 +714,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -753,7 +776,7 @@
         "x": 0,
         "y": 17
       },
-      "id": 80,
+      "id": 81,
       "options": {
         "legend": {
           "calcs": [],
@@ -774,15 +797,20 @@
           "expr": "round(increase(cardano_node_metrics_forks_counter{environment=\"$environment\", instance=~\"$instance\"}[$rate_interval_mimic]))",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
-      "title": "Forks over $rate_interval_mimic",
+      "title": "Forks per $rate_interval_mimic",
       "type": "timeseries"
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -838,32 +866,7 @@
           },
           "unit": "short"
         },
-        "overrides": [
-          {
-            "__systemRef": "hideSeriesFrom",
-            "matcher": {
-              "id": "byNames",
-              "options": {
-                "mode": "exclude",
-                "names": [
-                  "sanchonet2-rel-a-1"
-                ],
-                "prefix": "All except:",
-                "readOnly": true
-              }
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "gridPos": {
         "h": 8,
@@ -891,7 +894,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -909,7 +913,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -971,7 +975,7 @@
         "x": 16,
         "y": 17
       },
-      "id": 81,
+      "id": 83,
       "options": {
         "legend": {
           "calcs": [],
@@ -992,7 +996,11 @@
           "expr": "cardano_node_metrics_blockReplayProgress_real{environment=\"$environment\", instance=~\"$instance\"}",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
       "title": "Block Replay Progress",
@@ -1000,7 +1008,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1060,7 +1069,7 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 8,
+        "w": 12,
         "x": 0,
         "y": 25
       },
@@ -1084,11 +1093,12 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "quantile(0.5, cardano_node_metrics_blockfetchclient_blocksize{environment=\"$environment\",instance=~\"$instance\"} / 90112)",
+          "expr": "quantile(0.5, cardano_node_metrics_blockfetchclient_blocksize_int{environment=\"$environment\",instance=~\"$instance\"} / 90112)",
           "format": "time_series",
           "hide": false,
           "instant": false,
@@ -1098,11 +1108,12 @@
         },
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "avg(avg_over_time(cardano_node_metrics_blockfetchclient_blocksize{environment=\"$environment\",instance=~\"$instance\"}[15m]) / 90112)",
+          "expr": "avg(avg_over_time(cardano_node_metrics_blockfetchclient_blocksize_int{environment=\"$environment\",instance=~\"$instance\"}[15m]) / 90112)",
           "hide": false,
           "interval": "",
           "legendFormat": "15 min average",
@@ -1111,11 +1122,12 @@
         },
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "avg(avg_over_time(cardano_node_metrics_blockfetchclient_blocksize{environment=\"$environment\",instance=~\"$instance\"}[4h]) / 90112)",
+          "expr": "avg(avg_over_time(cardano_node_metrics_blockfetchclient_blocksize_int{environment=\"$environment\",instance=~\"$instance\"}[4h]) / 90112)",
           "hide": false,
           "interval": "",
           "intervalFactor": 2,
@@ -1125,11 +1137,12 @@
         },
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "avg(avg_over_time(cardano_node_metrics_blockfetchclient_blocksize{environment=\"$environment\",instance=~\"$instance\"}[24h]) / 90112)",
+          "expr": "avg(avg_over_time(cardano_node_metrics_blockfetchclient_blocksize_int{environment=\"$environment\",instance=~\"$instance\"}[24h]) / 90112)",
           "hide": false,
           "interval": "",
           "intervalFactor": 3,
@@ -1139,11 +1152,12 @@
         },
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "avg(avg_over_time(cardano_node_metrics_blockfetchclient_blocksize{environment=\"$environment\",instance=~\"$instance\"}[7d]) / 90112)",
+          "expr": "avg(avg_over_time(cardano_node_metrics_blockfetchclient_blocksize_int{environment=\"$environment\",instance=~\"$instance\"}[7d]) / 90112)",
           "hide": false,
           "interval": "",
           "intervalFactor": 10,
@@ -1153,12 +1167,13 @@
         }
       ],
       "title": "Block utilization (%)",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Block size as a fraction of the 90,112-byte block body limit. Adjust the divisor for networks with a different limit."
     },
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1216,11 +1231,11 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 8,
-        "x": 8,
+        "w": 12,
+        "x": 12,
         "y": 25
       },
-      "id": 82,
+      "id": 84,
       "options": {
         "legend": {
           "calcs": [],
@@ -1241,111 +1256,14 @@
           "expr": "round(increase(cardano_node_metrics_blockfetchclient_lateblocks_counter{environment=\"$environment\", instance=~\"$instance\"}[$rate_interval_mimic]))",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Late Blocks over $rate_interval_mimic",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus"
-      },
-      "description": "Cardano-node ping latency measured from localhost with cardano-cli ping",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "links": [],
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 25
-      },
-      "id": 52,
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "12.0.2+security-01",
-      "targets": [
-        {
+          "refId": "A",
           "datasource": {
-            "type": "prometheus"
-          },
-          "editorMode": "code",
-          "exemplar": true,
-          "expr": "netdata_statsd_cardano_node_ping_latency_ms_gauge_value_average{environment=\"$environment\",instance=~\"$instance\"}",
-          "interval": "",
-          "legendFormat": "{{instance}}",
-          "range": true,
-          "refId": "C"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
-      "title": "Ping latency (ms)",
+      "title": "Late Blocks per $rate_interval_mimic",
       "type": "timeseries"
     },
     {
@@ -1356,14 +1274,15 @@
         "x": 0,
         "y": 33
       },
-      "id": 83,
+      "id": 87,
       "panels": [],
       "title": "Forging",
       "type": "row"
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "description": "Calculated at a 1 hr averaging window",
       "fieldConfig": {
@@ -1425,7 +1344,7 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 8,
+        "w": 12,
         "x": 0,
         "y": 34
       },
@@ -1450,11 +1369,13 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
           "expr": "rate(cardano_node_metrics_nodeIsLeader_int{environment=\"$environment\",instance=~\"$instance\"}[1h])/rate(cardano_node_metrics_slotNum_int{environment=\"$environment\",instance=~\"$instance\"}[1h]) / 0.05",
+          "hide": false,
           "interval": "",
           "legendFormat": "{{instance}}",
           "range": true,
@@ -1462,11 +1383,13 @@
         },
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "sum(rate(cardano_node_metrics_Forge_node_is_leader_int{environment=\"$environment\",instance=~\"$instance\"}[1h])/rate(cardano_node_metrics_slotNum_int{environment=\"$environment\",instance=~\"$instance\"}[1h])) / 0.05",
+          "expr": "sum(rate(cardano_node_metrics_nodeIsLeader_int{environment=\"$environment\",instance=~\"$instance\"}[1h])/rate(cardano_node_metrics_slotNum_int{environment=\"$environment\",instance=~\"$instance\"}[1h])) / 0.05",
+          "hide": false,
           "interval": "",
           "legendFormat": "Total led slots",
           "range": true,
@@ -1479,7 +1402,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1537,8 +1460,8 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 8,
-        "x": 8,
+        "w": 12,
+        "x": 12,
         "y": 34
       },
       "id": 78,
@@ -1559,10 +1482,14 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "rate(cardano_node_metrics_blocksForgedNum_int{environment=\"$environment\", instance=~\"$instance\"}[$rate_interval_mimic])",
+          "expr": "round(increase(cardano_node_metrics_blocksForged_int{environment=\"$environment\", instance=~\"$instance\"}[$rate_interval_mimic]))",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
       "title": "Blocks Forged per $rate_interval_mimic",
@@ -1570,109 +1497,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": true,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "decimals": 0,
-          "links": [],
-          "mappings": [],
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 34
-      },
-      "id": 41,
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "12.0.2+security-01",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus"
-          },
-          "editorMode": "code",
-          "exemplar": true,
-          "expr": "cardano_node_metrics_Forge_forged_int{environment=\"$environment\",instance=~\"$instance\"} - cardano_node_metrics_Forge_adopted_int{environment=\"$environment\",instance=~\"$instance\"}",
-          "interval": "",
-          "legendFormat": "{{instance}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Rejected blocks since last restart",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1737,7 +1563,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -1753,7 +1580,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1836,11 +1664,12 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "rate(cardano_node_metrics_slotsMissedNum_int{environment=\"$environment\",instance=~\"$instance\"}[1h]) * 3600",
+          "expr": "rate(cardano_node_metrics_slotsMissed_int{environment=\"$environment\",instance=~\"$instance\"}[1h]) * 3600",
           "interval": "",
           "legendFormat": "{{instance}}",
           "range": true,
@@ -1853,7 +1682,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1915,7 +1744,7 @@
         "x": 16,
         "y": 42
       },
-      "id": 84,
+      "id": 79,
       "options": {
         "legend": {
           "calcs": [],
@@ -1936,15 +1765,20 @@
           "expr": "round(increase(cardano_node_metrics_nodeCannotForge_int{environment=\"$environment\", instance=~\"$instance\"}[$rate_interval_mimic]))",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
-      "title": "Cannot Forge over $rate_interval_mimic",
+      "title": "Cannot Forge per $rate_interval_mimic",
       "type": "timeseries"
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "description": "KES periods remaining",
       "fieldConfig": {
@@ -2029,7 +1863,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -2051,14 +1886,15 @@
         "x": 0,
         "y": 58
       },
-      "id": 85,
+      "id": 88,
       "panels": [],
       "title": "Mempool and Transactions",
       "type": "row"
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "description": "",
       "fieldConfig": {
@@ -2141,7 +1977,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -2159,7 +1996,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -2221,7 +2058,7 @@
         "x": 8,
         "y": 59
       },
-      "id": 76,
+      "id": 75,
       "options": {
         "legend": {
           "calcs": [],
@@ -2239,10 +2076,14 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "txsMempoolTimeoutSoft{environment=\"$environment\",instance=~\"$instance\"}",
+          "expr": "cardano_node_metrics_txsMempoolTimeoutSoft_counter{environment=\"$environment\",instance=~\"$instance\"}",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
       "title": "Mempool Tx Timeouts Soft",
@@ -2251,7 +2092,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -2313,7 +2154,7 @@
         "x": 16,
         "y": 59
       },
-      "id": 75,
+      "id": 74,
       "options": {
         "legend": {
           "calcs": [],
@@ -2331,10 +2172,14 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "txsMempoolTimeoutHard{environment=\"$environment\",instance=~\"$instance\"}",
+          "expr": "cardano_node_metrics_txsMempoolTimeoutHard_counter{environment=\"$environment\",instance=~\"$instance\"}",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
       "title": "Mempool Tx Timeouts Hard",
@@ -2342,7 +2187,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "description": "Transactions accepted into the mempool, averaged over the displayed interval.",
       "fieldConfig": {
@@ -2426,17 +2272,22 @@
           "expr": "round(increase(cardano_node_metrics_submissions_accepted_counter{environment=\"$environment\",instance=~\"$instance\"}[$rate_interval_mimic]))",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
-      "title": "Tx Submissions Accepted over $rate_interval_mimic",
+      "title": "Tx Submissions Accepted per $rate_interval_mimic",
       "type": "timeseries"
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Transactions rejected during submission (validation failures, mempool policy, etc.), averaged over the displayed interval.",
+      "description": "Transactions rejected during submission (validation failures, mempool policy, etc.), over the displayed interval.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2518,15 +2369,20 @@
           "expr": "round(increase(cardano_node_metrics_submissions_rejected_counter{environment=\"$environment\",instance=~\"$instance\"}[$rate_interval_mimic]))",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
-      "title": "Tx Submissions Rejected over $rate_interval_mimic",
+      "title": "Tx Submissions Rejected per $rate_interval_mimic",
       "type": "timeseries"
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "description": "Percentage of submitted transactions that are rejected, averaged over the displayed interval.",
       "fieldConfig": {
@@ -2611,10 +2467,110 @@
           "expr": "rate(cardano_node_metrics_submissions_rejected_counter{environment=\"$environment\",instance=~\"$instance\"}[$rate_interval_mimic]) \n/\nrate(cardano_node_metrics_submissions_submitted_counter{environment=\"$environment\",instance=~\"$instance\"}[$rate_interval_mimic])",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
       "title": "Tx Rejection Rate %, averaged over $rate_interval_mimic",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 75
+      },
+      "id": 82,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.0.2+security-01",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "round(increase(cardano_node_metrics_txsProcessedNum_counter{environment=\"$environment\", instance=~\"$instance\"}[$rate_interval_mimic]))",
+          "legendFormat": "{{instance}}",
+          "range": true,
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
+        }
+      ],
+      "title": "Transactions Processed per $rate_interval_mimic",
       "type": "timeseries"
     },
     {
@@ -2623,16 +2579,17 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 75
+        "y": 83
       },
-      "id": 86,
+      "id": 85,
       "panels": [],
       "title": "CPU, Memory, Disk, Info",
       "type": "row"
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "description": "The number (after merges) of I/O requests completed per second for the device",
       "fieldConfig": {
@@ -3008,7 +2965,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 76
+        "y": 84
       },
       "id": 73,
       "options": {
@@ -3033,24 +2990,26 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "irate(node_disk_reads_completed_total{instance=~\"$instance\"}[$rate_interval_mimic]) * -1",
+          "expr": "irate(node_disk_reads_completed_total{environment=\"$environment\",instance=~\"$instance\"}[$rate_interval_mimic]) * -1",
           "instant": false,
-          "legendFormat": "{{instance}} - IOPS reads",
+          "legendFormat": "{{instance}} {{device}} - IOPS reads",
           "range": true,
           "refId": "A"
         },
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "irate(node_disk_writes_completed_total{instance=~\"$instance\"}[$rate_interval_mimic])",
+          "expr": "irate(node_disk_writes_completed_total{environment=\"$environment\",instance=~\"$instance\"}[$rate_interval_mimic])",
           "hide": false,
           "instant": false,
-          "legendFormat": "{{instance}}  - IOPS writes",
+          "legendFormat": "{{instance}} {{device}}  - IOPS writes",
           "range": true,
           "refId": "B"
         }
@@ -3060,7 +3019,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -3114,7 +3074,7 @@
               }
             ]
           },
-          "unit": "percent"
+          "unit": "percentunit"
         },
         "overrides": []
       },
@@ -3122,7 +3082,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 76
+        "y": 84
       },
       "id": 17,
       "options": {
@@ -3144,23 +3104,26 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "(irate(rts_gc_cpu_ms{environment=\"$environment\",instance=~\"$instance\"}[2m]) + irate(rts_gc_mutator_cpu_ms{environment=\"$environment\",instance=~\"$instance\"}[2m]) + irate(rts_gc_init_cpu_ms{environment=\"$environment\",instance=~\"$instance\"}[2m])) / 1000",
+          "expr": "(rate(rts_gc_cpu_ms{environment=\"$environment\",instance=~\"$instance\"}[2m]) + rate(rts_gc_mutator_cpu_ms{environment=\"$environment\",instance=~\"$instance\"}[2m]) + rate(rts_gc_init_cpu_ms{environment=\"$environment\",instance=~\"$instance\"}[2m])) / 1000",
           "interval": "",
           "legendFormat": "{{instance}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "RTS GC CPU Utilization (2m avg)",
-      "type": "timeseries"
+      "title": "RTS CPU utilization (2m average)",
+      "type": "timeseries",
+      "description": "CPU time spent in the runtime system and application, expressed as a percentage of one logical CPU."
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "description": "The cardano-node uptime",
       "fieldConfig": {
@@ -3223,7 +3186,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 76
+        "y": 84
       },
       "id": 67,
       "options": {
@@ -3245,11 +3208,12 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "(time() - cardano_node_metrics_nodeStartTime_int{environment=\"$environment\",instance=~\"$instance\"}) / 86400",
+          "expr": "(time() - cardano_node_metrics_node_start_time_int{environment=\"$environment\",instance=~\"$instance\"}) / 86400",
           "interval": "",
           "legendFormat": "{{instance}}",
           "range": true,
@@ -3261,9 +3225,9 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Counts only memory that is physically free",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3316,7 +3280,7 @@
               }
             ]
           },
-          "unit": "mbytes"
+          "unit": "decmbytes"
         },
         "overrides": []
       },
@@ -3324,7 +3288,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 84
+        "y": 92
       },
       "id": 34,
       "options": {
@@ -3346,7 +3310,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -3362,7 +3327,8 @@
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -3416,7 +3382,7 @@
               }
             ]
           },
-          "unit": "bytes"
+          "unit": "decbytes"
         },
         "overrides": []
       },
@@ -3424,7 +3390,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 84
+        "y": 92
       },
       "id": 37,
       "options": {
@@ -3446,7 +3412,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -3457,12 +3424,13 @@
           "refId": "A"
         }
       ],
-      "title": "Cardano Node current \"residency\" (amount of live data, MBytes)",
+      "title": "Cardano Node current \"residency\" (amount of live data)",
       "type": "timeseries"
     },
     {
       "datasource": {
-        "type": "prometheus"
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -3516,7 +3484,7 @@
               }
             ]
           },
-          "unit": "bytes"
+          "unit": "decbytes"
         },
         "overrides": []
       },
@@ -3524,7 +3492,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 84
+        "y": 92
       },
       "id": 32,
       "options": {
@@ -3546,7 +3514,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "prometheus"
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -3563,7 +3532,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -3615,7 +3584,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "percent"
         },
         "overrides": []
       },
@@ -3623,9 +3593,9 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 92
+        "y": 100
       },
-      "id": 88,
+      "id": 89,
       "options": {
         "legend": {
           "calcs": [],
@@ -3643,10 +3613,14 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "(                                                                                     \n  sum by (instance) (                                                                 \n    rate(node_cpu_seconds_total{mode=\"idle\", instance=~\"$instance\"}[$rate_interval_mimic])\n  )                                                                                   \n/                                                                                     \n  sum by (instance) (\n    rate(node_cpu_seconds_total{instance=~\"$instance\"}[$rate_interval_mimic])             \n  )             \n) * 100\n",
+          "expr": "(                                                                                     \n  sum by (instance) (                                                                 \n    rate(node_cpu_seconds_total{mode=\"idle\", environment=\"$environment\",instance=~\"$instance\"}[$rate_interval_mimic])\n  )                                                                                   \n/                                                                                     \n  sum by (instance) (\n    rate(node_cpu_seconds_total{environment=\"$environment\",instance=~\"$instance\"}[$rate_interval_mimic])             \n  )             \n) * 100\n",
           "legendFormat": "__auto",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
       "title": "Machine CPU Idle % - $rate_interval_mimic average",
@@ -3655,7 +3629,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -3716,9 +3690,9 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 92
+        "y": 100
       },
-      "id": 89,
+      "id": 90,
       "options": {
         "legend": {
           "calcs": [],
@@ -3736,10 +3710,14 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "(\n  node_memory_MemAvailable_bytes{instance=~\"$instance\"}\n  /\n  node_memory_MemTotal_bytes{instance=~\"$instance\"}\n) * 100",
+          "expr": "(\n  node_memory_MemAvailable_bytes{environment=\"$environment\",instance=~\"$instance\"}\n  /\n  node_memory_MemTotal_bytes{environment=\"$environment\",instance=~\"$instance\"}\n) * 100",
           "legendFormat": "{{instance}}",
           "range": true,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
       "title": "Machine Memory Available",
@@ -3748,7 +3726,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -3843,7 +3821,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 100
+        "y": 108
       },
       "id": 77,
       "options": {
@@ -3874,7 +3852,11 @@
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
       "title": "Cardano Node Build Info",
@@ -3925,7 +3907,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "mimir"
+        "uid": "${DS_PROMETHEUS}"
       },
       "fieldConfig": {
         "defaults": {
@@ -3956,6 +3938,18 @@
         "overrides": [
           {
             "matcher": {
+              "id": "byRegexp",
+              "options": "^(Kernel Version|Total CPU|Total Memory)$"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "center"
+              }
+            ]
+          },
+          {
+            "matcher": {
               "id": "byName",
               "options": "Total Memory"
             },
@@ -3972,9 +3966,9 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 100
+        "y": 108
       },
-      "id": 87,
+      "id": 80,
       "options": {
         "cellHeight": "sm",
         "footer": {
@@ -3992,21 +3986,25 @@
         {
           "editorMode": "code",
           "exemplar": false,
-          "expr": "node_os_info{instance=~\"$instance\"}",
+          "expr": "max by (instance, pretty_name) (node_os_info{environment=\"$environment\",instance=~\"$instance\"})",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
-          "refId": "A"
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "mimir"
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "last_over_time(instance:node_num_cpu:sum{instance=~\"$instance\"}[5m])",
+          "expr": "count by (instance) (node_cpu_seconds_total{mode=\"idle\",environment=\"$environment\",instance=~\"$instance\"})",
           "format": "table",
           "hide": false,
           "instant": true,
@@ -4017,17 +4015,31 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "mimir"
+            "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "last_over_time(node_memory_MemTotal_bytes{instance=~\"$instance\"}[5m])",
+          "expr": "max by (instance) (node_memory_MemTotal_bytes{environment=\"$environment\",instance=~\"$instance\"})",
           "format": "table",
           "hide": false,
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
           "refId": "C"
+        },
+        {
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "max by (instance, release) (node_uname_info{environment=\"$environment\",instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
         }
       ],
       "title": "Machine Info",
@@ -4046,7 +4058,9 @@
               "Time 1": true,
               "Time 2": true,
               "Time 3": true,
+              "Time 4": true,
               "Value #A": true,
+              "Value #D": true,
               "__name__ 1": true,
               "__name__ 2": true,
               "__name__ 3": true,
@@ -4061,12 +4075,19 @@
               "version_id": true
             },
             "includeByName": {},
-            "indexByName": {},
+            "indexByName": {
+              "instance": 0,
+              "pretty_name": 1,
+              "release": 2,
+              "Value #B": 3,
+              "Value #C": 4
+            },
             "renameByName": {
               "Value #B": "Total CPU",
               "Value #C": "Total Memory",
               "instance": "Instance",
-              "pretty_name": "Version"
+              "pretty_name": "Version",
+              "release": "Kernel Version"
             }
           }
         }
@@ -4081,13 +4102,10 @@
   "templating": {
     "list": [
       {
-        "allowCustomValue": false,
-        "current": {
-          "text": "preview",
-          "value": "preview"
-        },
+        "current": {},
         "datasource": {
-          "type": "prometheus"
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
         },
         "definition": "label_values(cardano_node_metrics_blockNum_int,environment)",
         "includeAll": false,
@@ -4111,8 +4129,7 @@
             "$__all"
           ]
         },
-        "definition": "label_values({environment=\"$environment\"},instance)",
-        "description": "",
+        "definition": "label_values(cardano_node_metrics_blockNum_int{environment=\"$environment\"},instance)",
         "includeAll": true,
         "label": "Instance",
         "multi": true,
@@ -4120,13 +4137,17 @@
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values({environment=\"$environment\"},instance)",
+          "query": "label_values(cardano_node_metrics_blockNum_int{environment=\"$environment\"},instance)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 1,
         "regex": "",
         "sort": 1,
-        "type": "query"
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        }
       },
       {
         "auto": true,
@@ -4136,7 +4157,7 @@
           "text": "$__auto",
           "value": "$__auto"
         },
-        "description": "Mimics Grafana's $__rate_interval variable, so that we can display it.",
+        "description": "Aggregation window for rate and increase queries. Auto uses a minimum of four minutes.",
         "label": "Rate Interval",
         "name": "rate_interval_mimic",
         "options": [
@@ -4213,7 +4234,8 @@
   },
   "timepicker": {},
   "timezone": "utc",
-  "title": "Cardano Node: Application metrics",
-  "uid": "Oe0reiHez",
-  "version": 15
+  "title": "Cardano Node: Application metrics (New Tracing)",
+  "uid": "cardano-node-new-tracing",
+  "version": 1,
+  "description": "Cardano node metrics from cardano-tracer and Node Exporter. Adapted from cardano-playground's cardano-node-new-tracing.json (5797a1c4)."
 }
