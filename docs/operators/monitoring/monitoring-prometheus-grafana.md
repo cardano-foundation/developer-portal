@@ -231,9 +231,7 @@ For hardening Grafana (HTTPS, disabling public registration), see [Improve Grafa
 
 ## Step 7 — Import the dashboard
 
-Download the dashboard JSON:
-
-**[cardano-node-application-metrics.json](/grafana/cardano-node-application-metrics.json)**
+Download <a href="/grafana/cardano-node-application-metrics.json" download="cardano-node-application-metrics.json">cardano-node-application-metrics.json</a>.
 
 In Grafana, go to **Dashboards → New → Import dashboard → Upload JSON file** and select the downloaded file. Choose the Prometheus data source from Step 6 when prompted, then click **Import**.
 
