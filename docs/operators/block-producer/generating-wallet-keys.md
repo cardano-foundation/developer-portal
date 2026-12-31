@@ -18,14 +18,15 @@ These pages show the raw `cardano-cli` approach, which is appropriate for testne
 - **Hardware wallet** (Ledger or Trezor via [cardano-hw-cli](https://github.com/vacuumlabs/cardano-hw-cli)) — keys never leave the device; convenient for signing transactions
 :::
 
-Make sure `CARDANO_NODE_SOCKET_PATH` and `CARDANO_NODE_NETWORK_ID` are set before running any `cardano-cli` commands. See [Running cardano-node](/docs/operators/node/running-cardano#querying-the-node).
+These examples use preprod in the Conway era. Set `export CARDANO_NODE_NETWORK_ID=1` on both machines. Set `CARDANO_NODE_SOCKET_PATH` on the synced online machine. See [Running cardano-node](/docs/operators/node/running-cardano#querying-the-node).
 
 ## Generate payment keys
 
-```bash
-mkdir -p $HOME/pool-keys
-cd $HOME/pool-keys
+Generate the keys on the air-gapped machine. Use a fresh directory to avoid overwriting existing keys. Stop if directory creation fails.
 
+```bash
+umask 077
+mkdir "$HOME/pool-keys" && cd "$HOME/pool-keys" &&
 cardano-cli address key-gen \
     --verification-key-file payment.vkey \
     --signing-key-file payment.skey
@@ -34,7 +35,7 @@ cardano-cli address key-gen \
 ## Generate stake keys
 
 ```bash
-cardano-cli stake-address key-gen \
+cardano-cli latest stake-address key-gen \
     --verification-key-file stake.vkey \
     --signing-key-file stake.skey
 ```
@@ -42,14 +43,14 @@ cardano-cli stake-address key-gen \
 Build the stake address:
 
 ```bash
-cardano-cli stake-address build \
+cardano-cli latest stake-address build \
     --stake-verification-key-file stake.vkey \
     --out-file stake.addr
 ```
 
 ## Build the payment address
 
-The payment address combines your payment key with your stake key so that ADA sent to it accrues rewards to your stake address:
+The payment address combines your payment key with your stake key so that ADA sent to it can contribute to delegated stake:
 
 ```bash
 cardano-cli address build \
@@ -60,10 +61,10 @@ cardano-cli address build \
 
 ## Fund the address
 
-Query the balance:
+Copy `payment.addr`, `stake.addr` and the verification keys to the online machine. Keep the signing keys offline. Query the balance:
 
 ```bash
-cardano-cli query utxo --address $(cat payment.addr)
+cardano-cli query utxo --address "$(cat payment.addr)" --output-text
 ```
 
 On testnet, use the [Cardano faucet](https://docs.cardano.org/cardano-testnet/tools/faucet) to get test ADA. Select the Pre-Production testnet and paste your `payment.addr`.

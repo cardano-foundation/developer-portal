@@ -15,8 +15,12 @@ This page assumes you have completed [Generating Wallet Keys](/docs/operators/bl
 
 ## Create the registration certificate
 
+On the synced online machine, query the deposit and create the certificate using `stake.vkey`.
+
 ```bash
-cardano-cli stake-address registration-certificate \
+deposit=$(cardano-cli query protocol-parameters | jq -er '.stakeAddressDeposit')
+cardano-cli latest stake-address registration-certificate \
+    --key-reg-deposit-amt "${deposit:?Check the stake address deposit}" \
     --stake-verification-key-file stake.vkey \
     --out-file stake.cert
 ```
@@ -45,9 +49,11 @@ cardano-cli conway transaction build \
 `--witness-override 2` tells the fee estimator that two keys will sign (payment + stake). If you have more signers, adjust accordingly.
 :::
 
-Sign with both the payment and stake signing keys:
+Transfer `tx.raw` to the air-gapped machine and check the certificate, fee and change address. Sign with both the payment and stake signing keys:
 
 ```bash
+cardano-cli debug transaction view --tx-body-file tx.raw
+
 cardano-cli conway transaction sign \
     --tx-body-file tx.raw \
     --signing-key-file payment.skey \
@@ -55,10 +61,11 @@ cardano-cli conway transaction sign \
     --out-file tx.signed
 ```
 
-Submit:
+Transfer only `tx.signed` back to the online machine and submit it.
 
 ```bash
 cardano-cli conway transaction submit --tx-file tx.signed
 ```
+Wait for confirmation before spending the change in the pool registration transaction.
 
 Next: [Register your pool](/docs/operators/block-producer/register-stake-pool).
