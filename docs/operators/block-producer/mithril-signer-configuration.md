@@ -26,7 +26,8 @@ Setting up the signer involves four stages:
 
 - The signer is lightweight: less than `5%` CPU and under `200 MB` of memory during normal operation
 - It sends a new signature roughly every `10 minutes` and a new registration every `5 days`
-- On first launch, a pre-loading phase runs with higher CPU usage for approximately `5 hours`
+- On first launch, a pre-loading phase runs with higher CPU usage for [approximately 11 hours on mainnet](https://mithril.network/doc/manual/operate/run-signer-node/#mithril-signer-footprint)
+- The [Mithril signer](https://mithril.network/doc/next/manual/operate/run-signer-node/setup/) does not support the [KES agent](./kes-agent.md). It requires a KES signing key file and an operational certificate file.
 - When KES keys are rotated, update `KES_SECRET_KEY_PATH` and `OPERATIONAL_CERTIFICATE_PATH` in the environment file if needed, then restart the service
 
 :::note

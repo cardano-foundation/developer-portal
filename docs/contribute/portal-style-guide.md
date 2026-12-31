@@ -845,7 +845,7 @@ It supports regular Markdown, including `code` and **emphasis**.
 
 ## Mermaid
 
-To use Mermaid diagram, add a code block with language `mermaid`. See the [Mermaid syntax documentation](https://mermaid-js.github.io/mermaid/#/./n00b-syntaxReference) for more information on the Mermaid syntax and the different diagrams. Some examples:
+To use a Mermaid diagram, add a code block with language `mermaid`. See the [Mermaid syntax documentation](https://mermaid.js.org/intro/syntax-reference.html) for more information on the Mermaid syntax and the different diagrams. Some examples:
 
 ```mermaid
 mindmap

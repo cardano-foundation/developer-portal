@@ -471,7 +471,6 @@ module.exports = {
         items: [
           "operators/governance/spo-governance",
           "operators/operator-tools/calidus-keys",
-          "operators/governance/on-chain-polls",
         ],
       },
       ],

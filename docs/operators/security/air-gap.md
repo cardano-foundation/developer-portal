@@ -37,11 +37,11 @@ Download the latest ISO release from the [cardano-airgap releases page](https://
 
 Verify the hash of the downloaded ISO before writing it to a USB drive.
 
-Write it to a USB drive:
+Write it to a USB drive. Check the target device carefully, as this erases its contents.
 
 ```shell
-# Linux / macOS
-sudo dd if=cardano-airgap-*.iso of=/dev/sdX bs=4M status=progress
+# Linux — replace the ISO filename and /dev/sdX with the actual paths
+sudo dd if=cardano-airgap.iso of=/dev/sdX bs=4M status=progress
 
 # Or use Balena Etcher / Raspberry Pi Imager for a GUI option
 ```

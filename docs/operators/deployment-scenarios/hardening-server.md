@@ -17,11 +17,7 @@ sudo passwd cardano-op
 sudo usermod -aG sudo cardano-op
 ```
 
-Log out and reconnect as `cardano-op` for all subsequent steps. Lock the root account:
-
-```bash
-sudo passwd -l root
-```
+Keep your current administrative session open until you have verified SSH key access and `sudo` as `cardano-op` in a second session.
 
 ## 2. SSH key authentication
 
@@ -31,16 +27,19 @@ On your **local machine**, generate an ED25519 key pair:
 ssh-keygen -t ed25519 -C "stake-pool-ops"
 ```
 
-Copy the public key to the server:
+If password login is available, copy the public key to the server. Replace `server.example.com` with your hostname.
 
 ```bash
-ssh-copy-id -i ~/.ssh/id_ed25519.pub cardano-op@<server-ip>
+ssh-copy-id -i ~/.ssh/id_ed25519.pub cardano-op@server.example.com
 ```
 
-Verify you can log in with the key before continuing. Then harden `/etc/ssh/sshd_config` on the server:
+:::caution
+Back up your private key before disabling password authentication. If you lose the key you will be locked out.
+:::
+
+Verify you can log in with the key and run `sudo -v` as `cardano-op` before locking the root password with `sudo passwd -l root`. Locking the password alone [does not disable SSH key access](https://man7.org/linux/man-pages/man1/passwd.1.html). Then harden `/etc/ssh/sshd_config` on the server:
 
 ```
-Port 2222                          # change to any unprivileged port
 PubkeyAuthentication yes
 PasswordAuthentication no
 PermitRootLogin without-password
@@ -55,15 +54,44 @@ MaxAuthTries 3
 LoginGraceTime 30
 ```
 
-Validate and reload:
+Check for earlier overrides in `/etc/ssh/sshd_config.d/`. Validate the configuration and inspect the effective settings before reloading SSH on [Ubuntu](https://documentation.ubuntu.com/server/how-to/security/openssh-server/).
+
+```bash
+sudo sshd -t && sudo sshd -T |
+  grep -Ei -e '^(port|permitrootlogin|pubkeyauthentication) ' \
+           -e '^(passwordauthentication|kbdinteractiveauthentication) '
+```
+
+If validation succeeds and the settings are correct, run `sudo systemctl reload ssh` and verify a new login before closing your original session.
+
+### Optional SSH port change
+
+You can move SSH from port `22` to `2222` to reduce automated login attempts on the default port. If you keep port `22`, use it in place of `2222` throughout the rest of this guide.
+
+These steps assume Ubuntu 22.04 with `ssh.service`. If `ssh.socket` is active, follow [Ubuntu’s socket activation guidance](https://discourse.ubuntu.com/t/sshd-now-uses-socket-based-activation-ubuntu-22-10-and-later/30189) instead.
+
+Keep your SSH session open. Allow TCP port `2222` from your management IP in the host firewall and any cloud firewall or security group. Make sure the rule survives a reboot. Keep port `22` open for now.
+
+In the global section of `/etc/ssh/sshd_config`, temporarily configure [both ports](https://manpages.debian.org/bookworm/openssh-server/sshd_config.5.en.html#Port):
+
+```
+Port 22
+Port 2222
+```
+
+On the server, validate and reload SSH:
 
 ```bash
 sudo sshd -t && sudo systemctl reload ssh
 ```
 
-:::caution
-Back up your private key before disabling password authentication. If you lose the key you will be locked out.
-:::
+From a second terminal on your local machine, open a fresh connection and run `sudo -v` on the server:
+
+```bash
+ssh -S none -p 2222 -o PreferredAuthentications=publickey cardano-op@server.example.com
+```
+
+If the test fails, keep port `22` available and resolve the issue before rebooting. Once the test succeeds, remove `Port 22`, validate and reload SSH again, then repeat the login test on `2222` before removing the firewall rules for port `22`.
 
 ## 3. System updates
 
@@ -81,10 +109,10 @@ sudo dpkg-reconfigure -plow unattended-upgrades
 
 ## 4. Firewall — nftables
 
-Ubuntu ships with nftables. Create `/etc/nftables.conf` appropriate for your node role.
+Install `nftables` if needed. Create `/etc/nftables.conf` appropriate for your node role. The examples flush existing rules. Check for conflicts with other firewall services before applying them.
 
 :::note
-Replace `2222` with your actual SSH port, and adjust Cardano ports and IP ranges to match your setup.
+The examples assume you moved SSH to `2222`. If you kept the default port, change `tcp dport 2222` to `tcp dport 22` before applying the rules. Adjust Cardano ports and IP ranges to match your setup.
 :::
 
 <details>
@@ -205,13 +233,14 @@ table inet filter {
 
 </details>
 
-Enable and apply:
+Back up the existing rules and check the file before applying it.
 
 ```bash
-sudo systemctl enable nftables
-sudo nft -f /etc/nftables.conf
-sudo nft list ruleset   # verify
+sudo nft list ruleset > "$HOME/nftables-before.txt"
+sudo nft --check --file /etc/nftables.conf
 ```
+
+After checking the management address and SSH port, run `sudo nft -f /etc/nftables.conf`. Verify a new SSH session and run `sudo nft list ruleset` before enabling the rules at boot with `sudo systemctl enable nftables`.
 
 ## 5. WireGuard — relay ↔ BP across datacenters
 
@@ -226,8 +255,12 @@ sudo apt-get install -y wireguard
 Generate a key pair on each machine:
 
 ```bash
-wg genkey | sudo tee /etc/wireguard/private.key | wg pubkey | sudo tee /etc/wireguard/public.key
-sudo chmod 600 /etc/wireguard/private.key
+sudo sh -ec '
+  cd /etc/wireguard
+  umask 077
+  wg genkey > private.key
+  wg pubkey < private.key > public.key
+'
 ```
 
 **Block producer** — `/etc/wireguard/wg0.conf`:
@@ -265,7 +298,7 @@ AllowedIPs = 10.0.0.1/32
 PersistentKeepalive = 25
 ```
 
-Enable on each machine:
+Protect `/etc/wireguard/wg0.conf` with `sudo chmod 600 /etc/wireguard/wg0.conf` because it contains the private key. Enable the tunnel on each machine.
 
 ```bash
 sudo systemctl enable --now wg-quick@wg0
@@ -289,18 +322,15 @@ sudo apt-get install -y fail2ban
 sudo systemctl enable --now fail2ban
 ```
 
-Create `/etc/fail2ban/jail.local`:
+Create `/etc/fail2ban/jail.d/sshd.local`. Match the port to your SSH service and tune the limits for your environment.
 
 ```ini
-[DEFAULT]
+[sshd]
 bantime  = 1h
 bantime.increment = true
 bantime.factor = 2
 bantime.maxtime = 5w
 findtime = 10m
-maxretry = 3
-
-[sshd]
 enabled  = true
 port     = 2222
 mode     = aggressive
@@ -370,9 +400,16 @@ sudo systemctl daemon-reload && sudo systemctl restart cardano-node
 ## Verification checklist
 
 ```bash
-# SSH key auth works, password auth rejected
-ssh -o PasswordAuthentication=yes cardano-op@<server-ip>   # should fail
+# Run locally with your SSH port. Key authentication should succeed.
+ssh -S none -p 2222 -o PreferredAuthentications=publickey cardano-op@server.example.com true
 
+# Password authentication should fail.
+ssh -S none -p 2222 -o PreferredAuthentications=password cardano-op@server.example.com
+```
+
+Run the remaining checks on the server.
+
+```bash
 # nftables active
 sudo nft list ruleset
 

@@ -9,7 +9,7 @@ keywords: [monitoring, Grafana, Prometheus, cardano-tracer, tracing, metrics, SP
 This guide sets up end-to-end monitoring for a Cardano stake pool using the new tracing system (Node 10.2+): nodes forward metrics to `cardano-tracer`, which exposes a Prometheus endpoint, which Grafana visualizes.
 
 :::note
-This guide covers **Node 10.2 and later**, which uses the new tracing system by default. The legacy tracing system (EKG/Prometheus directly from the node on port 12798) is no longer supported.
+The new tracing system is the default since **Node 10.2**. The examples use the enveloped configuration in **Node 11.2.4**. The node can also expose metrics directly on port 12798 through `PrometheusSimple`.
 :::
 
 ## Architecture
@@ -23,6 +23,8 @@ flowchart LR
 ```
 
 `cardano-tracer` acts as an aggregator: one process collects traces and metrics from all your nodes, and exposes them via a single Prometheus HTTP endpoint. Prometheus scrapes that endpoint, and Grafana queries Prometheus.
+
+This example uses SSH tunnels for remote nodes. You can also use [direct TCP forwarding](./new-tracing-system/quick-start.md#forwarding-over-tcp) over a trusted private network. The forwarding protocol provides no authentication or encryption.
 
 ## Prerequisites
 
@@ -41,11 +43,10 @@ cp result/bin/cardano-tracer $HOME/.local/bin/
 
 ## Step 1 — Configure each node
 
-Edit your node's `config.json` to enable the `Forwarder` and `EKGBackend` backends, and set a node name:
+In `config.json`, check the `Forwarder` and `EKGBackend` backends and set a node name. Merge these fields into `Configuration.HermodTracing`, preserving other backends (including `Stdout`) and namespace settings:
 
 ```json
 {
-  "UseTraceDispatcher": true,
   "TraceOptionNodeName": "relay-1",
   "TraceOptions": {
     "": {
@@ -67,7 +68,7 @@ Then add the tracer socket flag to your node's startup command:
 ```shell
 cardano-node run \
   ... \
-  --tracer-socket-path-connect /run/cardano/tracer.sock
+  --tracer-socket-path-connect /run/cardano-tracer/tracer.sock
 ```
 
 :::caution
@@ -76,14 +77,14 @@ Enable `Forwarder` only when `cardano-tracer` is running and reachable. If trace
 
 ## Step 2 — Configure cardano-tracer
 
-On your **monitoring machine**, create `/etc/cardano/tracer-config.json`:
+On your **monitoring machine**, create `/etc/cardano/tracer-config.json`. Ensure `/run/cardano-tracer` exists at each boot and is writable by the tracer user.
 
 ```json
 {
   "networkMagic": 764824073,
   "network": {
     "tag": "AcceptAt",
-    "contents": "/run/cardano/tracer.sock"
+    "contents": "/run/cardano-tracer/tracer.sock"
   },
   "logging": [
     {
@@ -98,12 +99,15 @@ On your **monitoring machine**, create `/etc/cardano/tracer-config.json`:
     "rpLogLimitBytes": 104857600,
     "rpMaxAgeHours": 24
   },
+  "metricsNoSuffix": false,
   "hasPrometheus": {
     "epHost": "127.0.0.1",
     "epPort": 12789
   }
 }
 ```
+
+Keep `metricsNoSuffix` at its default of `false`. The [dashboard in Step 7](#step-7--import-the-dashboard) requires the [default metric suffixes](./new-tracing-system/metrics-migration.md#full-suffixes-variant). Both the **Environment** and **Instance** dropdowns query `cardano_node_metrics_blockNum_int`.
 
 Replace `764824073` with your network's magic (mainnet shown). For other networks, find it in your `shelley-genesis.json`:
 
@@ -128,13 +132,13 @@ curl -s http://127.0.0.1:12789/
 
 For **same-machine** setups (tracer and node on the same host), no tunnel is needed — the socket path is shared directly.
 
-For **remote nodes**, forward the tracer's socket over SSH from each node's machine. Run this on each node host, replacing the IP with your monitoring machine's address:
+For **remote nodes**, forward the tracer's socket over SSH from each node's machine. Run this as the node user because [OpenSSH creates the local socket with owner-only access by default](https://man.openbsd.org/ssh_config#StreamLocalBindMask). The node user needs write access to the local `/run/cardano-tracer` directory, and the remote user needs permission to connect to the tracer socket. Replace `monitor.example.com` with your monitoring machine’s address:
 
 ```shell
 ssh -nNT \
-  -L /run/cardano/tracer.sock:/run/cardano/tracer.sock \
+  -L /run/cardano-tracer/tracer.sock:/run/cardano-tracer/tracer.sock \
   -o "ExitOnForwardFailure yes" \
-  monitoring@<monitoring-machine-ip>
+  monitoring@monitor.example.com
 ```
 
 :::tip
@@ -153,7 +157,7 @@ sudo apt-get install -y prometheus-node-exporter
 sudo systemctl enable --now prometheus-node-exporter
 
 # Allow Prometheus to scrape it (replace with your monitoring machine IP)
-sudo ufw allow proto tcp from <monitoring-machine-ip> to any port 9100
+sudo ufw allow proto tcp from "${MONITORING_IP:?Set the monitoring machine IP}" to any port 9100
 ```
 
 ## Step 5 — Install and configure Prometheus
@@ -164,13 +168,11 @@ On the **monitoring machine**:
 sudo apt-get install -y prometheus
 ```
 
-Replace the contents of `/etc/prometheus/prometheus.yml`:
+For a new installation, use the following `/etc/prometheus/prometheus.yml`. Merge the scrape jobs into any existing configuration.
 
 ```yaml
 global:
   scrape_interval: 15s
-  external_labels:
-    environment: mainnet          # matches the $environment variable in the Grafana dashboard
 
 scrape_configs:
   # Cardano application metrics — via cardano-tracer HTTP service discovery
@@ -178,6 +180,11 @@ scrape_configs:
   - job_name: cardano-node
     http_sd_configs:
       - url: http://127.0.0.1:12789/targets
+    relabel_configs:
+      - target_label: environment
+        replacement: mainnet
+      - source_labels: [node_name]
+        target_label: instance
 
   # Host metrics from each node machine
   - job_name: node-exporter
@@ -186,51 +193,49 @@ scrape_configs:
           - relay-1:9100
           - relay-2:9100
           - block-producer:9100
+        labels:
+          environment: mainnet
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: '([^:]+):9100'
+        target_label: instance
+        replacement: '$1'
 ```
 
-The `environment` external label is picked up by the Grafana dashboard's `$environment` variable.
+The dashboard queries local series by `environment` and `instance`. [Target relabeling](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#relabel_config) sets `instance` to the tracer’s `node_name` or the exporter hostname without the port. Use hostnames that match each node’s `TraceOptionNodeName` and replace `mainnet` in both jobs if needed.
 
 Restart Prometheus and verify it is scraping:
 
 ```shell
-sudo systemctl restart prometheus
+sudo promtool check config /etc/prometheus/prometheus.yml && sudo systemctl restart prometheus
 # Open http://localhost:9090/targets — all cardano-node targets should show "UP"
 ```
 
 ## Step 6 — Install Grafana
 
-```shell
-sudo apt-get install -y apt-transport-https software-properties-common
-wget -q -O - https://apt.grafana.com/gpg.key | sudo apt-key add -
-echo "deb https://apt.grafana.com stable main" | sudo tee /etc/apt/sources.list.d/grafana.list
-sudo apt-get update && sudo apt-get install -y grafana
+Follow the [Grafana Debian or Ubuntu installation guide](https://grafana.com/docs/grafana/latest/setup-grafana/installation/debian/) for the current repository signing key and package. Before starting Grafana, set `http_addr = 127.0.0.1` under `[server]` in `/etc/grafana/grafana.ini` for a local reverse proxy or SSH tunnel.
 
+```shell
 sudo systemctl enable --now grafana-server
 ```
 
-Open `http://<monitoring-machine-ip>:3000` and log in (default: `admin` / `admin` — **change this immediately**).
+Open `http://localhost:3000` over the [SSH tunnel](../deployment-scenarios/improve-grafana-security.md#option-1--ssh-tunnel-simplest-no-public-exposure) and log in (default: `admin` / `admin` — **change this immediately**).
 
 Add Prometheus as a data source:
 
-1. **Configuration → Data sources → Add data source → Prometheus**
+1. **Connections → Data sources → Add data source → Prometheus**
 2. Set URL to `http://localhost:9090`
 3. Click **Save & test**
 
-Note the data source name you chose (e.g. `Prometheus`). You will need it when importing the dashboard.
-
-For hardening Grafana (HTTPS, disabling public registration), see [Improve Grafana Security](../../deployment-scenarios/improve-grafana-security).
+For hardening Grafana (HTTPS, disabling public registration), see [Improve Grafana Security](../deployment-scenarios/improve-grafana-security.md).
 
 ## Step 7 — Import the dashboard
 
-Download the dashboard JSON:
+Download <a href="/grafana/cardano-node-application-metrics.json" download="cardano-node-application-metrics.json">cardano-node-application-metrics.json</a>.
 
-**[cardano-node-application-metrics.json](/grafana/cardano-node-application-metrics.json)**
+In Grafana, go to **Dashboards → New → Import dashboard → Upload JSON file** and select the downloaded file. Choose the Prometheus data source from Step 6 when prompted, then click **Import**.
 
-In Grafana: **Dashboards → Import → Upload JSON file**, select the downloaded file, then click **Import**.
-
-**Important — set the data source**: The dashboard panels reference a datasource named `mimir` (the name used in the IOG internal setup). Grafana will prompt you to map it during import — select your Prometheus datasource from the dropdown.
-
-After import, use the **Environment** and **Instance** dropdowns at the top of the dashboard to select your network and nodes.
+Use the **Environment** and **Instance** dropdowns to select your network and nodes. The dashboard expects the `cardano.node.metrics.` prefix and the [default metric suffixes](./new-tracing-system/metrics-migration.md#full-suffixes-variant).
 
 ### Dashboard panels
 
@@ -266,4 +271,4 @@ After import, use the **Environment** and **Instance** dropdowns at the top of t
 - [New Tracing System quick start](/docs/operators/monitoring/new-tracing-system/new-tracing-system)
 - [cardano-tracer reference](/docs/operators/monitoring/new-tracing-system/cardano-tracer)
 - [Metrics migration guide](/docs/operators/monitoring/new-tracing-system/metrics-migration)
-- [Improve Grafana Security](../../deployment-scenarios/improve-grafana-security)
+- [Improve Grafana Security](../deployment-scenarios/improve-grafana-security.md)

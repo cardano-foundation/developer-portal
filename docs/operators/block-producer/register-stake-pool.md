@@ -12,11 +12,11 @@ This document was written in May 2026 with reference to cardano-node and cardano
 Pool registration requires:
 
 1. A metadata JSON file hosted at a public HTTPS URL
-2. A pool registration certificate (signed with cold keys on the air-gapped machine)
-3. A delegation certificate (pledging your stake to your own pool)
-4. A transaction submitting both certificates
+2. A pool registration certificate
+3. A delegation certificate (delegating your stake to your own pool)
+4. A transaction submitting both certificates, signed offline with the payment, stake and pool cold keys
 
-This page assumes you have completed [Generating Wallet Keys](/docs/operators/block-producer/generating-wallet-keys), [Registering a Stake Address](/docs/operators/block-producer/register-stake-address), and [Key Generation](/docs/operators/block-producer/block-producer-keys). You will need your cold keys (`cold.vkey`, `cold.skey`), which live on your air-gapped machine.
+This page assumes you have completed [Generating Wallet Keys](/docs/operators/block-producer/generating-wallet-keys), [Registering a Stake Address](/docs/operators/block-producer/register-stake-address), and [Key Generation](/docs/operators/block-producer/block-producer-keys). You will need your cold keys (`cold.vkey`, `cold.skey`), which live on your air-gapped machine. These commands are for Conway on preprod. For Dijkstra, check `cardano-cli dijkstra stake-pool registration-certificate --help` for BLS key options.
 
 ## Create pool metadata
 
@@ -31,31 +31,30 @@ cat > poolMetaData.json << EOF
 EOF
 ```
 
-- `ticker`: 3–9 characters, A–Z and 0–9 only
+- `ticker`: 3–5 characters
 - `description`: 255 characters maximum
 - `homepage`: your pool's website
 
 Hash the file:
 
 ```bash
-cardano-cli stake-pool metadata-hash \
+cardano-cli latest stake-pool metadata-hash \
     --pool-metadata-file poolMetaData.json \
     --out-file poolMetaDataHash.txt
 ```
 
-Host `poolMetaData.json` at a public HTTPS URL with no redirects. The URL must be 64 characters or fewer. Verify the hosted file matches your local hash:
+Host `poolMetaData.json` at a public HTTPS URL with no redirects. The URL must be 64 bytes or fewer. Verify the hosted file matches your local hash:
 
 ```bash
-cardano-cli stake-pool metadata-hash \
-    --pool-metadata-file <(curl -s -L https://YOUR_METADATA_URL)
-
-cat poolMetaDataHash.txt
+cardano-cli latest stake-pool metadata-hash \
+    --pool-metadata-url https://YOUR_METADATA_URL \
+    --expected-hash "$(cat poolMetaDataHash.txt)"
 ```
 
-Both hashes must be identical. If they differ, re-upload the file (extra whitespace or encoding differences are common causes).
+If the hashes differ, re-upload the file (extra whitespace or encoding differences are common causes).
 
 :::tip SPO identity — Calidus keys
-After registering your pool, consider registering a [Calidus key](/docs/operators/operator-tools/calidus-keys). It lets [explorers](https://cardano.org/apps/?tags=explorer), governance tools, and APIs verify your SPO identity with a hot key — without ever touching your cold key again.
+After registering your pool, consider registering a [Calidus key](/docs/operators/operator-tools/calidus-keys). It lets [explorers](https://cardano.org/apps/?tags=explorer), governance tools, and APIs verify your SPO identity with a hot key — without using your cold key for routine identity checks.
 :::
 
 ## Generate the pool registration certificate
@@ -68,15 +67,16 @@ Fetch current protocol parameters on an online node first:
 cardano-cli query protocol-parameters --out-file protocol.json
 minPoolCost=$(jq -r '.minPoolCost' protocol.json)
 echo "Minimum pool cost: $minPoolCost lovelace"
+echo "Pool deposit: $(jq -r '.stakePoolDeposit' protocol.json) lovelace"
 ```
 
-Transfer `protocol.json`, `vrf.vkey`, `stake.vkey`, and `poolMetaDataHash.txt` to the air-gapped machine, then generate the certificate:
+Transfer `protocol.json` and `poolMetaDataHash.txt` to the air-gapped machine, then generate the certificate:
 
 ```bash
-cardano-cli stake-pool registration-certificate \
+cardano-cli conway stake-pool registration-certificate \
     --cold-verification-key-file cold.vkey \
     --vrf-verification-key-file vrf.vkey \
-    --pool-pledge 10000000000 \
+    --pool-pledge 9000000000 \
     --pool-cost 340000000 \
     --pool-margin 0.01 \
     --pool-reward-account-verification-key-file stake.vkey \
@@ -90,13 +90,13 @@ cardano-cli stake-pool registration-certificate \
 
 | Parameter | Notes |
 |-----------|-------|
-| `--pool-pledge` | Amount in lovelace you commit to keep delegated. Higher pledge improves desirability. |
+| `--pool-pledge` | Amount in lovelace you commit to keep delegated. The [example wallet](./generating-wallet-keys.md#fund-the-address) starts with 10,000 ADA. Pledging 9,000 ADA leaves 1,000 ADA to cover both registration deposits and transaction fees. |
 | `--pool-cost` | Fixed fee per epoch in lovelace taken before margin. Minimum is `minPoolCost` (currently 170 ADA on mainnet). |
 | `--pool-margin` | Your variable fee as a fraction (e.g. `0.01` = 1%). |
 
 ### Relay address
 
-You can register your relay(s) using either the customary single host method of DNS A or AAAA records, or as multi-host corresponding to a DNS SRV record (supported since cardano-node 10.6). You can't provide both.
+You can register your relay(s) using either the customary single host method of DNS A or AAAA records, or as multi-host corresponding to a DNS SRV record (supported since cardano-node 10.6).
 
 #### Single host method
 
@@ -119,7 +119,7 @@ This method also provides a mechanism for exposing related decentralised protoco
 | Service | Required SRV record |
 | ---      | ---    |
 | Cardano node | `_cardano._tcp` |
-| DMQ node (Mithril protocol) | `_dmq._mithril._cardano_.tcp` |
+| DMQ node (Mithril protocol) | `_dmq._mithril._cardano._tcp` |
 | Mithril aggregator | `_aggregator._mithril._cardano._tcp` |
 
 :::warning[Important]
@@ -134,7 +134,7 @@ For eg, to specify access to your Cardano node relays, there should be a _cardan
 
 ## Generate the delegation certificate
 
-Also on the **air-gapped machine**, create a delegation certificate that pledges your stake to your pool:
+Also on the **air-gapped machine**, create the delegation certificate for the stake address you registered.
 
 ```bash
 cardano-cli latest stake-address stake-delegation-certificate \
@@ -166,9 +166,11 @@ cardano-cli conway transaction build \
     --out-file tx.raw
 ```
 
-Sign with payment, cold, and stake keys. The cold signing key must be available — bring it from the air-gapped machine for this step only, or sign in two passes using `--signing-key-file` once per key on separate machines:
+Transfer `tx.raw` to the **air-gapped machine**. Verify the certificates, fee and change address before signing with the payment, cold and stake keys. Keep `cold.skey` offline.
 
 ```bash
+cardano-cli debug transaction view --tx-body-file tx.raw
+
 cardano-cli conway transaction sign \
     --tx-body-file tx.raw \
     --signing-key-file payment.skey \
@@ -177,7 +179,7 @@ cardano-cli conway transaction sign \
     --out-file tx.signed
 ```
 
-Submit:
+Transfer only `tx.signed` back to the online machine and submit it.
 
 ```bash
 cardano-cli conway transaction submit --tx-file tx.signed
@@ -185,21 +187,21 @@ cardano-cli conway transaction submit --tx-file tx.signed
 
 ## Verify registration
 
-Get your pool ID:
+On the online machine, get your pool ID using a copy of `cold.vkey`:
 
 ```bash
-cardano-cli stake-pool id \
+cardano-cli latest stake-pool id \
     --cold-verification-key-file cold.vkey \
-    --output-format hex \
+    --output-bech32 \
     > stakepoolid.txt
 
 cat stakepoolid.txt
 ```
 
-Check it has appeared on-chain:
+Once the transaction is confirmed, check for the exact pool ID in the registered pool list.
 
 ```bash
-cardano-cli query stake-snapshot --stake-pool-id $(cat stakepoolid.txt)
+cardano-cli query stake-pools --output-text | grep -Fx -- "$(cat stakepoolid.txt)"
 ```
 
-A non-empty result means registration was successful. It may take one epoch boundary to appear in tools and explorers. You can also verify on a [block explorer](/docs/developers/curriculum/start-building/networks-and-test-ada).
+A match confirms registration. It may take one epoch boundary to appear in tools and explorers. You can also verify on a [block explorer](/docs/developers/curriculum/start-building/networks-and-test-ada).

@@ -17,7 +17,7 @@ Blockchains create consensus by allowing participants to bundle transactions tha
 
 By running a Cardano node, users participate in and contribute to the network.
 
-A stake pool is a reliable server node that focuses on maintenance and holds the combined stake of various stakeholders in a single entity. Stake pools are responsible for processing transactions and producing new blocks and are at the core of Ouroboros, the Cardano proof-of-stake protocol.
+A stake pool is a reliable server node that focuses on maintenance and represents the stake delegated to it by various stakeholders. Stake pools are responsible for processing transactions and producing new blocks and are at the core of Ouroboros, the Cardano proof-of-stake protocol.
 
 To be secure, Ouroboros requires a good number of ada holders to be online and maintaining sufficiently good network connectivity at any given time. This is why Ouroboros relies on stake pools, entities committed to run the protocol 24/7, on behalf of the contributing ada holders.
 
@@ -33,7 +33,7 @@ Submitted valid transactions might be included in any new block. A block is cryp
 
 The Cardano blockchain uses the Ouroboros Praos protocol to facilitate consensus on the chain.
 
-Ouroboros Praos divides time into epochs. Each Cardano epoch consists of a number of slots, where each slot lasts for one second. A Cardano epoch currently includes 432,000 slots (5 days). In any slot, zero or more block-producing nodes might be nominated to be the slot leader. On average, one node is expected to be nominated every 20 seconds, for a total of 21,600 nominations per epoch. If randomly elected slot leaders produce blocks, one of them will be added to the chain. Other candidate blocks will be discarded.
+Ouroboros Praos divides time into epochs. Each Cardano epoch consists of a number of slots, where each slot lasts for one second. A mainnet epoch includes 432,000 slots (5 days). In any slot, zero or more block-producing nodes might be nominated to be the slot leader. On average, one slot every 20 seconds has at least one eligible leader, for a total of 21,600 active slots per mainnet epoch. If randomly elected slot leaders produce blocks, one of them will be added to the chain. Other candidate blocks will be discarded.
 
 #### Slot Leader Election
 
@@ -67,7 +67,7 @@ The underlying problem is that Bitcoin makes a clear distinction between the act
 
 #### Ouroboros, a Proof-of-stake consensus algorithm
 
-In Ouroboros, there is no race between stakeholders to produce a block. Instead, a slot leader is randomly selected, proportionally to the amount of tokens he owns (the stake), to get the opportunity to produce a new block.
+In Ouroboros, there is no race between stakeholders to produce a block. Each pool checks whether it is eligible to produce a block. Its chances depend on its share of active stake.
 
 So it is not hashing power what gives you the opportunity to produce a new block (and get rewarded for it), it is your stake what increases your chances to be elected.
 
@@ -101,17 +101,17 @@ The key feature of Ouroboros Genesis is that thanks to a unique chain selection 
 
 Making the slot leader selection fair and secure **(staking procedure)** requires a good source of randomness.
 
-Ouroboros protocol (specifically Ouroboros Praos and Ouroboros Genesis) incorporates a Global Random Oracle feature that produces new and fresh randomness at every epoch.
+Ouroboros Praos and Ouroboros Genesis use an epoch nonce as a source of randomness for slot leader selection.
 
-This is achieved by the implementation of a Verifiable Random Function. When evaluated with the key of a stakeholder, It returns a random value which is stored in every new block produced. The hashing of all values from the previous epoch becomes the random seed for the staking procedure. The blockchain itself becomes its source of new randomness.
+The output of a Verifiable Random Function (VRF) in each block contributes to the evolving nonce. The blockchain itself becomes its source of new randomness.
 
 This is why the protocol is named Ouroboros, the snake that eats its own tail.
 
 #### Promoting Decentralization
 
-Finally, the Ouroboros incentives mechanism promotes the decentralization of the system in a better way than Proof-of-work does. Because Ouroboros considers two key scenarios:
+The Ouroboros incentives mechanism promotes decentralization through the pool reward formula.
 
-In one hand, a staking pool can only act as a delegate if it represents a certain number of stakeholders whose aggregate stake exceeds a given threshold, for example, 0.1% of all the stake in the blockchain. This prevents a fragmentation attack, where someone tries to affect the performance of the protocol by increasing the delegates population.
+There is no minimum share of network stake required to produce a block. A pool with a small share of active stake may go many epochs between blocks.
 
 At the same time, when the aggregate stake of a stake pool grows beyond a certain threshold, rewards become constant. This makes that particular stake pool less attractive since stakeholders would not be maximizing their rewards. For example, if the threshold is set to 1%, a stake pool with a stake of 2% would gain the same rewards as other that has a stake of only 1%.
 
@@ -119,20 +119,17 @@ All these functionalities make Ouroboros the best proof of stake ledger protocol
 
 ### How it works
 
-1. **Time** is divided into epochs and slots and begins at Genesis. At most one block is produced in every slot. Only the slot leader can sign a block for a particular slot.
-2. **Register:** The first thing a user needs to do to participate in the protocol is registering to:
-    1. a network to synchronize with the ledger
-    2. a global clock that indicates the current slot
-    3. a global random oracle that produces random values \(v\) and delivers them to the user
+1. **Time** is divided into epochs and slots and begins at Genesis. A slot can have zero, one or multiple eligible slot leaders.
+2. **Synchronize:** The block producer synchronizes with the ledger and keeps its clock in sync.
 3. **Staking procedure**
-    1. At the beginning of every epoch, the online stakeholders fetch \(from the blockchain\) the **stake distribution** from the last block of 2 epochs ago. For example, if the current epoch is epoch 100, the stake distribution used is the distribution as it was in the last block of epoch 98.
-    2. **Random Oracle**: Is a hashing function that takes the random values “v” \(included in each block by the slot leader for this purpose\) from the first ⅔ slots in previous epoch and hash them together and use it as the random seed to select the slot leaders.
+    1. The node uses the **stake distribution** from the active stake snapshot for the epoch. For example, if the current epoch is epoch 100, the node uses the snapshot taken at the transition from epoch 98 to epoch 99.
+    2. The node uses the epoch nonce and slot number as inputs to the leadership check.
     3. Stakeholders evaluate with their **secret key** the **Verifiable Random Function \(VRF\)** at every slot. If the output value \(v\) is below a certain threshold, the party becomes slot leader for that block.
         1. **Certificate:** The **VRF** produces two outputs: **a random value \(v\)** and a **proof \(π\)** that the slot leader will include in the block he produces to certify that he is the legitimate slot leader for that particular slot.
         2. Slot leader performs the following duties
         3. Collects the transactions to be included in his block.
         4. Includes in his block the random value \(v\) and proof \(π\) obtained from the VRF output.
-        5. Before broadcasting the block, the slot leader generates a new secret key **\(Key-evolving signature\)**. The public key remains the same, but the secret key is updated in every step and the old key is erased.
+        5. Before broadcasting the block, the slot leader signs it with the **key-evolving signature (KES)** key. This key evolves once per KES period.
         6. It is impossible to forge old signatures with new keys. And it is also impossible to derive previous keys from new ones.
         7. Finally, the slot leader broadcast the new block to the network.
         8. The **rewards** obtained by the slot leaders are calculated at the end of the epoch. Rewards come from transaction fees and funds from the ada reserve.
@@ -141,7 +138,7 @@ All these functionalities make Ouroboros the best proof of stake ledger protocol
 
 A key aspect of the procedure described above is that from time to time, it will produce slots without a slot leader and slots with multiple slot leaders. Meaning that nodes might receive valid chains from multiple sources. To determine which chain to adopt, each party collects all valid chains and applies the Chain Selection Rule. The same thing is done by users that have been offline for a while and need to synchronize with the blockchain.
 
-The node filters all valid chains (chains whose signatures are consistent with the genesis block and with the keys recorded in the Key Evolving Signature protocol, the variable random function and the global random oracle.
+The node checks candidate chains for validity, including the KES signatures and VRF proofs in the block headers.
 
 Then applies the Chain Selection Rule: pick the longest chain as long as it grows more quickly (is denser) in the slots following the last common block to both competing chains.
 

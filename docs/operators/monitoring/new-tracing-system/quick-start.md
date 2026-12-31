@@ -139,7 +139,7 @@ logging:
 
 #### Step 4: Running the Setup
 
-Starting with Node `10.2`, the new tracing system is chosen by default. On previous versions, it can be explicitly enabled in the config by setting `UseTraceDispatcher: true`.
+Starting with Node `10.2`, the new tracing system is chosen by default. In current enveloped configurations, edit `Configuration.HermodTracing`.
 
 Go through the adjustments for your Node configuration file (next chapter). When this is done, and `cardano-tracer` is running, start the Node. It will establish a connection to `cardano-tracer` and begin forwarding trace messages. The tracer will process these messages and generate logs in the specified directory (`/tmp/cardano-tracer-logs`).
 
@@ -163,10 +163,10 @@ _From Step 3_ - adjust value for `network` in `cardano-tracer`'s configuration:
 ```yaml
 network:
   tag: AcceptAt
-  contents: "0.0.0.0:34567"
+  contents: "10.0.0.2:34567"
 ```
 
-In this example, `cardano-tracer` listens on port 34567. Nodes can connect via IPv4 for forwarding, with `10.0.0.2` being `cardano-tracer`'s IP in that example.
+Replace `10.0.0.2` in both examples with the tracer's private IP address. Restrict access to TCP port `34567` to your nodes.
 
 :::tip Important
 On same-host setups sockets are always preferrable due to less overhead and better performance. On multi-host setups, socket connection via SSH tunnels is always preferrable due to increased security.
@@ -179,7 +179,7 @@ Use TCP forwarding **if and only if** you control each and every aspect of the e
 ### Node-side configuration of new tracing: `TraceOptions`
 
 The new tracing system uses **namespaces** for configuration values, enabling fine-grained control down to individual messages. More specific configuration values will override general ones, allowing for a flexible hierarchical setup.
-The values are provided in the new `TraceOptions` object in the node configuration file, which we'll further inspect here:
+The values are provided in the `Configuration.HermodTracing.TraceOptions` object in the node configuration file, which we'll further inspect here:
   
 ---
 
@@ -316,7 +316,6 @@ In addition to providing a `TraceOptions` entry, the new tracing system introduc
 
 - `TraceOptionNodeName`: (string) This is used by `cardano-tracer` as the base for creating logging subdirectories and URL paths to query metrics. By default, the hostname is chosen.
 - `TraceOptionMetricsPrefix`: (string) Adds a prefix to all metrics names. For increased compatibility with names in the old system, you could use `"cardano.node.metrics."`.
-- `UseTraceDispatcher`: (boolean) Enables / disables the new tracing system
 
 ---
 
@@ -332,19 +331,11 @@ There's a sensible **fallback** configuration hard-coded inside a Haskell module
 
 ### Old Tracing and New Tracing
 
-The **old tracing system** is slated for decommissioning but will coexist with the **new tracing system** during a transitional grace period of approximately **3 to 6 months**. During this time, both systems will remain part of the default `cardano-node` build, ensuring compatibility and easing the migration process.
-
-#### Switching Between Tracing Systems
-
-- To enable the **new tracing system**, set the Node's configuration value `UseTraceDispatcher: true`.
-- To continue using the **old tracing system**, you need to explicitly set `UseTraceDispatcher: false` on Node 10.2 and onwards.
+The `UseTraceDispatcher` switch applied to older node releases that supported both tracing systems. Omit it from current configurations.
 
 #### Deprecation of the `kind` field in trace messages
 
-Certain legacy features will be deprecated to simplify and unify the tracing infrastructure. Specifically:
-
-- The **`kind` field** will be **deprecated** and removed when decomissioning the old tracing system.
-- We strongly recommend using **namespaces** (provided in the new `ns` field; see below) instead for any analysis tools or automations involving traces.
+The `kind` field is [scheduled for deprecation](https://github.com/IntersectMBO/hermod-tracing/blob/master/hermod-tracing-core/doc/hermod-tracing-core.md#key-recommendations-for-developers). Use the namespace (`ns`) to identify trace messages in analysis tools and automations.
 
 
 ## You're set!
@@ -369,7 +360,7 @@ During the transition from old to new tracing system, we recommend the following
    If you have questions or need reviews for your tracers, reach out to the **Performance & Tracing Team**.
 
 4. **`kind` Fields**
-   As described above, keep in mind the `kind` field will be removed eventually; please rely on namespaces when analysing trace messages.
+   Use namespaces when analysing trace messages.
 
 ---
 

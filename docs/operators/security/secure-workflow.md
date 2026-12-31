@@ -60,7 +60,7 @@ cardano-cli address key-gen \
     --signing-key-file payment.skey
 
 # Stake key pair
-cardano-cli stake-address key-gen \
+cardano-cli latest stake-address key-gen \
     --verification-key-file stake.vkey \
     --signing-key-file stake.skey
 ```
@@ -140,13 +140,16 @@ The resulting `base.addr` is identical to the address a standard wallet would sh
 
 ```bash
 # Get current UTxO for your payment address
-cardano-cli query utxo --address $(cat payment.addr)
+cardano-cli query utxo --address "$(cat payment.addr)" --output-text
+read -r -p 'Transaction hash#index: ' txIn
+read -r -p 'Destination address: ' destination
+read -r -p 'Amount in lovelace: ' amount
 
 # Build the unsigned transaction — transaction build handles fee calculation automatically
 cardano-cli conway transaction build \
-    --tx-in <TXHASH>#<TXIX> \
-    --tx-out <DESTINATION_ADDRESS>+<LOVELACE> \
-    --change-address $(cat payment.addr) \
+    --tx-in "${txIn:?Missing input}" \
+    --tx-out "${destination:?Missing address}+${amount:?Missing amount}" \
+    --change-address "$(cat payment.addr)" \
     --out-file tx.raw
 ```
 
@@ -157,7 +160,7 @@ Copy `tx.raw` to the USB drive.
 Mount the USB drive and inspect the transaction before signing:
 
 ```bash
-cardano-cli conway transaction view --tx-file tx.raw
+cardano-cli debug transaction view --tx-body-file tx.raw
 ```
 
 Verify the outputs match what you intended. Then sign:
@@ -260,7 +263,7 @@ cardano-signer sign --cip88 \
     --out-cbor calidus-registration.cbor
 ```
 
-Copy `calidus-registration.cbor` to the online machine and submit it as transaction metadata. The `calidus.skey` stays on the air-gapped machine; `calidus.vkey` and `calidus.id` can be copied anywhere and used freely as a hot key.
+Copy `calidus-registration.cbor` to the online machine and submit it as transaction metadata. The `calidus.skey` stays on the air-gapped machine. The `calidus.vkey` and `calidus.id` can be shared publicly.
 
 ## Key backup
 

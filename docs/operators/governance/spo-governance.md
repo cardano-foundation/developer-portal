@@ -10,15 +10,15 @@ Cardano's Conway era introduced decentralized on-chain governance via [CIP-1694]
 
 ## What SPOs vote on
 
-SPOs vote with their **cold verification key** and require **>51% of active stake** to ratify an action (unless noted).
+SPOs identify the pool with its **cold verification key** and sign the vote transaction with its **cold signing key**. The Yes share of counted stake must meet the applicable threshold. Check your network’s thresholds with `cardano-cli query protocol-parameters | jq '.poolVotingThresholds'`.
 
-| Governance action | SPO threshold | Notes |
+| Governance action | SPO threshold (mainnet) | Notes |
 |---|---|---|
 | Motion of no-confidence | 51% | Removes the current CC |
-| Update committee / threshold | 51% | Adds, removes, or reweights CC members |
+| Update committee / threshold | 51% | Adds or removes CC members or changes the approval threshold |
 | Hard-fork initiation | 51% | Triggers a protocol upgrade |
 | Protocol parameter changes relevant to security:<br/>maxBlockBodySize<br/>maxTxSize<br/>maxBlockHeaderSize<br/>maxValueSize<br/>maxBlockExecutionUnits<br/>txFeePerByte<br/>txFeeFixed<br/>utxoCostPerByte<br/>govActionDeposit<br/>minFeeRefScriptCostPerByte | 51% | Changes a protocol parameter |
-| Info | 100% | Advisory only — no on-chain effect |
+| Info | [No ratification threshold](https://github.com/IntersectMBO/cardano-ledger/blob/cardano-ledger-conway-1.24.0.0/eras/conway/impl/src/Cardano/Ledger/Conway/Governance/Internal.hs#L335-L412) | [CIP-1694](https://cips.cardano.org/cip/CIP-1694#requirements) lists 100% for this advisory poll. Even a unanimous vote cannot ratify an Info action. |
 
 SPOs **do not** vote on treasury withdrawals or constitutional amendments; those require DRep and CC approval. They also do not vote on most protocol-parameter changes, with one exception: the security-relevant parameters (block and transaction sizes, `maxBlockExecutionUnits`, fee parameters, `utxoCostPerByte`, `govActionDeposit`, and similar) need an additional SPO vote to change.
 
@@ -28,23 +28,23 @@ Hard-fork initiation is the most common action requiring SPO votes. When the com
 
 ## Step 1 — Find active proposals
 
-Query your node for all proposals currently eligible for ratification:
+Use `query gov-state` to list all active proposals, including those submitted during the current epoch.
+
+```shell
+cardano-cli conway query gov-state | jq '.proposals'
+```
+
+To list only hard-fork proposals, filter by action type.
+
+```shell
+cardano-cli conway query gov-state \
+  | jq '[.proposals[] | select(.proposalProcedure.govAction.tag == "HardForkInitiation")]'
+```
+
+To see only proposals eligible for ratification, use `query proposals`. Even with `--all-proposals`, this command [excludes proposals submitted during the current epoch](https://github.com/IntersectMBO/cardano-cli/blob/aa9915b25feb652d278d6ffa9268de29498c9049/cardano-cli/src/Cardano/CLI/EraBased/Query/Option.hs#L752-L761).
 
 ```shell
 cardano-cli conway query proposals --all-proposals
-```
-
-To filter for only hard-fork proposals:
-
-```shell
-cardano-cli conway query proposals --all-proposals \
-  | jq '[.[] | select(.proposalProcedure.govAction.tag == "HardForkInitiation")]'
-```
-
-For a full governance state dump (includes vote tallies):
-
-```shell
-cardano-cli conway query gov-state
 ```
 
 You can also browse active proposals in any of the [governance apps](https://cardano.org/apps/?tags=governance).
@@ -59,11 +59,11 @@ Every governance action must include an **anchor** — a URL pointing to a docum
 
 ```shell
 # Get the anchor URL and hash from the proposal
-cardano-cli conway query proposals --all-proposals \
-  | jq '.[] | {id: .actionId, url: .proposalProcedure.anchor.url, hash: .proposalProcedure.anchor.dataHash}'
+cardano-cli conway query gov-state \
+  | jq '.proposals[] | {id: .actionId, url: .proposalProcedure.anchor.url, hash: .proposalProcedure.anchor.dataHash}'
 
 # Download the document and verify its hash
-wget <url> -O proposal.jsonld
+curl -fL --proto =https "${anchorUrl:?Set anchorUrl to the HTTPS URL or IPFS gateway URL}" -o proposal.jsonld
 b2sum -l 256 proposal.jsonld
 # Hash must match the dataHash in the proposal
 ```
@@ -172,16 +172,7 @@ cardano-cli conway transaction submit --tx-file vote-tx.signed
 
 ## Step 4 — Verify your votes
 
-After submission, confirm each vote was recorded by querying its proposal:
-
-```shell
-cardano-cli conway query proposals \
-  --governance-action-tx-id "<TX_ID>" \
-  --governance-action-index 0 \
-  | jq '.[0].stakePoolVotes'
-```
-
-Your pool ID should appear in the `stakePoolVotes` object with your chosen vote (`VoteYes`, `VoteNo` or `Abstain`). If you voted on several actions in one transaction, check each action ID in turn — or list your pool's votes on all currently active proposals in one pass:
+Once your transaction is on-chain, use `query gov-state` to check your pool's votes on all active proposals. The [ratification snapshot](https://github.com/IntersectMBO/cardano-ledger/blob/cardano-ledger-conway-1.24.0.0/eras/conway/impl/src/Cardano/Ledger/Conway/Rules/Epoch.hs#L306-L317) used by `query proposals` excludes votes cast during the current epoch, even on older proposals.
 
 ```shell
 # stakePoolVotes is keyed by the hex-encoded pool ID, not the bech32 pool1... form
@@ -190,23 +181,25 @@ POOL_ID=$(cardano-cli conway stake-pool id \
 
 # on cardano-cli < 10.9.0.0 use --output-format hex instead.
 
-cardano-cli conway query proposals --all-proposals \
+cardano-cli conway query gov-state \
   | jq --arg pool "$POOL_ID" \
-      '[.[] | select(.stakePoolVotes[$pool] != null)
+      '[.proposals[] | select(.stakePoolVotes[$pool] != null)
             | {id: .actionId, vote: .stakePoolVotes[$pool]}]'
 ```
 
+Check that each action ID you voted on appears with your chosen vote (`VoteYes`, `VoteNo` or `Abstain`).
+
 ## Opting out — delegating to alwaysAbstain
 
-By default, an SPO who does not vote on a proposal has their stake counted against ratification. Because the ratification threshold requires more than 51% of active stake to vote **yes**, non-participating SPOs drag the effective participation rate down — the same practical effect as voting no.
+By default, an SPO who does not vote on a proposal has their stake counted against ratification. Delegating the pool's reward account to `alwaysNoConfidence` changes the default to Yes on motions of no confidence.
 
-If you do not intend to follow governance closely, you can change this behaviour by delegating your reward account to the `alwaysAbstain` DRep. This removes your stake from both the numerator and denominator of the ratification calculation, turning your non-participation into a genuine abstain rather than an implicit no.
+If you do not intend to follow governance closely, you can change this behaviour by delegating your reward account to the `alwaysAbstain` DRep. If you do not cast an explicit vote, this removes your stake from both the numerator and denominator of the ratification calculation, turning your non-participation into a genuine abstain rather than an implicit no.
 
 :::warning Hard-fork votes still require an explicit on-chain vote
 Hard-fork initiation requires SPOs to cast an explicit on-chain vote (Yes, No, or Abstain) with their cold key; the `alwaysAbstain` delegation does not cover it. If you delegate to `alwaysAbstain` and do not vote on a hard-fork proposal, your stake counts as a no vote on that action.
 :::
 
-This delegation must be made with the **reward account stake key** — the key registered as `--pool-reward-account-verification-key-file` in your pool registration certificate. Delegating owner stake keys changes the DRep delegation for the stake associated with your pledge, but has no effect on the pool's governance default behaviour.
+This delegation must be made with the **reward account stake key** — the key registered as `--pool-reward-account-verification-key-file` in your pool registration certificate. An owner key affects the pool default only if it is also the reward account key, as in the [registration example](../block-producer/register-stake-pool.md).
 
 Create the DRep delegation certificate using the reward account stake key (uses only the public key, so this can be done online):
 

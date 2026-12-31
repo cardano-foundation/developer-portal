@@ -19,14 +19,14 @@ Before Calidus keys, SPOs had two bad options when a governance platform or serv
 
 Calidus keys solve this cleanly. Register once with a cold-key signature, then use the Calidus key freely as a hot key. It is already supported by Koios, Blockfrost, CN-Tools, Cardanoscan, AdaStat, and Cexplorer.
 
-For governance specifically: when a voting platform or governance tool needs to confirm you are who you say you are as an SPO, it will look for a registered Calidus key rather than asking you to sign with your cold key.
+A service that supports Calidus can verify your pool identity. [On-chain SPO voting](../governance/spo-governance.md) still requires authorization from the pool cold key.
 
 ## Generating the key pair
 
 Calidus key operations use [cardano-signer](https://github.com/gitmachtl/cardano-signer) (v1.34.0+):
 
 ```shell
-cardano-signer keygen \
+cardano-signer keygen --path calidus \
   --out-skey calidus.skey \
   --out-vkey calidus.vkey
 ```
@@ -40,6 +40,7 @@ cardano-signer sign \
   --cip88 \
   --calidus-public-key calidus.vkey \
   --secret-key cold.skey \
+  --json \
   --out-file calidus-registration.json
 ```
 
