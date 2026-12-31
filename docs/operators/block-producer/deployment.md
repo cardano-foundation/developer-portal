@@ -5,6 +5,9 @@ sidebar_label: Deployment
 description: Issue the operational certificate and securely transfer credentials from your air-gapped machine to the block producer.
 ---
 
+import CodeBlock from "@theme/CodeBlock";
+import InstallCredentials from "!!raw-loader!@site/static/scripts/install-credentials.sh";
+
 :::info version reference
 This document was written in May 2026 with reference to cardano-node and cardano-cli v11
 :::
@@ -69,7 +72,7 @@ Reusing a number does not revoke the previous certificate. Ensure only one produ
 
 ## Securely transfer credentials to the block producer
 
-The following files must be copied from the air-gapped machine to the block producer:
+For initial setup, copy the following files from the air-gapped machine to the block producer.
 
 | File | Required without KES agent | Required with KES agent |
 |------|:-:|:-:|
@@ -107,15 +110,43 @@ sudo install -d -m 700 /root/.age
 sudo age-keygen -o /root/.age/key.txt
 # copy only the public key to the air-gapped machine
 sudo age-keygen -y /root/.age/key.txt
-
-# on the air-gapped machine — set BP_PUBLIC_KEY to the verified public key
-# omit kes.skey when using the KES agent
-tar czf - node.cert vrf.skey kes.skey | age -r "${BP_PUBLIC_KEY:?Set the verified public age recipient}" -o credentials.tar.gz.age
-
-# on the block producer — decrypt
-sudo mkdir -p /run/secrets
-sudo age -d -i /root/.age/key.txt credentials.tar.gz.age | sudo tar xz -C /run/secrets/
 ```
+
+On the **air-gapped machine**, set `BP_PUBLIC_KEY` to the verified public key. In the `files` list, omit `kes.skey` when using the KES agent and omit `vrf.skey` during routine KES rotation. Transfer the archive only if the command succeeds and prints a SHA-256 checksum.
+
+```bash
+(
+  set -euo pipefail
+  files=(node.cert vrf.skey kes.skey)
+  tar -czf - -- "${files[@]}" |
+    age -r "${BP_PUBLIC_KEY:?Set the verified public age recipient}" -o credentials.tar.gz.age
+  sha256sum credentials.tar.gz.age
+)
+```
+
+Anyone with the [public recipient key](https://github.com/FiloSottile/age#usage) can encrypt a replacement archive. On the **block producer**, set `EXPECTED_SHA256` to the 64-character checksum printed on the air-gapped machine. Obtain it through a separate trusted channel.
+
+Save <a href="/scripts/install-credentials.sh" download="install-credentials.sh">install-credentials.sh</a> once in a private directory on the block producer. Review the helper before using it. If `/run/secrets` already exists, check that root owns it, only root can write to it and both your account and `cardano` can traverse it.
+
+<details>
+<summary>Review install-credentials.sh</summary>
+
+The helper verifies the checksum, decrypts the archive in a private temporary directory and reads the requested files with [GNU tar](https://www.gnu.org/software/tar/manual/html_node/Writing-to-Standard-Output.html). It checks that all requested files are nonempty before installing any of them.
+
+<CodeBlock language="bash" title="install-credentials.sh">{InstallCredentials}</CodeBlock>
+
+</details>
+
+Copy `credentials.tar.gz.age` into the helper's directory. From that directory, run **one** command as your regular account. The helper always installs `/run/secrets/node.cert`.
+
+| Task | Command |
+|---|---|
+| First setup with a KES key file | `bash install-credentials.sh "$EXPECTED_SHA256" vrf.skey kes.skey` |
+| First setup with the KES agent | `bash install-credentials.sh "$EXPECTED_SHA256" vrf.skey` |
+| Rotate a KES key file | `bash install-credentials.sh "$EXPECTED_SHA256" kes.skey` |
+| Rotate with the KES agent | `bash install-credentials.sh "$EXPECTED_SHA256"` |
+
+If installation fails, verify all the files and their permissions before reloading the node or activating the key. The helper replaces files one at a time.
 
 [sops](https://github.com/getsops/sops) is a higher-level option that integrates with age, PGP, or cloud KMS and works well if you manage server secrets in a git repository.
 
@@ -123,8 +154,13 @@ Files in `/run` are temporary. Arrange to restore these credentials securely bef
 
 ## Set file permissions
 
+The `age` example above sets permissions during installation. If you copied the credentials manually, run only the commands for the files you transferred.
+
 ```bash
-sudo chown cardano:cardano /run/secrets/{node.cert,vrf.skey}
+sudo chown cardano:cardano /run/secrets/node.cert
+sudo chmod 444 /run/secrets/node.cert
+
+sudo chown cardano:cardano /run/secrets/vrf.skey
 sudo chmod 400 /run/secrets/vrf.skey
 
 # Only when using a KES key file instead of the KES agent
