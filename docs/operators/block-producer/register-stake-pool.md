@@ -90,7 +90,7 @@ cardano-cli conway stake-pool registration-certificate \
 
 | Parameter | Notes |
 |-----------|-------|
-| `--pool-pledge` | Amount in lovelace you commit to keep delegated. Allow for deposits and fees when setting your pledge. |
+| `--pool-pledge` | Amount in lovelace you commit to keep delegated. The [example wallet](./generating-wallet-keys.md#fund-the-address) starts with 10,000 ADA. Pledging 9,000 ADA leaves 1,000 ADA to cover both registration deposits and transaction fees. |
 | `--pool-cost` | Fixed fee per epoch in lovelace taken before margin. Minimum is `minPoolCost` (currently 170 ADA on mainnet). |
 | `--pool-margin` | Your variable fee as a fraction (e.g. `0.01` = 1%). |
 
