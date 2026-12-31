@@ -18,7 +18,7 @@ SPOs identify the pool with its **cold verification key** and sign the vote tran
 | Update committee / threshold | 51% | Adds or removes CC members or changes the approval threshold |
 | Hard-fork initiation | 51% | Triggers a protocol upgrade |
 | Protocol parameter changes relevant to security:<br/>maxBlockBodySize<br/>maxTxSize<br/>maxBlockHeaderSize<br/>maxValueSize<br/>maxBlockExecutionUnits<br/>txFeePerByte<br/>txFeeFixed<br/>utxoCostPerByte<br/>govActionDeposit<br/>minFeeRefScriptCostPerByte | 51% | Changes a protocol parameter |
-| Info | None | Advisory only — no on-chain effect |
+| Info | [No ratification threshold](https://github.com/IntersectMBO/cardano-ledger/blob/cardano-ledger-conway-1.24.0.0/eras/conway/impl/src/Cardano/Ledger/Conway/Governance/Internal.hs#L335-L412) | [CIP-1694](https://cips.cardano.org/cip/CIP-1694#requirements) lists 100% for this advisory poll. Even a unanimous vote cannot ratify an Info action. |
 
 SPOs **do not** vote on treasury withdrawals or constitutional amendments; those require DRep and CC approval. They also do not vote on most protocol-parameter changes, with one exception: the security-relevant parameters (block and transaction sizes, `maxBlockExecutionUnits`, fee parameters, `utxoCostPerByte`, `govActionDeposit`, and similar) need an additional SPO vote to change.
 
