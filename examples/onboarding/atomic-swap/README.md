@@ -1,6 +1,6 @@
 # Atomic Swap (onboarding example)
 
-The runnable, tested code behind the onboarding **Quick Start** ([Build an Atomic Swap](https://developers.cardano.org/docs/developers/onboarding/quick-start/overview)). Two people exchange tokens in a single transaction, either both sides of the trade happen, or neither does.
+The runnable, tested code behind the onboarding **Tutorial** ([Build an Atomic Swap](https://developers.cardano.org/docs/developers/onboarding/tutorial/overview)). Two people exchange tokens in a single transaction, either both sides of the trade happen, or neither does.
 
 ## The scenario
 
@@ -54,7 +54,7 @@ npm install
 npm run dev
 ```
 
-Connect a wallet (Lace) on the Preview network, mint a token, list an offer, and swap. See [Environment](https://developers.cardano.org/docs/developers/onboarding/quick-start/environment) for wallet, testnet, faucet, and provider setup.
+Connect a wallet (Lace) on the Preview network, mint a token, list an offer, and swap. See [Environment](https://developers.cardano.org/docs/developers/onboarding/tutorial/environment) for wallet, testnet, faucet, and provider setup.
 
 ## Prior art
 

@@ -415,16 +415,6 @@ export const Contracts = [
     repoUrl: "https://github.com/SundaeSwap-finance/sundae-contracts",
   },
   {
-    title: "Minswap V2",
-    description: "An automated market maker decentralized exchange.",
-    category: "defi",
-    onchain: ["aiken"],
-    offchain: [],
-    source: "awesomeAiken",
-    kind: "dapp",
-    repoUrl: "https://github.com/minswap/minswap-dex-v2",
-  },
-  {
     title: "Minswap Stableswap",
     description: "A stableswap exchange for price-pegged assets.",
     category: "defi",
